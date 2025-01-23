@@ -1,0 +1,343 @@
+import sqlite3
+from pathlib import Path
+
+
+class WP2DatabaseGenerator:
+    def __init__(self, database_file, overwrite=False, initial_data=False):
+        self.database_file = Path(database_file)
+        self.create_initial_data = initial_data
+        self.database_overwrite = overwrite
+        self.test_file_location()
+        self.conn = sqlite3.connect(self.database_file)
+
+    def generate_database(self):
+        self.create_table_admin()
+        self.create_table_gebruikers()
+        self.create_table_organisaties()
+        self.create_table_onderzoeken()
+        self.create_table_beperkingen()
+        self.create_table_beperkingcategorieën()
+        self.create_table_statussen()
+        self.create_table_gebruiker_onderzoek()
+        if self.create_initial_data:
+            self.insert_admin()
+            self.insert_gebruikers()
+            self.insert_organisaties()
+            self.insert_onderzoeken()
+            self.insert_beperkingen()
+            self.insert_beperkingcategorieën()
+            self.insert_statussen()
+
+    def create_table_admin(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS admin (
+            admin_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            naam TEXT,
+            email TEXT NOT NULL,
+            wachtwoord TEXT NOT NULL
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Admintabel aangemaakt")
+        
+    def create_table_gebruikers(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruikers (
+            gebruiker_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            voornaam TEXT,
+            tussenvoegsel TEXT,
+            achternaam TEXT,
+            postcode TEXT,
+            geslacht TEXT,
+            email TEXT NOT NULL,
+            telefoonnummer TEXT,
+            geboortedatum TEXT,
+            beperking_id INTEGER,
+            hulpmiddelen TEXT,
+            introductie TEXT,
+            bijzonderheden TEXT,
+            voorwaarden_akkoord INTEGER DEFAULT 0,
+            toezichthouder INTEGER DEFAULT 0,
+            naam_voogd TEXT,
+            email_voogd TEXT,
+            telefoonnummer_voogd TEXT,
+            contact_voorkeur TEXT,
+            onderzoek_type INTEGER,
+            beschikbaarheid TEXT,
+            wachtwoord TEXT NOT NULL,
+            status_id INTEGER DEFAULT 1,
+            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id)
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruikerstabel aangemaakt")
+
+    def create_table_organisaties(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS organisaties (
+            organisatie_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            organisatie_type TEXT,
+            website TEXT,
+            beschrijving TEXT,
+            contactpersoon TEXT,
+            email TEXT NOT NULL,
+            telefoonnummer TEXT,
+            overige_details TEXT,
+            wachtwoord TEXT NOT NULL            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Organisatiestabel aangemaakt")
+        
+    def create_table_onderzoeken(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS onderzoeken (
+            onderzoek_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            titel TEXT NOT NULL,
+            status_id INTEGER DEFAULT 1,
+            beschikbaar INTEGER DEFAULT 0,
+            beschrijving TEXT,
+            begindatum TEXT,
+            einddatum TEXT,
+            onderzoek_type INTEGER,
+            locatie TEXT,
+            met_beloning INTEGER,
+            beloning TEXT,
+            leeftijd_doelgroep_van INTEGER,
+            leeftijd_doelgroep_tot INTEGER,
+            beperking_categorie_id INTEGER,
+            organisatie_id INTEGER NOT NULL,
+            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id),
+            FOREIGN KEY (beperking_categorie_id) REFERENCES beperking_categorieën(beperking_categorie_id),
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Onderzoekentabel aangemaakt")
+    
+    def create_table_beperkingen(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS beperkingen (
+            beperking_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            beperking_naam TEXT NOT NULL,
+            beperking_categorie_id INTEGER NOT NULL,
+            FOREIGN KEY (beperking_categorie_id) REFERENCES beperkingcategorieën(beperking_categorie_id)            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Beperkingentabel aangemaakt")
+        
+    def create_table_beperkingcategorieën(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS beperkingcategorieën (
+            beperking_categorie_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            beperking_categorie TEXT NOT NULL           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Beperkingcategorieëntabel aangemaakt")
+        
+    def create_table_statussen(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS statussen (
+            status_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            status TEXT NOT NULL           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Statussentabel aangemaakt")
+        
+    def create_table_gebruiker_onderzoek(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
+            gebruiker_id INTEGER,
+            onderzoek_id INTEGER,
+            status_id INTEGER DEFAULT 1,
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)            
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruiker/Onderzoektabel aangemaakt")
+        
+    def insert_gebruikers(self):
+        gebruikers = [
+            ('John', 'van', 'Doe', '1234AB', 'M', 'john.doe@example.com', '0612345678', '1990-01-01', 1, 'Geen', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Jane Doe', 'jane.doe@example.com', '0612345679', 'Email', 1, 'Weekdays', 'password123'),
+            ('Jane', '', 'Smith', '5678CD', 'F', 'jane.smith@example.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'John Smith', 'john.smith@example.com', '0612345681', 'Telefoon', 2, 'Weekends', 'password123'),
+            ('Alice', 'de', 'Vries', '9101EF', 'F', 'alice.vries@example.com', '0612345682', '1995-10-10', 3, 'Geen', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Bob Vries', 'bob.vries@example.com', '0612345683', 'Email', 1, 'Weekdays', 'password123'),
+            ('Bob', '', 'Jansen', '1121GH', 'M', 'bob.jansen@example.com', '0612345684', '1980-12-12', 1, 'Geen', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Alice Jansen', 'alice.jansen@example.com', '0612345685', 'Telefoon', 2, 'Weekends', 'password123'),
+            ('Charlie', 'van der', 'Berg', '3141IJ', 'M', 'charlie.berg@example.com', '0612345686', '1975-07-07', 2, 'Rolstoel', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Dana Berg', 'dana.berg@example.com', '0612345687', 'Email', 1, 'Weekdays', 'password123')
+        ]
+        insert_statement = """
+        INSERT INTO gebruikers (
+            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type, beschikbaarheid, wachtwoord
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """
+        self.__execute_many_transaction_statement(insert_statement, gebruikers)
+        print("✅ Dummygebruikers aangemaakt")
+
+    def insert_organisaties(self):
+        organisaties = [
+            (
+                'Zorginstelling', 'www.zorginstelling.nl', 'Een toonaangevende zorginstelling in Nederland.',
+                'Jan Jansen', 'info@zorginstelling.nl', '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 'zorg123'
+            ),
+            (
+                'Onderzoeksbureau', 'www.onderzoeksbureau.nl', 'Gespecialiseerd in marktonderzoek en data-analyse.',
+                'Marie de Vries', 'contact@onderzoeksbureau.nl', '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 'onderzoek123'
+            ),
+            (
+                'Technologiebedrijf', 'www.techbedrijf.nl', 'Innovatieve oplossingen voor de toekomst.',
+                'Ali Khan', 'sales@techbedrijf.nl', '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 'tech123'
+            ),
+            (
+                'Openbaar Vervoer Bedrijf', 'www.ovbedrijf.nl', 'Verantwoordelijk voor het openbaar vervoer in Nederland.',
+                'Sara de Boer', 'info@ovbedrijf.nl', '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 'ov123'
+            ),
+            (
+                'Museumorganisatie', 'www.museumnederland.nl', 'Een organisatie die musea ondersteunt bij toegankelijkheid.',
+                'Peter van der Meer', 'info@museumnederland.nl', '070-1234567', 'Wij helpen musea toegankelijker te worden.', 'museum123'
+            )
+        ]
+        insert_statement = """
+        INSERT INTO organisaties (
+            organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, overige_details, wachtwoord
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """
+        self.__execute_many_transaction_statement(insert_statement, organisaties)
+        print("✅ Dummyorganisaties aangemaakt")
+
+    def insert_onderzoeken(self):
+        onderzoeken = [
+            (
+                'Toegankelijkheid van openbare gebouwen',
+                'Een onderzoek naar de toegankelijkheid van openbare gebouwen voor mensen met een fysieke beperking.',
+                '2023-03-01', '2023-09-01', 1, 'Amsterdam', 1, '€50 cadeaubon', 18, 65, 1, 1  # Zorginstelling (organisatie_id = 1)
+            ),
+            (
+                'Gebruiksvriendelijkheid van websites voor slechtzienden',
+                'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
+                '2023-04-15', '2023-10-15', 2, 'Utrecht', 1, '€75 bol.com bon', 18, 70, 2, 2  # Onderzoeksbureau (organisatie_id = 2)
+            ),
+            (
+                'Toegankelijkheid van het OV voor rolstoelgebruikers',
+                'Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland.',
+                '2023-05-01', '2023-11-01', 1, 'Rotterdam', 0, 'Geen', 18, 80, 3, 4  # Openbaar Vervoer Bedrijf (organisatie_id = 4)
+            ),
+            (
+                'Effectiviteit van toegankelijke apps',
+                'Onderzoek naar hoe apps beter ontworpen kunnen worden voor mensen met een cognitieve beperking.',
+                '2023-06-01', '2023-12-01', 2, 'Den Haag', 1, '€100 toegankelijkheidspakket', 18, 65, 4, 3  # Technologiebedrijf (organisatie_id = 3)
+            ),
+            (
+                'Toegankelijkheid van musea voor doven en slechthorenden',
+                'Een onderzoek naar hoe musea hun tentoonstellingen toegankelijker kunnen maken voor doven en slechthorenden.',
+                '2023-07-01', '2024-01-01', 1, 'Groningen', 0, 'Geen', 18, 75, 1, 5  # Museumorganisatie (organisatie_id = 5)
+            )
+        ]
+        insert_statement = """
+        INSERT INTO onderzoeken (
+            titel, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking_categorie_id, organisatie_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """
+        self.__execute_many_transaction_statement(insert_statement, onderzoeken)
+        print("✅ Dummyonderzoeken aangemaakt")
+        
+    def insert_admin(self):
+        admin = ("admin", "admin@hr.nl", "admin")
+        insert_statement = "INSERT INTO admin (naam, email, wachtwoord) VALUES (?, ?, ?);"
+        self.__execute_transaction_statement(insert_statement, admin)
+        print("✅ Dummyadmin aangemaakt")
+        
+    def insert_beperkingen(self):
+        beperkingen = [
+            ("Doof", 1),
+            ("Slechthorend", 1),
+            ("Doofblind", 1),
+            ("Blind", 2),
+            ("Slechtziend", 2),
+            ("Kleurenblind", 2),
+            ("Doofblind", 2),
+            ("Amputatie en mismaaktheid", 3),
+            ("Artritus", 3),
+            ("Fibromyalgie", 3),
+            ("Reuma", 3),
+            ("Verminderde handvaardigheid", 3),
+            ("Spierdystrofie", 3),
+            ("RSI", 3),
+            ("Tremor en Spasmen", 3),
+            ("Quadriplegie of tetraplegie", 3),
+            ("ADHD", 4),
+            ("Autisme", 4),
+            ("Dyslexie", 4),
+            ("Dyscalculie", 4),
+            ("Leerstoornis", 4),
+            ("Geheugen beperking", 4),
+            ("Multiple Sclerose", 4),
+            ("Epilepsie", 4),
+            ("Migraine", 4)
+        ]
+        insert_statement = "INSERT INTO beperkingen (beperking_naam, beperking_categorie_id) VALUES (?, ?);"
+        self.__execute_many_transaction_statement(insert_statement, beperkingen)
+        print("✅ Beperkingen aangemaakt")
+        
+    def insert_beperkingcategorieën(self):
+        beperkingcategorieën = [
+            ("Auditieve beperkingen",),
+            ("Visuele beperkingen",),
+            ("Motorische / lichamelijke beperkingen",),
+            ("Cognitieve / neurologische beperkingen",)
+        ]
+        insert_statement = "INSERT INTO beperkingcategorieën (beperking_categorie) VALUES (?);"
+        self.__execute_many_transaction_statement(insert_statement, beperkingcategorieën)
+        print("✅ Beperkingcategorieën aangemaakt")
+        
+    def insert_statussen(self):
+        statussen = [
+            ("Nieuw",),
+            ("Goedgekeurd",),
+            ("Afgekeurd",),
+            ("Gesloten",)
+        ]
+        insert_statement = "INSERT INTO statussen (status) VALUES (?);"
+        self.__execute_many_transaction_statement(insert_statement, statussen)
+        print("✅ Statussen aangemaakt")
+
+    def __execute_many_transaction_statement(self, create_statement, list_of_parameters=()):
+        c = self.conn.cursor()
+        c.executemany(create_statement, list_of_parameters)
+        self.conn.commit()
+
+    def __execute_transaction_statement(self, create_statement, parameters=()):
+        c = self.conn.cursor()
+        c.execute(create_statement, parameters)
+        self.conn.commit()
+
+    def test_file_location(self):
+        if self.database_file.exists():
+            if not self.database_overwrite:
+                raise ValueError(
+                    f"Database file {self.database_file} already exists, set overwrite=True to overwrite"
+                )
+            else:
+                self.database_file.unlink()
+                print("✅ Database already exists, deleted")
+
+        if not self.database_file.exists():
+            try:
+                self.database_file.touch()
+                print("✅ New database setup")
+            except Exception as e:
+                raise ValueError(
+                    f"Could not create database file {self.database_file} due to error {e}"
+                )
+
+if __name__ == "__main__":
+    script_directory = Path(__file__).parent.resolve()
+    database_path = script_directory / "database.db"
+
+    database_generator = WP2DatabaseGenerator(
+        database_path, overwrite=True, initial_data=True
+    )
+    database_generator.generate_database()
