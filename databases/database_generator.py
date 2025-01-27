@@ -11,13 +11,13 @@ class WP2DatabaseGenerator:
         self.conn = sqlite3.connect(self.database_file)
 
     def generate_database(self):
+        self.create_table_statussen()
         self.create_table_gebruikers()
         self.create_table_organisaties()
         self.create_table_onderzoek_typen()
         self.create_table_onderzoeken()
         self.create_table_beperkingen()
         self.create_table_beperkingcategorieën()
-        self.create_table_statussen()
         self.create_table_gebruiker_onderzoek()
         if self.create_initial_data:
             self.insert_gebruikers()
@@ -27,6 +27,16 @@ class WP2DatabaseGenerator:
             self.insert_beperkingen()
             self.insert_beperkingcategorieën()
             self.insert_statussen()
+            
+    def create_table_statussen(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS statussen (
+            status_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            status TEXT NOT NULL           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Statussentabel aangemaakt")
         
     def create_table_gebruikers(self):
         create_statement = """
@@ -50,12 +60,14 @@ class WP2DatabaseGenerator:
             email_voogd TEXT,
             telefoonnummer_voogd TEXT,
             contact_voorkeur TEXT,
-            onderzoek_type INTEGER,
+            onderzoek_type_id INTEGER,
             beschikbaarheid TEXT,
             wachtwoord TEXT NOT NULL,
             status_id INTEGER DEFAULT 1,
             beheerder INTEGER DEFAULT 0,
-            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id)
+            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id),
+            FOREIGN KEY (onderzoek_type_id) REFERENCES onderzoek_typen(onderzoek_type_id),
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -73,7 +85,8 @@ class WP2DatabaseGenerator:
             telefoonnummer TEXT,
             overige_details TEXT,
             status_id INTEGER DEFAULT 1,
-            wachtwoord TEXT NOT NULL            
+            wachtwoord TEXT NOT NULL,
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)                
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -99,7 +112,7 @@ class WP2DatabaseGenerator:
             beschrijving TEXT,
             begindatum TEXT,
             einddatum TEXT,
-            onderzoek_type INTEGER,
+            onderzoek_type_id INTEGER,
             locatie TEXT,
             met_beloning INTEGER,
             beloning TEXT,
@@ -107,9 +120,10 @@ class WP2DatabaseGenerator:
             leeftijd_doelgroep_tot INTEGER,
             beperking_categorie_id INTEGER,
             organisatie_id INTEGER NOT NULL,
-            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id),
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id),           
+            FOREIGN KEY (onderzoek_type_id) REFERENCES onderzoek_typen(onderzoek_type_id),
             FOREIGN KEY (beperking_categorie_id) REFERENCES beperking_categorieën(beperking_categorie_id),
-            FOREIGN KEY (status_id) REFERENCES statussen(status_id)           
+            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id)
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -137,16 +151,6 @@ class WP2DatabaseGenerator:
         self.__execute_transaction_statement(create_statement)
         print("✅ Beperkingcategorieëntabel aangemaakt")
         
-    def create_table_statussen(self):
-        create_statement = """
-        CREATE TABLE IF NOT EXISTS statussen (
-            status_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            status TEXT NOT NULL           
-            );
-        """
-        self.__execute_transaction_statement(create_statement)
-        print("✅ Statussentabel aangemaakt")
-        
     def create_table_gebruiker_onderzoek(self):
         create_statement = """
         CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
@@ -163,15 +167,15 @@ class WP2DatabaseGenerator:
         
     def insert_gebruikers(self):
         gebruikers = [
-            ('Veron', '', 'Wormeester', '2573BM', 'M', 'veron@gmail.com', '0612345678', '1985-01-01', 0, 'Geen', 'Veron Wormeester is een beheerder', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 0, 'Doordeweeks', 'veron', 1),
-            ('Karlijn', '', 'Hermens', '5678CD', 'F', 'karlijn@gmail.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Karlijn Hermens is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 0, '', '', '', 'Telefonisch', 3, 'Weekend', 'karlijn', 0),
-            ('Alice', 'de', 'Vries', '9101EF', 'F', 'alice@gmail.com', '0612345682', '1995-10-10', 3, 'Geen', 'Alice de Vries is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683', 'Email', 1, 'Doordeweeks', 'alice', 0),
-            ('Bob', '', 'Jansen', '1121GH', 'M', 'bob@gmail.com', '0612345684', '1980-12-12', 0, 'Geen', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 3, 'Weekend', 'bob', 0)
+            ('Veron', '', 'Wormeester', '2573BM', 'M', 'veron@gmail.com', '0612345678', '1985-01-01', 0, 'Geen', 'Veron Wormeester is een beheerder', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 0, 'Doordeweeks', 'veron', 1, 2),
+            ('Karlijn', '', 'Hermens', '5678CD', 'F', 'karlijn@gmail.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Karlijn Hermens is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 0, '', '', '', 'Telefonisch', 3, 'Weekend', 'karlijn', 0, 2),
+            ('Alice', 'de', 'Vries', '9101EF', 'F', 'alice@gmail.com', '0612345682', '1995-10-10', 3, 'Geen', 'Alice de Vries is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683', 'Email', 1, 'Doordeweeks', 'alice', 0, 2),
+            ('Bob', '', 'Jansen', '1121GH', 'M', 'bob@gmail.com', '0612345684', '1980-12-12', 0, 'Geen', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 3, 'Weekend', 'bob', 0, 2)
         ]
         insert_statement = """
         INSERT INTO gebruikers (
-            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type, beschikbaarheid, wachtwoord, beheerder
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type_id, beschikbaarheid, wachtwoord, beheerder, status_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, gebruikers)
         print("✅ Dummygebruikers aangemaakt")
@@ -247,7 +251,7 @@ class WP2DatabaseGenerator:
         ]
         insert_statement = """
         INSERT INTO onderzoeken (
-            titel, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking_categorie_id, organisatie_id
+            titel, beschrijving, begindatum, einddatum, onderzoek_type_id, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking_categorie_id, organisatie_id
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, onderzoeken)
