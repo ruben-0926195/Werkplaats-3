@@ -20,7 +20,6 @@ class Model:
         if not conn:
             return None
 
-        cursor = None
         try:
             cursor = conn.cursor()
             cursor.execute(query, args)
@@ -37,10 +36,9 @@ class Model:
         if not conn:
             return None
 
-        cursor = None
         try:
             cursor = conn.cursor()
-            cursor.executemany(query, args)
+            cursor.executemany(query, *args)
             conn.commit()
             return cursor
         except sqlite3.Error as e:

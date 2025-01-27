@@ -11,34 +11,22 @@ class WP2DatabaseGenerator:
         self.conn = sqlite3.connect(self.database_file)
 
     def generate_database(self):
-        self.create_table_admin()
         self.create_table_gebruikers()
         self.create_table_organisaties()
+        self.create_table_onderzoek_typen()
         self.create_table_onderzoeken()
         self.create_table_beperkingen()
         self.create_table_beperkingcategorieën()
         self.create_table_statussen()
         self.create_table_gebruiker_onderzoek()
         if self.create_initial_data:
-            self.insert_admin()
             self.insert_gebruikers()
             self.insert_organisaties()
+            self.insert_onderzoek_typen()
             self.insert_onderzoeken()
             self.insert_beperkingen()
             self.insert_beperkingcategorieën()
             self.insert_statussen()
-
-    def create_table_admin(self):
-        create_statement = """
-        CREATE TABLE IF NOT EXISTS admin (
-            admin_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            naam TEXT,
-            email TEXT NOT NULL,
-            wachtwoord TEXT NOT NULL
-            );
-        """
-        self.__execute_transaction_statement(create_statement)
-        print("✅ Admintabel aangemaakt")
         
     def create_table_gebruikers(self):
         create_statement = """
@@ -66,6 +54,7 @@ class WP2DatabaseGenerator:
             beschikbaarheid TEXT,
             wachtwoord TEXT NOT NULL,
             status_id INTEGER DEFAULT 1,
+            beheerder INTEGER DEFAULT 0,
             FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id)
             );
         """
@@ -83,11 +72,22 @@ class WP2DatabaseGenerator:
             email TEXT NOT NULL,
             telefoonnummer TEXT,
             overige_details TEXT,
+            status_id INTEGER DEFAULT 1,
             wachtwoord TEXT NOT NULL            
             );
         """
         self.__execute_transaction_statement(create_statement)
         print("✅ Organisatiestabel aangemaakt")
+        
+    def create_table_onderzoek_typen(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS onderzoek_typen (
+            onderzoek_type_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            onderzoek_type TEXT NOT NULL           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Onderzoek_typentabel aangemaakt")
         
     def create_table_onderzoeken(self):
         create_statement = """
@@ -163,16 +163,15 @@ class WP2DatabaseGenerator:
         
     def insert_gebruikers(self):
         gebruikers = [
-            ('John', 'van', 'Doe', '1234AB', 'M', 'john.doe@example.com', '0612345678', '1990-01-01', 1, 'Geen', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Jane Doe', 'jane.doe@example.com', '0612345679', 'Email', 1, 'Weekdays', 'password123'),
-            ('Jane', '', 'Smith', '5678CD', 'F', 'jane.smith@example.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'John Smith', 'john.smith@example.com', '0612345681', 'Telefoon', 2, 'Weekends', 'password123'),
-            ('Alice', 'de', 'Vries', '9101EF', 'F', 'alice.vries@example.com', '0612345682', '1995-10-10', 3, 'Geen', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Bob Vries', 'bob.vries@example.com', '0612345683', 'Email', 1, 'Weekdays', 'password123'),
-            ('Bob', '', 'Jansen', '1121GH', 'M', 'bob.jansen@example.com', '0612345684', '1980-12-12', 1, 'Geen', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Alice Jansen', 'alice.jansen@example.com', '0612345685', 'Telefoon', 2, 'Weekends', 'password123'),
-            ('Charlie', 'van der', 'Berg', '3141IJ', 'M', 'charlie.berg@example.com', '0612345686', '1975-07-07', 2, 'Rolstoel', 'Introductie tekst', 'Geen bijzonderheden', 1, 0, 'Dana Berg', 'dana.berg@example.com', '0612345687', 'Email', 1, 'Weekdays', 'password123')
+            ('Veron', '', 'Wormeester', '2573BM', 'M', 'veron@gmail.com', '0612345678', '1985-01-01', 0, 'Geen', 'Veron Wormeester is een beheerder', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 0, 'Doordeweeks', 'veron', 1),
+            ('Karlijn', '', 'Hermens', '5678CD', 'F', 'karlijn@gmail.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Karlijn Hermens is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 0, '', '', '', 'Telefonisch', 3, 'Weekend', 'karlijn', 0),
+            ('Alice', 'de', 'Vries', '9101EF', 'F', 'alice@gmail.com', '0612345682', '1995-10-10', 3, 'Geen', 'Alice de Vries is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683', 'Email', 1, 'Doordeweeks', 'alice', 0),
+            ('Bob', '', 'Jansen', '1121GH', 'M', 'bob@gmail.com', '0612345684', '1980-12-12', 0, 'Geen', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 3, 'Weekend', 'bob', 0)
         ]
         insert_statement = """
         INSERT INTO gebruikers (
-            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type, beschikbaarheid, wachtwoord
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type, beschikbaarheid, wachtwoord, beheerder
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, gebruikers)
         print("✅ Dummygebruikers aangemaakt")
@@ -181,59 +180,69 @@ class WP2DatabaseGenerator:
         organisaties = [
             (
                 'Zorginstelling', 'www.zorginstelling.nl', 'Een toonaangevende zorginstelling in Nederland.',
-                'Jan Jansen', 'info@zorginstelling.nl', '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 'zorg123'
+                'Jan Jansen', 'info@zorginstelling.nl', '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 2, 'zorg123'
             ),
             (
                 'Onderzoeksbureau', 'www.onderzoeksbureau.nl', 'Gespecialiseerd in marktonderzoek en data-analyse.',
-                'Marie de Vries', 'contact@onderzoeksbureau.nl', '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 'onderzoek123'
+                'Marie de Vries', 'contact@onderzoeksbureau.nl', '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 2, 'onderzoek123'
             ),
             (
                 'Technologiebedrijf', 'www.techbedrijf.nl', 'Innovatieve oplossingen voor de toekomst.',
-                'Ali Khan', 'sales@techbedrijf.nl', '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 'tech123'
+                'Ali Khan', 'sales@techbedrijf.nl', '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 2, 'tech123'
             ),
             (
                 'Openbaar Vervoer Bedrijf', 'www.ovbedrijf.nl', 'Verantwoordelijk voor het openbaar vervoer in Nederland.',
-                'Sara de Boer', 'info@ovbedrijf.nl', '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 'ov123'
+                'Sara de Boer', 'info@ovbedrijf.nl', '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 2, 'ov123'
             ),
             (
                 'Museumorganisatie', 'www.museumnederland.nl', 'Een organisatie die musea ondersteunt bij toegankelijkheid.',
-                'Peter van der Meer', 'info@museumnederland.nl', '070-1234567', 'Wij helpen musea toegankelijker te worden.', 'museum123'
+                'Peter van der Meer', 'info@museumnederland.nl', '070-1234567', 'Wij helpen musea toegankelijker te worden.', 2, 'museum123'
             )
         ]
         insert_statement = """
         INSERT INTO organisaties (
-            organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, overige_details, wachtwoord
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, overige_details, status_id, wachtwoord
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, organisaties)
         print("✅ Dummyorganisaties aangemaakt")
 
+    def insert_onderzoek_typen(self):
+        onderzoek_typen = [
+            ("Telefonisch",),
+            ("Online",),
+            ("Locatie",),
+        ]
+        insert_statement = "INSERT INTO onderzoek_typen (onderzoek_type) VALUES (?);"
+        self.__execute_many_transaction_statement(insert_statement, onderzoek_typen)
+        print("✅ Onderzoek_typen aangemaakt")
+        
     def insert_onderzoeken(self):
         onderzoeken = [
             (
                 'Toegankelijkheid van openbare gebouwen',
                 'Een onderzoek naar de toegankelijkheid van openbare gebouwen voor mensen met een fysieke beperking.',
-                '2023-03-01', '2023-09-01', 1, 'Amsterdam', 1, '€50 cadeaubon', 18, 65, 1, 1  # Zorginstelling (organisatie_id = 1)
+                '2023-03-01', '2023-09-01', 3, 'Amsterdam', 1, '50 euro cadeaubon', 18, 65, 3, 1
             ),
             (
                 'Gebruiksvriendelijkheid van websites voor slechtzienden',
                 'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
-                '2023-04-15', '2023-10-15', 2, 'Utrecht', 1, '€75 bol.com bon', 18, 70, 2, 2  # Onderzoeksbureau (organisatie_id = 2)
+                '2023-04-15', '2023-10-15', 2, 'Online', 1, '75 euro cadeaubon', 18, 55, 2, 2
             ),
             (
                 'Toegankelijkheid van het OV voor rolstoelgebruikers',
                 'Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland.',
-                '2023-05-01', '2023-11-01', 1, 'Rotterdam', 0, 'Geen', 18, 80, 3, 4  # Openbaar Vervoer Bedrijf (organisatie_id = 4)
+                '2023-05-01', '2023-11-01', 3, 'Rotterdam', 0, 'Geen', 18, 80, 3, 4
             ),
             (
                 'Effectiviteit van toegankelijke apps',
                 'Onderzoek naar hoe apps beter ontworpen kunnen worden voor mensen met een cognitieve beperking.',
-                '2023-06-01', '2023-12-01', 2, 'Den Haag', 1, '€100 toegankelijkheidspakket', 18, 65, 4, 3  # Technologiebedrijf (organisatie_id = 3)
+                '2023-06-01', '2023-12-01', 1, 'Telefoon', 1, 'toegankelijkheidspakket twv 100 euro', 45, 65, 4, 3
             ),
             (
                 'Toegankelijkheid van musea voor doven en slechthorenden',
                 'Een onderzoek naar hoe musea hun tentoonstellingen toegankelijker kunnen maken voor doven en slechthorenden.',
-                '2023-07-01', '2024-01-01', 1, 'Groningen', 0, 'Geen', 18, 75, 1, 5  # Museumorganisatie (organisatie_id = 5)
+                '2023-07-01', '2024-01-01', 3, 'Groningen', 0, 'Geen', 18, 75, 1, 5
             )
         ]
         insert_statement = """
@@ -243,12 +252,6 @@ class WP2DatabaseGenerator:
         """
         self.__execute_many_transaction_statement(insert_statement, onderzoeken)
         print("✅ Dummyonderzoeken aangemaakt")
-        
-    def insert_admin(self):
-        admin = ("admin", "admin@hr.nl", "admin")
-        insert_statement = "INSERT INTO admin (naam, email, wachtwoord) VALUES (?, ?, ?);"
-        self.__execute_transaction_statement(insert_statement, admin)
-        print("✅ Dummyadmin aangemaakt")
         
     def insert_beperkingen(self):
         beperkingen = [
