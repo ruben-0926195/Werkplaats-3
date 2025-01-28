@@ -31,5 +31,20 @@ def get_all_researches():
 @api_research.route("/get-research-details/<research_id>")
 def get_research(research_id):
     rm = ResearchModel()
-    research = rm.get_research(research_id)
-    return jsonify(research), 200
+    try:
+        result = rm.get_research(research_id)
+        if result:
+            return {
+                "data": result,
+                "message": "Research found"
+                }, 200
+        else:
+            return {
+                "data": None,
+                "message": "Research not found"
+                }, 404
+    except Exception:
+        return {
+            "data": None,
+            "message": "An internal server error occurred"
+            }, 500
