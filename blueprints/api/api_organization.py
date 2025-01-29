@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from models.organization_model import OrganizationModel
 
 
@@ -25,4 +25,15 @@ def get_organization_details(organization_id):
 def get_organizations():
     organization_model = OrganizationModel()
     response, status_code = organization_model.get_organizations()
+    return jsonify(response), status_code
+
+@api_organization.route("/create-organization", methods=["POST"])
+def create_organization():
+    data = request.get_json()
+    organization_model = OrganizationModel()
+    response, status_code = organization_model.create_organization(
+        data["organisatie_type"], data["website"], data["description"],
+        data["contact_person"], data["email"], data["telephone_number"],
+        data["status_id"], data["password"]
+    )
     return jsonify(response), status_code

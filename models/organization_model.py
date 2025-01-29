@@ -48,3 +48,20 @@ class OrganizationModel(Model):
                 "data": None,
                 "message": "An internal server error occurred"
             }, 500
+
+    def create_organization(self, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password):
+        query = """
+           INSERT INTO organisaties (organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+           """
+        try:
+            organization_id = self.insert_one(query, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password)
+            return {
+                "data": {"organization_id": organization_id},
+                "message": "Organization created successfully"
+            }, 201
+        except Exception:
+            return {
+                "data": None,
+                "message": "An internal server error occurred"
+            }, 500
