@@ -13,9 +13,8 @@
     }, false);
 })();
 
-
 document.addEventListener('DOMContentLoaded', function() {
-    const radioButtons = document.querySelectorAll('input[name="login-role"]');
+    const radioButtons = document.querySelectorAll('input[name="role"]');
     const displayText = document.getElementById('login-role-text');
 
     radioButtons.forEach(radio => {
