@@ -75,3 +75,19 @@ def create_organization():
             "message": "An internal server error occurred"
         }, 500
 
+@api_organization.route("/delete-organization/<organization_id>", methods=["DELETE"])
+def delete_organization(organization_id):
+    organization_model = OrganizationModel()
+    try:
+        response = organization_model.delete_organization(organization_id)
+        if not response:
+            return {
+                "message": "Organization not found"
+            }, 404
+        return {
+            "message": "Organization deleted successfully"
+        }, 200
+    except Exception:
+        return {
+            "message": "An internal server error occurred"
+        }, 500

@@ -24,3 +24,6 @@ class OrganizationModel(Model):
         """
         return self.insert_one(query, organisatie_type, website, description, contact_person, email,
                                           telephone_number, status_id, password)
+    def delete_organization(self, organization_id):
+        query = """DELETE FROM organisaties WHERE organisatie_id = ?;"""
+        return self.delete(query, organization_id)
