@@ -2,8 +2,8 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 
 
 organization = Blueprint("organization",
-                __name__,
-                template_folder="../templates/organization")
+                         __name__,
+                         template_folder="../templates/organization")
 
 @organization.route('/')
 def dashboard():
