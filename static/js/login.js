@@ -21,7 +21,7 @@
         const password = document.getElementById('floatingPassword').value;
         const role = document.querySelector('input[name="role"]:checked').value;
 
-        fetch('/login', {
+        fetch('/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -31,6 +31,9 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
+                form.classList.remove('was-validated');
+                document.getElementById('floatingInput').value = '';
+                document.getElementById('floatingPassword').value = '';
                 window.location.href = data.redirect;
             } else {
                 document.getElementById('floatingInput').value = '';
