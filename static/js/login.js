@@ -7,10 +7,40 @@
         if (!form.checkValidity()) {
             event.preventDefault();
             event.stopPropagation();
+        } else {
+            submitForm(event);
         }
 
         form.classList.add('was-validated');
     }, false);
+
+    function submitForm(event) {
+        event.preventDefault();
+
+        const email = document.getElementById('floatingInput').value;
+        const password = document.getElementById('floatingPassword').value;
+        const role = document.querySelector('input[name="role"]:checked').value;
+
+        fetch('/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email, password, role }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirect;
+            } else {
+                document.getElementById('floatingInput').value = '';
+                document.getElementById('floatingPassword').value = '';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
 })();
 
 document.addEventListener('DOMContentLoaded', function() {
