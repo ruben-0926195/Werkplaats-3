@@ -1,4 +1,5 @@
 from models.model import Model
+from utils import verify_plain_text
 
 
 class OrganizationModel(Model):
@@ -7,7 +8,11 @@ class OrganizationModel(Model):
         query = """
         SELECT *
         FROM organisaties
-        WHERE email = ?
-        AND wachtwoord = ?;
+        WHERE email = ?;
         """
-        return self.fetch_one(query, email, password)
+        
+        result = self.fetch_one(query, email)
+        if result:
+            if verify_plain_text(password, result["wachtwoord"]):
+                return result
+        return None

@@ -36,12 +36,15 @@ def check_login():
                 elif user["beheerder"]:
                     redirect = "/admin/"
                 else:
-                    redirect = "/"
+                    return {
+                        "success": False,
+                        "message": "Invalide rol geselecteerd"
+                        }, 400
                 return {
                     "success": True,
                     "redirect": redirect
                     }, 200
- 
+
         return {
             "success": False,
             "message": "Login mislukt, invalide inloggegevens ingevoerd"
