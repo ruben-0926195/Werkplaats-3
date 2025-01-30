@@ -14,22 +14,24 @@
         form.classList.add('was-validated');
     }, false);
 
-    function submitForm(event) {
+    async function submitForm(event) {
         event.preventDefault();
 
         const email = document.getElementById('floatingInput').value;
         const password = document.getElementById('floatingPassword').value;
         const role = document.querySelector('input[name="role"]:checked').value;
 
-        fetch('/auth/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ email, password, role }),
-        })
-        .then(response => response.json())
-        .then(data => {
+        try {
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password, role }),
+            });
+
+            const data = await response.json();
+
             if (data.success) {
                 form.classList.remove('was-validated');
                 document.getElementById('floatingInput').value = '';
@@ -39,10 +41,9 @@
                 document.getElementById('floatingInput').value = '';
                 document.getElementById('floatingPassword').value = '';
             }
-        })
-        .catch(error => {
+        } catch (error) {
             console.error('Error:', error);
-        });
+        }
     }
 })();
 

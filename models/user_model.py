@@ -1,4 +1,5 @@
 from models.model import Model
+from utils import verify_plain_text
 
 
 class UserModel(Model):
@@ -8,11 +9,15 @@ class UserModel(Model):
         SELECT *
         FROM gebruikers
         WHERE email = ?
-        AND wachtwoord = ?
         """
         
         if role == "admin":
             query += " AND beheerder = 1;"
         else:
             query += ";"
-        return self.fetch_one(query, email, password)
+            
+        result = self.fetch_one(query, email)
+        if result:
+            if verify_plain_text(password, result["wachtwoord"]):
+                return result
+        return None
