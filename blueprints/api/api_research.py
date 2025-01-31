@@ -1,4 +1,4 @@
-from flask import Blueprint
+from flask import Blueprint, abort
 from models.research_model import ResearchModel
 
 
@@ -11,16 +11,11 @@ def get_research(research_id):
         result = rm.get_research(research_id)
         if result:
             return {
+                "success": True,
                 "data": result,
-                "message": "Research found"
+                "message": "Onderzoek gevonden"
                 }, 200
         else:
-            return {
-                "data": None,
-                "message": "Research not found"
-                }, 404
+            abort(404, description="Onderzoek niet gevonden")
     except Exception:
-        return {
-            "data": None,
-            "message": "An internal server error occurred"
-            }, 500
+        abort(500)

@@ -18,6 +18,42 @@ app.register_blueprint(organization, url_prefix="/organisatie")
 app.register_blueprint(user, url_prefix="/gebruiker")
 app.register_blueprint(authorization)
 
+@app.errorhandler(403)
+def handle_403_forbidden(error):
+    message = getattr(error, "description", "Toegang geweigerd")
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 403
+
+@app.errorhandler(404)
+def handle_404_not_found(error):
+    message = getattr(error, "description", "Geen resultaten gevonden")
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 404
+    
+@app.errorhandler(405)
+def handle_405_method_not_allowed(error):
+    message = getattr(error, "description", "Methode niet toegestaan")
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 405
+    
+@app.errorhandler(500)
+def handle_500_server_error(error):
+    message = getattr(error, "description", "Server error")
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 500
+    
 
 if __name__ == "__main__":
     app.run(debug=True)

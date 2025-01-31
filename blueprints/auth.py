@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
 from models.user_model import UserModel
 from models.organization_model import OrganizationModel
 
@@ -25,6 +25,7 @@ def check_login():
             if org:
                 return {
                     "success": True,
+                    "message": "Login succesvol",
                     "redirect": "/organisatie/"
                     }, 200  
         else:
@@ -36,22 +37,13 @@ def check_login():
                 elif user["beheerder"]:
                     redirect = "/admin/"
                 else:
-                    return {
-                        "success": False,
-                        "message": "Invalide rol geselecteerd"
-                        }, 400
+                    abort(404, description="Invalide rol geselecteerd")
                 return {
                     "success": True,
+                    "message": "Login succesvol",
                     "redirect": redirect
                     }, 200
-
-        return {
-            "success": False,
-            "message": "Login mislukt, invalide inloggegevens ingevoerd"
-            }, 404
+        abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
     except Exception as e:
         print(e)
-        return {
-            "success": False,
-            "message": "An internal server error occurred"
-            }, 500
+        abort(500) 
