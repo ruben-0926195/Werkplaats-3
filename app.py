@@ -20,7 +20,7 @@ app.register_blueprint(authorization)
 
 @app.errorhandler(403)
 def handle_403_forbidden(error):
-    message = getattr(error, "description", "Toegang geweigerd")
+    message = error.description if error.description != "The server understood the request, but refuses to authorize it." else "Toegang geweigerd"
     return {
         "success": False,
         "data": None,
@@ -29,7 +29,7 @@ def handle_403_forbidden(error):
 
 @app.errorhandler(404)
 def handle_404_not_found(error):
-    message = getattr(error, "description", "Geen resultaten gevonden")
+    message = error.description if error.description != "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again." else "Geen resultaten gevonden"
     return {
         "success": False,
         "data": None,
@@ -38,7 +38,7 @@ def handle_404_not_found(error):
     
 @app.errorhandler(405)
 def handle_405_method_not_allowed(error):
-    message = getattr(error, "description", "Methode niet toegestaan")
+    message = error.description if error.description != "The method is not allowed for the requested URL." else "Methode niet toegestaan"
     return {
         "success": False,
         "data": None,
@@ -47,7 +47,7 @@ def handle_405_method_not_allowed(error):
     
 @app.errorhandler(500)
 def handle_500_server_error(error):
-    message = getattr(error, "description", "Server error")
+    message = error.description if error.description != "The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application." else "Server error"
     return {
         "success": False,
         "data": None,

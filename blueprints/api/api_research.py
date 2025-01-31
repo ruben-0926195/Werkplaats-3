@@ -1,4 +1,5 @@
 from flask import Blueprint, abort
+from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
 
 
@@ -15,7 +16,8 @@ def get_research(research_id):
                 "data": result,
                 "message": "Onderzoek gevonden"
                 }, 200
-        else:
-            abort(404, description="Onderzoek niet gevonden")
+        abort(404, description="Onderzoek niet gevonden")
+    except HTTPException as e:
+        raise e     
     except Exception:
         abort(500)
