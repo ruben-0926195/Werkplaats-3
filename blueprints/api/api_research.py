@@ -10,14 +10,15 @@ def get_research(research_id):
     rm = ResearchModel()
     try:
         result = rm.get_research(research_id)
-        if result:
-            return {
-                "success": True,
-                "data": result,
-                "message": "Onderzoek gevonden"
-                }, 200
-        abort(404, description="Onderzoek niet gevonden")
+        if result is None:
+            abort(404, description="Onderzoek niet gevonden")
+        return {
+            "success": True,
+            "data": result,
+            "message": "Onderzoek gevonden"
+        }, 200   
     except HTTPException as e:
         raise e     
-    except Exception:
+    except Exception as e:
+        print(e)
         abort(500)

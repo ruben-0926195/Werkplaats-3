@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, session, request, abort
 from blueprints.api.api_research import api_research
 from blueprints.api.api_organization import api_organization
 from blueprints.api.api_user import api_user
@@ -6,9 +6,11 @@ from blueprints.admin import admin
 from blueprints.organization import organization
 from blueprints.user import user
 from blueprints.auth import authorization
+from constants import OPEN_ROUTES, USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES
 
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = "temp_key"
 
 app.register_blueprint(api_organization, url_prefix="/api/organization")
 app.register_blueprint(api_research, url_prefix="/api/research")
@@ -18,9 +20,35 @@ app.register_blueprint(organization, url_prefix="/organisatie")
 app.register_blueprint(user, url_prefix="/gebruiker")
 app.register_blueprint(authorization)
 
+# @app.before_request
+# def authorization():
+#     if request.endpoint == 'static':
+#         return
+    
+#     if request.endpoint in OPEN_ROUTES:
+#         return
+    
+#     user = session.get("user_id")
+#     role = session.get("role")
+    
+#     if not user:
+#         abort(403)
+        
+#     if role == "admin":
+#         return
+        
+#     if request.endpoint in ADMIN_ROUTES:
+#         abort(403)
+        
+#     if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
+#         abort(403)
+        
+#     if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
+#         abort(403)  
+            
 @app.errorhandler(403)
 def handle_403_forbidden(error):
-    message = error.description if error.description != "The server understood the request, but refuses to authorize it." else "Toegang geweigerd"
+    message = error.description if error.description != "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server." else "Toegang geweigerd"
     return {
         "success": False,
         "data": None,

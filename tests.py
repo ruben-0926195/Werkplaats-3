@@ -7,7 +7,7 @@ test_users = [
     {"email": "veron@gmail.com", "password": "veron", "role": "admin"},
     {"email": "karlijn@gmail.com", "password": "karlijn", "role": "ervaringsdeskundige"},
     {"email": "alice@gmail.com", "password": "alice", "role": "ervaringsdeskundige"},
-    {"email": "bob@gmail.com", "password": "bob", "role": "ervaringsdeskundige"}
+    {"email": "bob@gmail.com", "password": "bob", "role": "organisatie"}
 ]
 
 test_organizations = [
