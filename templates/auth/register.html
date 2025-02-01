@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/auth/register.css">{% endblock %}
+{% block title %}Registreren{% endblock %}
+{% block body %}
+<main class="w-100 m-auto">
+  <div class="container-fluid min-vh-100 d-lg-flex">
+    <div class="col-lg-6 d-flex flex-column gap-4 p-4">
+      <div class="d-flex justify-content-center justify-content-lg-start">
+        <a href="/">
+          <img src="/static/images/favicon.png" alt="Logo accessibility" class="logo-sm"/>
+        </a>
+      </div>
+      <div class="d-flex flex-grow-1 align-items-center justify-content-center">
+        {% include 'components/register_form.html' %}
+      </div>
+    </div>
+    <div class="col-lg-6 d-none d-lg-block position-relative bg-light">
+      <img
+          src="https://www.accessibility.nl/files/styles/header_news_item_wide/public/2023-01/pexels-marcus-aurelius-4064339.jpg?h=9eb0d413&itok=g2lXp3ko"
+          alt="Een persoon in een rolstoel beweegt zich door de gang van een gebouw."
+          class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
+    </div>
+  </div>
+</main>
+{% endblock %}
