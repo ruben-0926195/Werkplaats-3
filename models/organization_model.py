@@ -24,6 +24,22 @@ class OrganizationModel(Model):
         """
         return self.insert_one(query, organisatie_type, website, description, contact_person, email,
                                           telephone_number, status_id, password)
+
+    def update_organization(self, organization_id, data):
+        query = """
+            UPDATE organisaties
+            SET organisatie_type = ?, website = ?, beschrijving = ?, contactpersoon = ?, 
+                email = ?, telefoonnummer = ?, status_id = ?, wachtwoord = ?
+            WHERE organisatie_id = ?;
+        """
+        params = (
+            data.get("organisatie_type"), data.get("website"), data.get("beschrijving"),
+            data.get("contactpersoon"), data.get("email"), data.get("telefoonnummer"),
+            data.get("status_id"), data.get("wachtwoord"), organization_id
+        )
+        return self.execute_query(query, params)
+
+
     def delete_organization(self, organization_id):
         query = """DELETE FROM organisaties WHERE organisatie_id = ?;"""
         return self.delete(query, organization_id)

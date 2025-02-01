@@ -75,6 +75,36 @@ def create_organization():
             "message": "An internal server error occurred"
         }, 500
 
+
+@api_organization.route("/update-organization/<organization_id>", methods=["PUT"])
+def update_organization(organization_id):
+    organization_model = OrganizationModel()
+    try:
+        data = request.get_json()
+        if not data:
+            return {
+                "data": None,
+                "message": "No data provided"
+            }, 400
+
+        update_result = organization_model.update_organization(organization_id, data)
+
+        if not update_result:
+            return {
+                "data": None,
+                "message": "Organization not found or update failed"
+            }, 404
+
+        return {
+            "data": update_result,
+            "message": "Organization updated successfully"
+        }, 200
+    except Exception:
+        return {
+            "data": None,
+            "message": "An internal server error occurred"
+        }, 500
+
 @api_organization.route("/delete-organization/<organization_id>", methods=["DELETE"])
 def delete_organization(organization_id):
     organization_model = OrganizationModel()
