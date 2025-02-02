@@ -13,13 +13,12 @@ authorization = Blueprint("authorization",
 def login():
     return render_template("login.html")
 
-@authorization.route('/register', methods=['GET', 'POST'])
+@authorization.route('/registeren/', methods=['GET', 'POST'])
 def register_user_route():
     if request.method == 'POST':
         return register_user()
     return render_template("auth/register.html")
 
-# TODO WIP
 def register_user():
     data = request.get_json()
     email = data.get("email")
@@ -40,13 +39,10 @@ def register_user():
         return {
             "success": True,
             "message": "Registratie succesvol",
-            "redirect": "/auth/"
+            "redirect": "/gebruiker/"
         }, 200
     except Exception as e:
-        return {
-            "success": False,
-            "message": str(e)
-        }, 500
+        return abort(500, description=f"Registratie mislukt, ${e}")
 
 @authorization.route("/auth/login", methods=['POST'])
 def check_login():

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block body %}
+<main class="w-100 m-auto">
+  <div class="container-fluid min-vh-100 d-lg-flex">
+    <div class="col-lg-6 d-flex flex-column gap-4 p-4">
+      <div class="d-flex justify-content-center justify-content-lg-start position-relative">
+        <a href="/">
+          <img src="/static/images/logo_inverted.svg" alt="Logo Accessibility onderdeel van Bartiméus" class="d-none d-lg-block logo-wd" />
+          <img src="/static/images/favicon.png" alt="Logo Accessibility" class="d-lg-none logo-sm" />
+        </a>
+      </div>
+      <div class="d-flex flex-grow-1 align-items-center justify-content-center">
+        {% block form %}
+
+        {% endblock %}
+      </div>
+    </div>
+    <div class="col-lg-6 d-none d-lg-block position-relative bg-light">
+      <img
+          src="https://images.pexels.com/photos/8542190/pexels-photo-8542190.jpeg"
+          alt="Man en vrouw in een rolstoel."
+          class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
+    </div>
+  </div>
+</main>
+{% endblock %}
