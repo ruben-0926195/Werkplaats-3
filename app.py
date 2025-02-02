@@ -1,13 +1,16 @@
-from flask import Flask, render_template
+from flask import Flask, session, request, abort
 from blueprints.api.api_research import api_research
 from blueprints.api.api_organization import api_organization
 from blueprints.api.api_user import api_user
 from blueprints.admin import admin
 from blueprints.organization import organization
 from blueprints.user import user
-from blueprints.register import register
+from blueprints.auth import authorization
+from constants import OPEN_ROUTES, USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES
+
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = "temp_key"
 
 app.register_blueprint(api_organization, url_prefix="/api/organization")
 app.register_blueprint(api_research, url_prefix="/api/research")
@@ -15,7 +18,70 @@ app.register_blueprint(api_user, url_prefix="/api/user")
 app.register_blueprint(admin, url_prefix="/admin")
 app.register_blueprint(organization, url_prefix="/organisatie")
 app.register_blueprint(user, url_prefix="/gebruiker")
-app.register_blueprint(register, url_prefix="/register")
+app.register_blueprint(authorization)
+
+# @app.before_request
+# def authorization():
+#     if request.endpoint == 'static':
+#         return
+    
+#     if request.endpoint in OPEN_ROUTES:
+#         return
+    
+#     user = session.get("user_id")
+#     role = session.get("role")
+    
+#     if not user:
+#         abort(403)
+        
+#     if role == "admin":
+#         return
+        
+#     if request.endpoint in ADMIN_ROUTES:
+#         abort(403)
+        
+#     if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
+#         abort(403)
+        
+#     if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
+#         abort(403)  
+            
+@app.errorhandler(403)
+def handle_403_forbidden(error):
+    message = error.description if error.description != "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server." else "Toegang geweigerd"
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 403
+
+@app.errorhandler(404)
+def handle_404_not_found(error):
+    message = error.description if error.description != "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again." else "Geen resultaten gevonden"
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 404
+    
+@app.errorhandler(405)
+def handle_405_method_not_allowed(error):
+    message = error.description if error.description != "The method is not allowed for the requested URL." else "Methode niet toegestaan"
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 405
+    
+@app.errorhandler(500)
+def handle_500_server_error(error):
+    message = error.description if error.description != "The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application." else "Server error"
+    return {
+        "success": False,
+        "data": None,
+        "message": message
+        }, 500
+    
 
 if __name__ == "__main__":
     app.run(debug=True)

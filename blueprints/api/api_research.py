@@ -1,35 +1,24 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, abort
+from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
 
 
 api_research = Blueprint('api_research', __name__)
 
-@api_research.route("/get-all-researches")
-def get_all_researches():
-    researches = [
-        {
-            "id": 1,
-            "title": "Research on AI in Healthcare",
-            "author": "John Doe",
-            "year": 2023
-        },
-        {
-            "id": 2,
-            "title": "Advancements in Quantum Computing",
-            "author": "Jane Smith",
-            "year": 2022
-        },
-        {
-            "id": 3,
-            "title": "Climate Change and Renewable Energy",
-            "author": "Alice Johnson",
-            "year": 2021
-        }
-    ]
-    return jsonify(researches), 200
-
 @api_research.route("/get-research-details/<research_id>")
 def get_research(research_id):
     rm = ResearchModel()
-    research = rm.get_research(research_id)
-    return jsonify(research), 200
+    try:
+        result = rm.get_research(research_id)
+        if result is None:
+            abort(404, description="Onderzoek niet gevonden")
+        return {
+            "success": True,
+            "data": result,
+            "message": "Onderzoek gevonden"
+        }, 200   
+    except HTTPException as e:
+        raise e     
+    except Exception as e:
+        print(e)
+        abort(500)

@@ -1,5 +1,10 @@
 import sqlite3
+import sys
+import os
 from pathlib import Path
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from utils import generate_api_key, hash_plain_text
 
 
 class WP2DatabaseGenerator:
@@ -62,7 +67,7 @@ class WP2DatabaseGenerator:
             contact_voorkeur TEXT,
             onderzoek_type_id INTEGER,
             beschikbaarheid TEXT,
-            wachtwoord TEXT NOT NULL,
+            wachtwoord BLOB NOT NULL,
             status_id INTEGER DEFAULT 1,
             beheerder INTEGER DEFAULT 0,
             FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id),
@@ -77,6 +82,7 @@ class WP2DatabaseGenerator:
         create_statement = """
         CREATE TABLE IF NOT EXISTS organisaties (
             organisatie_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            naam TEXT,
             organisatie_type TEXT,
             website TEXT,
             beschrijving TEXT,
@@ -85,7 +91,8 @@ class WP2DatabaseGenerator:
             telefoonnummer TEXT,
             overige_details TEXT,
             status_id INTEGER DEFAULT 1,
-            wachtwoord TEXT NOT NULL,
+            wachtwoord BLOB NOT NULL,
+            api_key TEXT NOT NULL,
             FOREIGN KEY (status_id) REFERENCES statussen(status_id)                
             );
         """
@@ -167,14 +174,17 @@ class WP2DatabaseGenerator:
         
     def insert_gebruikers(self):
         gebruikers = [
-            ('Veron', '', 'Wormeester', '2573BM', 'M', 'veron@gmail.com', '0612345678', '1985-01-01', 0, 'Geen', 'Veron Wormeester is een beheerder', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 0, 'Doordeweeks', 'veron', 1, 2),
-            ('Karlijn', '', 'Hermens', '5678CD', 'F', 'karlijn@gmail.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Karlijn Hermens is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 0, '', '', '', 'Telefonisch', 3, 'Weekend', 'karlijn', 0, 2),
-            ('Alice', 'de', 'Vries', '9101EF', 'F', 'alice@gmail.com', '0612345682', '1995-10-10', 3, 'Geen', 'Alice de Vries is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683', 'Email', 1, 'Doordeweeks', 'alice', 0, 2),
-            ('Bob', '', 'Jansen', '1121GH', 'M', 'bob@gmail.com', '0612345684', '1980-12-12', 0, 'Geen', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 3, 'Weekend', 'bob', 0, 2)
+            ['Veron', '', 'Wormeester', '2573BM', 'M', 'veron@gmail.com', '0612345678', '1985-01-01', 0, 'Geen', 'Veron Wormeester is een beheerder', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 0, 'Doordeweeks', 1, 2, 'veron'],
+            ['Karlijn', '', 'Hermens', '5678CD', 'F', 'karlijn@gmail.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Karlijn Hermens is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 0, '', '', '', 'Telefonisch', 3, 'Weekend', 0, 1, 'karlijn'],
+            ['Alice', 'de', 'Vries', '9101EF', 'F', 'alice@gmail.com', '0612345682', '1995-10-10', 3, 'Geen', 'Alice de Vries is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683', 'Email', 1, 'Doordeweeks', 0, 2, 'alice'],
+            ['Bob', '', 'Jansen', '1121GH', 'M', 'bob@gmail.com', '0612345684', '1980-12-12', 0, 'Geen', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 3, 'Weekend', 0, 2, 'bob']
         ]
+        for i in range(len(gebruikers)):
+            gebruikers[i][-1] = hash_plain_text(gebruikers[i][-1])
+            
         insert_statement = """
         INSERT INTO gebruikers (
-            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type_id, beschikbaarheid, wachtwoord, beheerder, status_id
+            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type_id, beschikbaarheid, beheerder, status_id, wachtwoord
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, gebruikers)
@@ -182,31 +192,36 @@ class WP2DatabaseGenerator:
 
     def insert_organisaties(self):
         organisaties = [
-            (
-                'Zorginstelling', 'www.zorginstelling.nl', 'Een toonaangevende zorginstelling in Nederland.',
+            [
+                'ZorgVitaal', 'Zorginstelling', 'www.zorginstelling.nl', 'Een toonaangevende zorginstelling in Nederland.',
                 'Jan Jansen', 'info@zorginstelling.nl', '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 2, 'zorg123'
-            ),
-            (
-                'Onderzoeksbureau', 'www.onderzoeksbureau.nl', 'Gespecialiseerd in marktonderzoek en data-analyse.',
-                'Marie de Vries', 'contact@onderzoeksbureau.nl', '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 2, 'onderzoek123'
-            ),
-            (
-                'Technologiebedrijf', 'www.techbedrijf.nl', 'Innovatieve oplossingen voor de toekomst.',
+            ],
+            [
+                'DataFocus', 'Onderzoeksbureau', 'www.onderzoeksbureau.nl', 'Gespecialiseerd in marktonderzoek en data-analyse.',
+                'Marie de Vries', 'contact@onderzoeksbureau.nl', '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 3, 'onderzoek123'
+            ],
+            [
+                'Tech Solutions', 'Technologiebedrijf', 'www.techbedrijf.nl', 'Innovatieve oplossingen voor de toekomst.',
                 'Ali Khan', 'sales@techbedrijf.nl', '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 2, 'tech123'
-            ),
-            (
-                'Openbaar Vervoer Bedrijf', 'www.ovbedrijf.nl', 'Verantwoordelijk voor het openbaar vervoer in Nederland.',
+            ],
+            [
+                'NVC', 'Openbaar Vervoer Bedrijf', 'www.ovbedrijf.nl', 'Verantwoordelijk voor het openbaar vervoer in Nederland.',
                 'Sara de Boer', 'info@ovbedrijf.nl', '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 2, 'ov123'
-            ),
-            (
-                'Museumorganisatie', 'www.museumnederland.nl', 'Een organisatie die musea ondersteunt bij toegankelijkheid.',
+            ],
+            [
+                'CultuurBrug', 'Museumorganisatie', 'www.museumnederland.nl', 'Een organisatie die musea ondersteunt bij toegankelijkheid.',
                 'Peter van der Meer', 'info@museumnederland.nl', '070-1234567', 'Wij helpen musea toegankelijker te worden.', 2, 'museum123'
-            )
+            ]
         ]
+        for i in range(len(organisaties)):
+            organisaties[i][-1] = hash_plain_text(organisaties[i][-1])
+            api_key = generate_api_key()
+            organisaties[i].append(api_key)
+            
         insert_statement = """
         INSERT INTO organisaties (
-            organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, overige_details, status_id, wachtwoord
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+            naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, overige_details, status_id, wachtwoord, api_key
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, organisaties)
         print("✅ Dummyorganisaties aangemaakt")
@@ -231,7 +246,7 @@ class WP2DatabaseGenerator:
             (
                 'Gebruiksvriendelijkheid van websites voor slechtzienden',
                 'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
-                '2023-04-15', '2023-10-15', 2, 'Online', 1, '75 euro cadeaubon', 18, 55, 2, 2
+                '2023-04-15', '2023-10-15', 2, 'Online', 1, '75 euro cadeaubon', 18, 55, 2, 3
             ),
             (
                 'Toegankelijkheid van het OV voor rolstoelgebruikers',

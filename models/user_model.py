@@ -1,5 +1,23 @@
 from models.model import Model
+from utils import verify_plain_text
 
 
 class UserModel(Model):
-    pass
+    
+    def check_user_login(self, email, password, role):
+        query = """
+        SELECT *
+        FROM gebruikers
+        WHERE email = ?
+        """
+        
+        if role == "admin":
+            query += " AND beheerder = 1;"
+        else:
+            query += ";"
+            
+        result = self.fetch_one(query, email)
+        if result:
+            if verify_plain_text(password, result["wachtwoord"]):
+                return result
+        return None
