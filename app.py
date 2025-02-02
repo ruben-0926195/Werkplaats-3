@@ -5,6 +5,7 @@ from blueprints.api.api_user import api_user
 from blueprints.admin import admin
 from blueprints.organization import organization
 from blueprints.user import user
+from blueprints.register import register
 from blueprints.auth import authorization
 from constants import OPEN_ROUTES, USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES
 
@@ -18,6 +19,7 @@ app.register_blueprint(api_user, url_prefix="/api/user")
 app.register_blueprint(admin, url_prefix="/admin")
 app.register_blueprint(organization, url_prefix="/organisatie")
 app.register_blueprint(user, url_prefix="/gebruiker")
+app.register_blueprint(register, url_prefix="/register")
 app.register_blueprint(authorization)
 
 # @app.before_request
