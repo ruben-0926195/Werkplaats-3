@@ -1,5 +1,5 @@
 from models.model import Model
-from utils import verify_plain_text
+from utils import generate_api_key, hash_plain_text, verify_plain_text
 
 
 class OrganizationModel(Model):
@@ -17,6 +17,14 @@ class OrganizationModel(Model):
                 return result
         return None
 
+    def validate_api_key(self, api_key):
+        query = """
+               SELECT organisatie_id
+               FROM organisaties
+               WHERE api_key = ?;
+               """
+        return self.fetch_one(query, api_key)
+
     def get_organization(self, organization_id):
         query = """
         SELECT *
@@ -33,12 +41,15 @@ class OrganizationModel(Model):
         return self.fetch_all(query)
 
     def create_organization(self, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password):
+
+        api_key = generate_api_key()
+
         query = """
-            INSERT INTO organisaties (organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO organisaties (organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord, api_key)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         return self.insert_one(query, organisatie_type, website, description, contact_person, email,
-                                          telephone_number, status_id, password)
+                                          telephone_number, status_id, password, api_key), api_key
 
     def update_organization(self, organization_id, data):
         query = """

@@ -15,6 +15,47 @@ api_organization = Blueprint("api_organization", __name__)
 #     }
 #     return jsonify(organization), 200
 
+@api_organization.route("/register-organization", methods=["POST"])
+def register_organization():
+    try:
+        data = request.get_json()
+        required_fields = [
+            "organisatie_type", "website", "description",
+            "contact_person", "email", "telephone_number",
+            "status_id", "password"
+        ]
+
+        for field in required_fields:
+            if field not in data:
+                return {
+                    "data": None,
+                    "message": f"Missing required field: {field}"
+                }, 400
+
+        organization_model = OrganizationModel()
+        success, api_key = organization_model.create_organization(
+            data["organisatie_type"], data["website"], data["description"],
+            data["contact_person"], data["email"], data["telephone_number"],
+            data["status_id"], data["password"]
+        )
+
+        if not success:
+            return {
+                "data": None,
+                "message": "Failed to register organization"
+            }, 500
+
+        return {
+            "data": {"api_key": api_key},  # Return API key only
+            "message": "Organization registered successfully"
+        }, 201
+
+    except Exception as e:
+        return {
+            "data": None,
+            "message": f"An internal server error occurred: {str(e)}"
+        }, 500
+
 @api_organization.route("/get-organization-details/<organization_id>")
 def get_organization_details(organization_id):
     organization_model = OrganizationModel()  # Instantiate the model
@@ -27,7 +68,7 @@ def get_organization_details(organization_id):
         }, 404
         return {
             "data": response,
-            "message": "Research found"
+            "message": "Organization found"
         }, 200
     except Exception:
         return {
