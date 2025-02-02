@@ -27,7 +27,7 @@ class OrganizationModel(Model):
 
     def get_organization(self, organization_id):
         query = """
-        SELECT *
+        SELECT naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer
         FROM organisaties
         WHERE organisatie_id = ?;
         """

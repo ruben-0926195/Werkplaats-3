@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from models.organization_model import OrganizationModel
+from ..auth import require_api_key
 
 
 api_organization = Blueprint("api_organization", __name__)
@@ -57,6 +58,7 @@ def register_organization():
         }, 500
 
 @api_organization.route("/get-organization-details/<organization_id>")
+@require_api_key
 def get_organization_details(organization_id):
     organization_model = OrganizationModel()  # Instantiate the model
     try:
