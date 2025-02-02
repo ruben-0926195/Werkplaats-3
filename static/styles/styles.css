@@ -58,6 +58,15 @@ a.link:not(.btn) {
   }
 }
 
+/* inputs */
+input[type=text],
+input[type=date],
+input[type=email],
+input[type=password],
+textarea {
+  padding: .6rem;
+}
+
 /* form label */
 label .label-star-required {
   margin-left: .3rem;

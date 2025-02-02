@@ -13,6 +13,41 @@ authorization = Blueprint("authorization",
 def login():
     return render_template("login.html")
 
+@authorization.route('/register', methods=['GET', 'POST'])
+def register_user_route():
+    if request.method == 'POST':
+        return register_user()
+    return render_template("auth/register.html")
+
+# TODO WIP
+def register_user():
+    data = request.get_json()
+    email = data.get("email")
+    password = data.get("password")
+    first_name = data.get("first_name")
+    middle_name = data.get("middle_name")
+    last_name = data.get("last_name")
+    birthdate = data.get("birthdate")
+    gender = data.get("gender")
+    postalcode = data.get("postalcode")
+    print('data', data)
+
+    try:
+        um = UserModel()
+        resp = um.create_user(email, password, first_name, middle_name, last_name, birthdate, gender, postalcode)
+        print('resp', resp)
+
+        return {
+            "success": True,
+            "message": "Registratie succesvol",
+            "redirect": "/auth/"
+        }, 200
+    except Exception as e:
+        return {
+            "success": False,
+            "message": str(e)
+        }, 500
+
 @authorization.route("/auth/login", methods=['POST'])
 def check_login():
     data = request.get_json()

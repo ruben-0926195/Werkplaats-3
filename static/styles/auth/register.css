@@ -1,8 +1,12 @@
 .logo-sm {
-  width: 48px;
   height: 48px;
+}
+
+.logo-wd {
+  height: 40px;
 }
 
 .register-form {
   max-width: 400px;
+  margin-bottom: 40px;
 }

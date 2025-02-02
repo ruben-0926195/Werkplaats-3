@@ -21,3 +21,11 @@ class UserModel(Model):
             if verify_plain_text(password, result["wachtwoord"]):
                 return result
         return None
+
+    def create_user(self, email, password, first_name, middle_name, last_name, birthdate, gender, postalcode):
+        query = """
+        INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """
+        result = self.execute(query, email, password, first_name, middle_name, last_name, birthdate, gender, postalcode)
+        return result
