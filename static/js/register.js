@@ -20,14 +20,14 @@
         const email = document.getElementById('email').value;
         const password = document.getElementById('password').value;
         const first_name = document.getElementById('first-name').value;
-        const middle_name = document.getElementById('middle-name').value;
+        const middle_name = document.getElementById('middle-name')?.value || '';
         const last_name = document.getElementById('last-name').value;
         const birthdate = document.getElementById('birthdate').value;
         const gender = document.querySelector('input[name="gender"]:checked')?.value;
         const postalcode = document.getElementById('postalcode').value;
 
         try {
-            const response = await fetch('/register', {
+            const response = await fetch('/registeren/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -39,12 +39,7 @@
 
             if (data.success) {
                 form.classList.remove('was-validated');
-                document.getElementById('floatingInput').value = '';
-                document.getElementById('floatingPassword').value = '';
                 window.location.href = data.redirect;
-            } else {
-                document.getElementById('floatingInput').value = '';
-                document.getElementById('floatingPassword').value = '';
             }
         } catch (error) {
             console.error('Error:', error);

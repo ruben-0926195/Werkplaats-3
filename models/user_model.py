@@ -27,5 +27,5 @@ class UserModel(Model):
         INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?);
         """
-        result = self.execute(query, email, password, first_name, middle_name, last_name, birthdate, gender, postalcode)
-        return result
+
+        return self.insert_one(query, email, password, first_name, middle_name, last_name, birthdate, gender, postalcode)
