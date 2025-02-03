@@ -29,12 +29,10 @@ def register_user():
     birthdate = data.get("birthdate")
     gender = data.get("gender")
     postalcode = data.get("postalcode")
-    print('data', data)
 
     try:
         um = UserModel()
         resp = um.create_user(email, password, first_name, middle_name, last_name, birthdate, gender, postalcode)
-        print('resp', resp)
 
         return {
             "success": True,
