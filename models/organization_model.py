@@ -35,20 +35,20 @@ class OrganizationModel(Model):
 
     def get_organizations(self):
         query = """
-           SELECT *
+           SELECT naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer
            FROM organisaties;
            """
         return self.fetch_all(query)
 
-    def create_organization(self, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password):
+    def create_organization(self, name, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password):
 
         api_key = generate_api_key()
 
         query = """
-            INSERT INTO organisaties (organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord, api_key)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO organisaties (naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord, api_key)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
-        return self.insert_one(query, organisatie_type, website, description, contact_person, email,
+        return self.insert_one(query, name, organisatie_type, website, description, contact_person, email,
                                           telephone_number, status_id, password, api_key), api_key
 
     def update_organization(self, organization_id, data):

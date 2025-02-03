@@ -1,5 +1,3 @@
-from functools import wraps
-
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, jsonify
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
@@ -85,19 +83,3 @@ def logout():
         "message": "U bent succesvol uitgelogd",
         "redirect": url_for("authorization.login")
     }, 200
-
-
-def require_api_key(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-
-        api_key = request.headers.get("X-API-KEY")
-
-        om = OrganizationModel()
-
-        if not api_key or not om.validate_api_key(api_key):
-            return jsonify({"error": "Unauthorized: Invalid or missing API key"}), 401
-
-        return f(*args, **kwargs)
-
-    return decorated_function

@@ -1,6 +1,5 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, request
 from models.organization_model import OrganizationModel
-from ..auth import require_api_key
 
 
 api_organization = Blueprint("api_organization", __name__)
@@ -21,7 +20,7 @@ def register_organization():
     try:
         data = request.get_json()
         required_fields = [
-            "organisatie_type", "website", "description",
+            "name", "organisation_type", "website", "description",
             "contact_person", "email", "telephone_number",
             "status_id", "password"
         ]
@@ -35,7 +34,7 @@ def register_organization():
 
         organization_model = OrganizationModel()
         success, api_key = organization_model.create_organization(
-            data["organisatie_type"], data["website"], data["description"],
+            data["name"], data["organisation_type"], data["website"], data["description"],
             data["contact_person"], data["email"], data["telephone_number"],
             data["status_id"], data["password"]
         )
@@ -57,8 +56,7 @@ def register_organization():
             "message": f"An internal server error occurred: {str(e)}"
         }, 500
 
-@api_organization.route("/get-organization-details/<organization_id>")
-@require_api_key
+@api_organization.route("/get-organization-details/<organization_id>", methods=["GET"])
 def get_organization_details(organization_id):
     organization_model = OrganizationModel()  # Instantiate the model
     try:
@@ -78,7 +76,7 @@ def get_organization_details(organization_id):
             "message": "An internal server error occurred"
         }, 500
 
-@api_organization.route("/get-organizations")
+@api_organization.route("/get-organizations", methods=["GET"])
 def get_organizations():
     organization_model = OrganizationModel()
     try:
@@ -93,30 +91,30 @@ def get_organizations():
             "message": "An internal server error occurred"
         }, 500
 
-@api_organization.route("/create-organization", methods=["POST"])
-def create_organization():
-    try:
-        data = request.get_json()
-        organization_model = OrganizationModel()
-        response = organization_model.create_organization(
-            data["organisatie_type"], data["website"], data["description"],
-            data["contact_person"], data["email"], data["telephone_number"],
-            data["status_id"], data["password"]
-        )
-        return {
-            "data": response,
-            "message": "Organization created successfully"
-        }, 201
-    except KeyError as e:
-        return {
-            "data": None,
-            "message": f"Missing required field: {str(e)}"
-        }, 400
-    except Exception:
-        return {
-            "data": None,
-            "message": "An internal server error occurred"
-        }, 500
+# @api_organization.route("/create-organization", methods=["POST"])
+# def create_organization():
+#     try:
+#         data = request.get_json()
+#         organization_model = OrganizationModel()
+#         response = organization_model.create_organization(
+#             data["organisatie_type"], data["website"], data["description"],
+#             data["contact_person"], data["email"], data["telephone_number"],
+#             data["status_id"], data["password"]
+#         )
+#         return {
+#             "data": response,
+#             "message": "Organization created successfully"
+#         }, 201
+#     except KeyError as e:
+#         return {
+#             "data": None,
+#             "message": f"Missing required field: {str(e)}"
+#         }, 400
+#     except Exception:
+#         return {
+#             "data": None,
+#             "message": "An internal server error occurred"
+#         }, 500
 
 
 @api_organization.route("/update-organization/<organization_id>", methods=["PUT"])
