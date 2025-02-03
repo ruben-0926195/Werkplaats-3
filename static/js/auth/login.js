@@ -1,6 +1,4 @@
 (() => {
-    'use strict';
-
     const form = document.querySelector('.needs-validation');
 
     form.addEventListener('submit', event => {

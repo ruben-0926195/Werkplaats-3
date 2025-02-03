@@ -11,18 +11,19 @@ def navbar():
         if session.get("role"):
             role = session.get("role")
             nav_selection = {
-                "ervaringsdeskundige": {
-                    "dashboard": url_for("user.dashboard"),
-                    "logout": url_for("authorization.logout")
-                    },
-                "organisatie": {
-                    "dashboard": url_for("organization.dashboard"),
-                    "logout": url_for("authorization.logout")
-                    },
-                "admin": {
-                    "dashboard": url_for("admin.dashboard"),
-                    "logout": url_for("authorization.logout")
-                    }
+                "ervaringsdeskundige": [
+                    ("Dashboard", url_for("user.dashboard")),
+                    ("Profiel", url_for("user.profile")),
+                    ("Logout", None)
+                ],
+                "organisatie": [
+                    ("Dashboard", url_for("organization.dashboard")),
+                    ("Logout", None)
+                ],
+                "admin": [
+                    ("Dashboard", url_for("admin.dashboard")),
+                    ("Logout", None)
+                ]
             }
             return jsonify(nav_selection.get(role)), 200
         else:   

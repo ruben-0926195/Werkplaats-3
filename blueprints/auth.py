@@ -58,7 +58,7 @@ def login():
                 session["name"] = user["voornaam"]
                 session["role"] = "admin" if user["beheerder"] else "ervaringsdeskundige"
                 
-            if role == "admin":
+            if session.get("role") == "admin":
                 redirect = "/admin/"
             else:
                 redirect = "/gebruiker/"
@@ -74,7 +74,7 @@ def login():
         print(e)
         abort(500) 
       
-@authorization.route("/logout")
+@authorization.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return {
