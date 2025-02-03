@@ -22,7 +22,7 @@
         const role = document.querySelector('input[name="role"]:checked').value;
 
         try {
-            const response = await fetch('/auth/login', {
+            const response = await fetch('/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -47,13 +47,22 @@
     }
 })();
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', () => {
     const radioButtons = document.querySelectorAll('input[name="role"]');
     const displayText = document.getElementById('login-role-text');
 
+    const updateDisplayText = (selectedValue) => {
+        displayText.textContent = selectedValue;
+    };
+
     radioButtons.forEach(radio => {
-        radio.addEventListener('change', function() {
-            displayText.textContent = this.value;
+        radio.addEventListener('change', (event) => {
+            updateDisplayText(event.target.value);
         });
     });
+
+    const selectedRadio = document.querySelector('input[name="role"]:checked');
+    if (selectedRadio) {
+        updateDisplayText(selectedRadio.value);
+    }
 });
