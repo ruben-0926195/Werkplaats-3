@@ -44,6 +44,8 @@ class OrganizationModel(Model):
 
         api_key = generate_api_key()
 
+        password = hash_plain_text(password)
+
         query = """
             INSERT INTO organisaties (naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord, api_key)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

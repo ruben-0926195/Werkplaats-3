@@ -7,7 +7,7 @@ from models.research_model import ResearchModel
 
 api_research = Blueprint('api_research', __name__)
 
-def require_api_key(f):
+def authenticate(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         api_key = request.headers.get("X-API-KEY")
@@ -40,7 +40,7 @@ def get_research(research_id):
         abort(500)
 
 @api_research.route("/get-research-details/<research_id>" )
-@require_api_key
+@authenticate
 def get_research_details(research_id):
     rm = ResearchModel()
     try:
@@ -61,7 +61,7 @@ def get_research_details(research_id):
         }, 500
 
 @api_research.route("/get-researches", methods=["GET"])
-@require_api_key
+@authenticate
 def get_researches():
     rm = ResearchModel()
     try:
