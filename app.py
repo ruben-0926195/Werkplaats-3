@@ -1,4 +1,4 @@
-from flask import Flask, redirect, url_for
+from flask import Flask, redirect, url_for, request, session, abort
 from blueprints.api.api_research import api_research
 from blueprints.api.api_organization import api_organization
 from blueprints.api.api_user import api_user
@@ -7,7 +7,8 @@ from blueprints.organization import organization
 from blueprints.user import user
 from blueprints.auth import authorization
 from blueprints.components import components
-from constants import OPEN_ROUTES, USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES
+from models.organization_model import OrganizationModel
+from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, API_ROUTES, PROTECTED_ROUTES
 
 
 app = Flask(__name__)
@@ -26,31 +27,43 @@ app.register_blueprint(authorization)
 def redirect_to_login():
     return redirect(url_for("authorization.login"))
 
-# @app.before_request
-# def authorization():
-#     if request.endpoint == 'static':
-#         return
+@app.before_request
+def authorization():
+    if request.endpoint not in PROTECTED_ROUTES:
+        return
     
-#     if request.endpoint in OPEN_ROUTES:
-#         return
+    user = session.get("user_id")
+    role = session.get("role", None)
+
+    if request.endpoint in API_ROUTES:
+        if role == "admin":
+            return
+        
+        api_key = request.headers.get("X-API-Key")
+        if api_key:
+            om = OrganizationModel()
+            if om.validate_api_key(api_key):
+                return
+        elif not user:
+            abort(403)
+        elif role == "ervaringsdeskundige" and request.endpoint.startswith("api_organization."):
+            abort(403)
+        return
     
-#     user = session.get("user_id")
-#     role = session.get("role")
-    
-#     if not user:
-#         abort(403)
+    if not user:
+        abort(403)
         
-#     if role == "admin":
-#         return
+    if role == "admin":
+        return
         
-#     if request.endpoint in ADMIN_ROUTES:
-#         abort(403)
+    if request.endpoint in ADMIN_ROUTES:
+        abort(403)
         
-#     if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
-#         abort(403)
+    if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
+        abort(403)
         
-#     if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
-#         abort(403)  
+    if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
+        abort(403)  
             
 @app.errorhandler(403)
 def handle_403_forbidden(error):
