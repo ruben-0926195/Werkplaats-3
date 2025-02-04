@@ -16,22 +16,35 @@ class WP2DatabaseGenerator:
         self.conn = sqlite3.connect(self.database_file)
 
     def generate_database(self):
-        self.create_table_statussen()
-        self.create_table_gebruikers()
-        self.create_table_organisaties()
-        self.create_table_onderzoek_typen()
-        self.create_table_onderzoeken()
         self.create_table_beperkingen()
         self.create_table_beperkingcategorieën()
+        self.create_table_beschikbaarheid()
+        self.create_table_contact_voorkeuren()
+        self.create_table_hulpmiddelen()
+        self.create_table_onderzoek_typen()
+        self.create_table_onderzoek_voorkeuren()
+        self.create_table_statussen()
+        self.create_table_organisaties()
+        self.create_table_onderzoeken()
+        self.create_table_gebruikers()
         self.create_table_gebruiker_onderzoek()
+        self.create_table_gebruiker_beperking()
+        self.create_table_gebruiker_contact_voorkeur()
+        self.create_table_gebruiker_onderzoek_voorkeur()
+        self.create_table_gebruiker_hulpmiddelen()
+        self.create_table_gebruiker_beschikbaarheid()
         if self.create_initial_data:
-            self.insert_gebruikers()
-            self.insert_organisaties()
-            self.insert_onderzoek_typen()
-            self.insert_onderzoeken()
             self.insert_beperkingen()
             self.insert_beperkingcategorieën()
+            self.insert_beschikbaarheid()
+            self.insert_contact_voorkeuren()
+            self.insert_hulpmiddelen()
+            self.insert_onderzoek_typen()
+            self.insert_onderzoek_voorkeuren()
             self.insert_statussen()
+            self.insert_organisaties()
+            self.insert_onderzoeken()
+            self.insert_gebruikers()
             
     def create_table_statussen(self):
         create_statement = """
@@ -55,8 +68,6 @@ class WP2DatabaseGenerator:
             email TEXT NOT NULL,
             telefoonnummer TEXT,
             geboortedatum TEXT,
-            beperking_id INTEGER,
-            hulpmiddelen TEXT,
             introductie TEXT,
             bijzonderheden TEXT,
             voorwaarden_akkoord INTEGER DEFAULT 0,
@@ -64,9 +75,6 @@ class WP2DatabaseGenerator:
             naam_voogd TEXT,
             email_voogd TEXT,
             telefoonnummer_voogd TEXT,
-            contact_voorkeur TEXT,
-            onderzoek_type_id INTEGER,
-            beschikbaarheid TEXT,
             wachtwoord BLOB NOT NULL,
             status_id INTEGER DEFAULT 1,
             beheerder INTEGER DEFAULT 0,
@@ -165,12 +173,120 @@ class WP2DatabaseGenerator:
             onderzoek_id INTEGER,
             status_id INTEGER DEFAULT 1,
             FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
-            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)            
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id),           
             FOREIGN KEY (status_id) REFERENCES statussen(status_id)            
             );
         """
         self.__execute_transaction_statement(create_statement)
         print("✅ Gebruiker/Onderzoektabel aangemaakt")
+        
+    def create_table_gebruiker_beperking(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_beperking (
+            gebruiker_id INTEGER,
+            beperking_id INTEGER,
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
+            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id)   
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruiker/Beperkingtabel aangemaakt")
+        
+    def create_table_contact_voorkeuren(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_contact_voorkeur (
+            contact_voorkeur_id INTEGER,
+            contact_voorkeur_naam TEXT NOT NULL          
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Contactvoorkeurentabel aangemaakt")
+        
+    def create_table_gebruiker_contact_voorkeur(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_contact_voorkeur (
+            gebruiker_id INTEGER,
+            onderzoek_id INTEGER,
+            status_id INTEGER DEFAULT 1,
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)            
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruiker/Contactvoorkeurentabel aangemaakt")
+        
+    def create_table_onderzoek_voorkeuren(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_contact_voorkeur (
+            onderzoek_voorkeur_id INTEGER,
+            onderzoek_voorkeur_naam TEXT NOT NULL          
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Onderzoeksvoorkeurentabel aangemaakt")
+        
+    def create_table_gebruiker_onderzoek_voorkeur(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
+            gebruiker_id INTEGER,
+            onderzoek_id INTEGER,
+            status_id INTEGER DEFAULT 1,
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)            
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruiker/Onderzoeksvoorkeurentabel aangemaakt")
+      
+    def create_table_hulpmiddelen(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS hulpmiddelen (
+            hulpmiddel_id INTEGER,
+            hulpmiddel_naam TEXT NOT NULL          
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Hulpmiddelentabel aangemaakt")
+          
+    def create_table_gebruiker_hulpmiddelen(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_hulpmiddelen (
+            gebruiker_id INTEGER,
+            onderzoek_id INTEGER,
+            status_id INTEGER DEFAULT 1,
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)            
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruiker/Hulpmiddelentabel aangemaakt")
+      
+    def create_table_beschikbaarheid(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS beschikbaarheid_voorkeuren (
+            beschikbaarheid_voorkeur_id INTEGER,
+            beschikbaarheid_voorkeur_naam TEXT NOT NULL          
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Beschikbaarheidtabel aangemaakt")
+          
+    def create_table_gebruiker_beschikbaarheid(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS gebruiker_beschikbaarheid (
+            gebruiker_id INTEGER,
+            onderzoek_id INTEGER,
+            status_id INTEGER DEFAULT 1,
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)            
+            FOREIGN KEY (status_id) REFERENCES statussen(status_id)            
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Gebruiker/Beschikbaarheidtabel aangemaakt")    
         
     def insert_gebruikers(self):
         gebruikers = [
@@ -228,9 +344,9 @@ class WP2DatabaseGenerator:
 
     def insert_onderzoek_typen(self):
         onderzoek_typen = [
-            ("Telefonisch",),
+            ("Fysiek",),
             ("Online",),
-            ("Locatie",),
+            ("Telefonisch",)
         ]
         insert_statement = "INSERT INTO onderzoek_typen (onderzoek_type) VALUES (?);"
         self.__execute_many_transaction_statement(insert_statement, onderzoek_typen)
