@@ -37,19 +37,11 @@
             }
         });
   
-        const logoutButton = document.querySelector('#logout');
-        if (logoutButton) {
-            logoutButton.addEventListener('click', (event) => {
-                event.preventDefault();
-                logoutRequest();
-            });
-        }
-  
     } catch (error) {
         console.error("Er ging iets mis bij het ophalen van de navigatie-elementen", error);
     }
-  })();
+})();
   
-  document.querySelector('#navbarSideCollapse').addEventListener('click', () => {
-      document.querySelector('.offcanvas-collapse').classList.toggle('open')
-  });
+document.querySelector('#navbarSideCollapse').addEventListener('click', () => {
+    document.querySelector('.offcanvas-collapse').classList.toggle('open')
+});

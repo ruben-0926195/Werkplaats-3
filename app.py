@@ -8,7 +8,7 @@ from blueprints.user import user
 from blueprints.auth import authorization
 from blueprints.components import components
 from models.organization_model import OrganizationModel
-from constants import OPEN_ROUTES, USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, API_ROUTES_ORG
+from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, API_ROUTES, PROTECTED_ROUTES
 
 
 app = Flask(__name__)
@@ -29,13 +29,13 @@ def redirect_to_login():
 
 @app.before_request
 def authorization():
-    if request.endpoint in OPEN_ROUTES or request.endpoint == "static":
+    if request.endpoint not in PROTECTED_ROUTES:
         return
     
     user = session.get("user_id")
     role = session.get("role", None)
 
-    if request.endpoint in API_ROUTES_ORG:
+    if request.endpoint in API_ROUTES:
         if role == "admin":
             return
         
