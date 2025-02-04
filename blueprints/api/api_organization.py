@@ -7,36 +7,35 @@ from models.organization_model import OrganizationModel
 api_organization = Blueprint("api_organization", __name__)
 
 
-def authenticate(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        api_key = request.headers.get('X-API-Key')
-
-        if not api_key:
-            return jsonify({'error': 'API key is required'}), 401
-
-        om = OrganizationModel()
-        org = om.validate_api_key(api_key)
-
-        if not org:
-            return jsonify({'error': 'Invalid API key'}), 403
-
-        authenticated_organization_id = org["organisatie_id"]
-
-        organization_id = kwargs.get("organization_id")
-
-        if not organization_id:
-            return jsonify({'error': 'Organization ID is required'}), 400
-
-        if str(authenticated_organization_id) != str(organization_id):
-            return jsonify({'error': 'Access denied to this organization'}), 403
-
-        return f(*args, **kwargs)
-
-    return decorated_function
+# def authenticate(f):
+#     @wraps(f)
+#     def decorated_function(*args, **kwargs):
+#         api_key = request.headers.get('X-API-Key')
+#
+#         if not api_key:
+#             return jsonify({'error': 'API key is required'}), 401
+#
+#         om = OrganizationModel()
+#         org = om.validate_api_key(api_key)
+#
+#         if not org:
+#             return jsonify({'error': 'Invalid API key'}), 403
+#
+#         authenticated_organization_id = org["organisatie_id"]
+#
+#         organization_id = kwargs.get("organization_id")
+#
+#         if not organization_id:
+#             return jsonify({'error': 'Organization ID is required'}), 400
+#
+#         if str(authenticated_organization_id) != str(organization_id):
+#             return jsonify({'error': 'Access denied to this organization'}), 403
+#
+#         return f(*args, **kwargs)
+#
+#     return decorated_function
 
 @api_organization.route("/get-organization/<organization_id>", methods=['GET'])
-@authenticate
 def get_organization(organization_id):  # Expect organization_id explicitly
     organization_model = OrganizationModel()
     try:

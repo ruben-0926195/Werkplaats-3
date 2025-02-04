@@ -3,15 +3,7 @@ from utils import generate_api_key, hash_plain_text, verify_plain_text
 
 
 class OrganizationModel(Model):
-    
-    def validate_api_key(self, api_key):
-        query = """
-               SELECT *
-               FROM organisaties
-               WHERE api_key = ?;
-               """
-        return self.fetch_one(query, api_key)
-    
+
     def check_organization_login(self, email, password):
         query = """
         SELECT *
