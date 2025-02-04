@@ -1,3 +1,4 @@
+from flask import Blueprint, render_template, request, url_for, session, abort
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, jsonify
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
@@ -7,14 +8,13 @@ from constants import ROLES
 
 authorization = Blueprint("authorization",
                           __name__,
-                          template_folder="../templates")
+                          template_folder="../templates/auth")
 
-@authorization.route("/")
+@authorization.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if request.method == "GET":
+        return render_template("auth/login.html")
 
-@authorization.route("/auth/login", methods=['POST'])
-def check_login():
     data = request.get_json()
     email = data.get("email")
     password = data.get("password")
@@ -59,7 +59,7 @@ def check_login():
                 session["name"] = user["voornaam"]
                 session["role"] = "admin" if user["beheerder"] else "ervaringsdeskundige"
                 
-            if role == "admin":
+            if session.get("role") == "admin":
                 redirect = "/admin/"
             else:
                 redirect = "/gebruiker/"
@@ -74,8 +74,8 @@ def check_login():
     except Exception as e:
         print(e)
         abort(500) 
-        
-@authorization.route("/logout")
+
+@authorization.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return {
