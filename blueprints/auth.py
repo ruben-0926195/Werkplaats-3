@@ -1,4 +1,3 @@
-from flask import Blueprint, render_template, request, url_for, session, abort
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, jsonify
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
