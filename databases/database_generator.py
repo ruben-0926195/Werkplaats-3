@@ -45,7 +45,7 @@ class WP2DatabaseGenerator:
         create_statement = """
         CREATE TABLE IF NOT EXISTS organisaties (
             organisatie_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            naam TEXT,
+            organisatie_naam TEXT,
             organisatie_type TEXT,
             website TEXT,
             beschrijving TEXT,
@@ -71,7 +71,7 @@ class WP2DatabaseGenerator:
             beschrijving TEXT,
             begindatum TEXT,
             einddatum TEXT,
-            onderzoek_type_id INTEGER,
+            onderzoek_type TEXT,
             locatie TEXT,
             met_beloning INTEGER,
             beloning TEXT,
@@ -110,9 +110,7 @@ class WP2DatabaseGenerator:
             heeft_voogd INTEGER DEFAULT 0,
             naam_voogd TEXT,
             email_voogd TEXT,
-            telefoonnummer_voogd TEXT,
-            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id),
-            FOREIGN KEY (onderzoek_type_id) REFERENCES onderzoek_typen(onderzoek_type_id)
+            telefoonnummer_voogd TEXT
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -121,11 +119,11 @@ class WP2DatabaseGenerator:
     def create_table_gebruiker_onderzoek(self):
         create_statement = """
         CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
-            gebruiker_id INTEGER,
             onderzoek_id INTEGER,
+            gebruiker_id INTEGER,
             status TEXT,
-            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
-            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id)         
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id),         
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id)
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -171,7 +169,7 @@ class WP2DatabaseGenerator:
             ("Epilepsie", "Cognitieve / neurologische beperkingen"),
             ("Migraine", "Cognitieve / neurologische beperkingen")
         ]
-        insert_statement = "INSERT INTO beperkingen (beperking_naam, beperking_categorie_id) VALUES (?, ?);"
+        insert_statement = "INSERT INTO beperkingen (beperking_naam, beperking_categorie) VALUES (?, ?);"
         self.__execute_many_transaction_statement(insert_statement, beperkingen)
         print("✅ Beperkingen aangemaakt")
         
@@ -179,33 +177,29 @@ class WP2DatabaseGenerator:
         organisaties = [
             [
                 'ZorgVitaal', 'Commercieel', 'www.zorginstelling.nl', 'Een toonaangevende zorginstelling in Nederland.',
-                'Jan Jansen', 'info@zorginstelling.nl', '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 'Goedgekeurd', 'zorg123'
+                'Jan Jansen', 'info@zorginstelling.nl', hash_plain_text('zorg123'), '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 'Nieuw', generate_api_key()
             ],
             [
                 'DataFocus', 'Commercieel', 'www.onderzoeksbureau.nl', 'Gespecialiseerd in marktonderzoek en data-analyse.',
-                'Marie de Vries', 'contact@onderzoeksbureau.nl', '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 'Goedgekeurd', 'onderzoek123'
+                'Marie de Vries', 'contact@onderzoeksbureau.nl', hash_plain_text('onderzoek123'), '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 'Goedgekeurd', generate_api_key()
             ],
             [
                 'Tech Solutions', 'Commercieel', 'www.techbedrijf.nl', 'Innovatieve oplossingen voor de toekomst.',
-                'Ali Khan', 'sales@techbedrijf.nl', '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 'Goedgekeurd', 'tech123'
+                'Ali Khan', 'sales@techbedrijf.nl', hash_plain_text('tech123'), '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 'Afgekeurd', generate_api_key()
             ],
             [
                 'NVC', 'Commercieel', 'www.ovbedrijf.nl', 'Verantwoordelijk voor het openbaar vervoer in Nederland.',
-                'Sara de Boer', 'info@ovbedrijf.nl', '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 'Goedgekeurd', 'ov123'
+                'Sara de Boer', 'info@ovbedrijf.nl', hash_plain_text('ov123'), '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 'Goedgekeurd', generate_api_key()
             ],
             [
                 'CultuurBrug', 'Non-profit', 'www.museumnederland.nl', 'Een organisatie die musea ondersteunt bij toegankelijkheid.',
-                'Peter van der Meer', 'info@museumnederland.nl', '070-1234567', 'Wij helpen musea toegankelijker te worden.', 'Goedgekeurd', 'museum123'
+                'Peter van der Meer', 'info@museumnederland.nl', hash_plain_text('museum123'), '070-1234567', 'Wij helpen musea toegankelijker te worden.', 'Goedgekeurd', generate_api_key()
             ]
         ]
-        for i in range(len(organisaties)):
-            organisaties[i][-1] = hash_plain_text(organisaties[i][-1])
-            api_key = generate_api_key()
-            organisaties[i].append(api_key)
             
         insert_statement = """
         INSERT INTO organisaties (
-            naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, overige_details, status_id, wachtwoord, api_key
+            organisatie_naam, organisatie_type, website, beschrijving, contactpersoon, email, wachtwoord, telefoonnummer, overige_details, status, api_key
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, organisaties)
@@ -214,67 +208,59 @@ class WP2DatabaseGenerator:
     def insert_onderzoeken(self):
         onderzoeken = [
             (
-                'Toegankelijkheid van openbare gebouwen',
-                'Een onderzoek naar de toegankelijkheid van openbare gebouwen voor mensen met een fysieke beperking.',
-                '2023-03-01', '2023-09-01', 3, 'Amsterdam', 1, '50 euro cadeaubon', 18, 65, 3, 1
+                'Gebruiksvriendelijkheid van websites voor slechtzienden', 'Nieuw', 'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
+                '2023-04-15', '2023-10-15', 'Online', '', 1, '75 euro cadeaubon', 18, 55, 5, 2
             ),
             (
-                'Gebruiksvriendelijkheid van websites voor slechtzienden',
-                'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
-                '2023-04-15', '2023-10-15', 2, 'Online', 1, '75 euro cadeaubon', 18, 55, 2, 3
+                'Toegankelijkheid van het OV voor rolstoelgebruikers', 'Goedgekeurd', 'Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland.',
+                '2023-05-01', '2023-11-01', 'Online', '', 0, 'Geen', 18, 67, 16, 2
             ),
             (
-                'Toegankelijkheid van het OV voor rolstoelgebruikers',
-                'Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland.',
-                '2023-05-01', '2023-11-01', 3, 'Rotterdam', 0, 'Geen', 18, 80, 3, 4
+                'Effectiviteit van toegankelijke apps', 'Nieuw', 'Onderzoek naar hoe apps beter ontworpen kunnen worden voor mensen met een cognitieve beperking.',
+                '2023-06-01', '2023-12-01', 'Telefonisch', '', 1, 'toegankelijkheidspakket twv 100 euro', 45, 65, 4, 2
             ),
             (
-                'Effectiviteit van toegankelijke apps',
-                'Onderzoek naar hoe apps beter ontworpen kunnen worden voor mensen met een cognitieve beperking.',
-                '2023-06-01', '2023-12-01', 1, 'Telefoon', 1, 'toegankelijkheidspakket twv 100 euro', 45, 65, 4, 3
-            ),
-            (
-                'Toegankelijkheid van musea voor doven en slechthorenden',
-                'Een onderzoek naar hoe musea hun tentoonstellingen toegankelijker kunnen maken voor doven en slechthorenden.',
-                '2023-07-01', '2024-01-01', 3, 'Groningen', 0, 'Geen', 18, 75, 1, 5
+                'Toegankelijkheid van musea voor doven en slechthorenden', 'Afgekeurd', 'Een onderzoek naar hoe musea hun tentoonstellingen toegankelijker kunnen maken voor doven en slechthorenden.',
+                '2023-07-01', '2024-01-01', 'Fysiek', 'Groningen', 0, 'Geen', 18, 75, 2, 5
             )
         ]
         insert_statement = """
         INSERT INTO onderzoeken (
-            titel, beschrijving, begindatum, einddatum, onderzoek_type_id, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking_categorie_id, organisatie_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            titel, status, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking, organisatie_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, onderzoeken)
         print("✅ Dummyonderzoeken aangemaakt")
       
     def insert_gebruikers(self):
         gebruikers = [
-            ['Veron', '', 'Wormeester', '2573BM', 'M', 'veron@gmail.com', '0612345678', '1985-01-01', 0, 'Geen', 'Veron Wormeester is een beheerder', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 0, 'Doordeweeks', 1, 2, 'veron'],
-            ['Karlijn', '', 'Hermens', '5678CD', 'F', 'karlijn@gmail.com', '0612345680', '1985-05-05', 2, 'Rolstoel', 'Karlijn Hermens is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 0, '', '', '', 'Telefonisch', 3, 'Weekend', 0, 1, 'karlijn'],
-            ['Alice', 'de', 'Vries', '9101EF', 'F', 'alice@gmail.com', '0612345682', '1995-10-10', 3, 'Geen', 'Alice de Vries is een ervaringsdeskundige', 'Geen bijzonderheden', 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683', 'Email', 1, 'Doordeweeks', 0, 2, 'alice'],
-            ['Bob', '', 'Jansen', '1121GH', 'M', 'bob@gmail.com', '0612345684', '1980-12-12', 0, 'Geen', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Geen bijzonderheden', 1, 0, '', '', '', 'Email', 3, 'Weekend', 0, 2, 'bob']
+            ['Veron', '', 'Wormeester', '1985-01-01', 'Man', '2573BM', '0612345678', 'veron@gmail.com', hash_plain_text('veron'), '', 'Email', 'Veron Wormeester is een beheerder', '',  '', '', 'Goedgekeurd', 1, 1, 0, '', '', ''],
+            ['Karlijn', '', 'Hermens', '1985-05-05', 'Vrouw', '5678CD', '0612345680', 'karlijn@gmail.com', hash_plain_text('karlijn'), 'Rolstoel', 'Telefonisch', 'Karlijn Hermens is een ervaringsdeskundige in een rolstoel', 'Fysiek', 'Kan niet lopen', 'Ochtend, Middag', 'Goedgekeurd', 0, 1, 0, '', '', ''],
+            ['Alice', 'de', 'Vries', '1995-10-10', 'Vrouw', '9101EF', '0612345682', 'alice@gmail.com', hash_plain_text('alice'), 'Gehoorapparaat', 'Email', 'Alice de Vries is een slechthorende ervaringsdeskundige', 'Fysiek, Online', 'Doof zonder gehoorapparaat', '', 'Nieuw', 0, 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683'],
+            ['Bob', '', 'Jansen', '1980-12-12', 'Man', '1121GH', '0612345684', 'bob@gmail.com', hash_plain_text('bob'), '', 'Email', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Fysiek, Online, Telefonisch', '', '', 'Afgekeurd', 0, 1, 0, '', '', '']
         ]
-        for i in range(len(gebruikers)):
-            gebruikers[i][-1] = hash_plain_text(gebruikers[i][-1])
             
         insert_statement = """
         INSERT INTO gebruikers (
-            voornaam, tussenvoegsel, achternaam, postcode, geslacht, email, telefoonnummer, geboortedatum, beperking_id, hulpmiddelen, introductie, bijzonderheden, voorwaarden_akkoord, toezichthouder, naam_voogd, email_voogd, telefoonnummer_voogd, contact_voorkeur, onderzoek_type_id, beschikbaarheid, beheerder, status_id, wachtwoord
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, email, wachtwoord, hulpmiddelen, contact_voorkeur, introductie, onderzoektype_voorkeur, bijzonderheden_beperkingen, bijzonderheden_beschikbaarheid, status, beheerder, voorwaarden_akkoord, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, gebruikers)
         print("✅ Dummygebruikers aangemaakt")
         
     def insert_gebruiker_onderzoek(self):
-        gebruiker_onderzoek = (1, 1, 2)
+        gebruiker_onderzoek = (2, 2, 'Nieuw')
         insert_statement = "INSERT INTO gebruiker_onderzoek (onderzoek_id, gebruiker_id, status) VALUES (?, ?, ?);"
         self.__execute_transaction_statement(insert_statement, gebruiker_onderzoek)
         print("✅ Gebruiker_onderzoek aangemaakt")
         
     def insert_gebruiker_beperking(self):
-        gebruiker_beperking = (1, 1)
+        gebruiker_beperking = [
+            (3, 1),
+            (3, 2)
+        ]
         insert_statement = "INSERT INTO gebruiker_beperking (gebruiker_id, beperking_id) VALUES (?, ?);"
-        self.__execute_transaction_statement(insert_statement, gebruiker_beperking)
+        self.__execute_many_transaction_statement(insert_statement, gebruiker_beperking)
         print("✅ Gebruiker_beperking aangemaakt")
         
     def __execute_many_transaction_statement(self, create_statement, list_of_parameters=()):
