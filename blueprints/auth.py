@@ -29,9 +29,9 @@ def login():
             if org is None:
                 abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
                 
-            if org["status_id"] == 1:
+            if org["status"].lower() == "nieuw":
                 abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder")
-            elif org["status_id"] == 3:
+            elif org["status"].lower() == "afgekeurd":
                 abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder")
             else:
                 session["user_id"] = org["organisatie_id"]
@@ -49,9 +49,9 @@ def login():
             if user is None:
                 abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
             
-            if user["status_id"] == 1:
+            if user["status"].lower() == "nieuw":
                 abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder")
-            elif user["status_id"] == 3:
+            elif user["status"].lower() == "afgekeurd":
                 abort(403, description="Uw registratie is afgekeurd door een beheerder")
             else:
                 session["user_id"] = user["gebruiker_id"]
@@ -74,7 +74,7 @@ def login():
         print(e)
         abort(500) 
 
-@authorization.route("/logout", methods=["POST"])
+@authorization.route("/logout")
 def logout():
     session.clear()
     return {

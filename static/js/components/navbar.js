@@ -51,7 +51,7 @@
 
         async function logoutRequest() {
             try {
-                const response = await fetch('/logout', { method: 'POST' });
+                const response = await fetch('/logout');
                 const data = await response.json();
                 if (data.success) {
                     window.location.href = data.redirect;

@@ -44,7 +44,7 @@ def authorization():
             om = OrganizationModel()
             org = om.validate_api_key(api_key)
             if org:
-                organization_id_from_key = str(org.get("organisatie_id")).strip()
+                organization_id_from_key = str(org.get("organisatie_id"))
                 if request.endpoint and request.endpoint.startswith("api_organization.get_organization"):
                     requested_org_id = str(request.view_args.get("organization_id")).strip()
                     if organization_id_from_key != requested_org_id:
