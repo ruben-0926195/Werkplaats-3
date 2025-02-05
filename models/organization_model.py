@@ -1,17 +1,9 @@
 from models.model import Model
-from utils import verify_plain_text
+from utils import generate_api_key, hash_plain_text, verify_plain_text
 
 
 class OrganizationModel(Model):
-    
-    def validate_api_key(self, api_key):
-        query = """
-               SELECT *
-               FROM organisaties
-               WHERE api_key = ?;
-               """
-        return self.fetch_one(query, api_key)
-    
+
     def check_organization_login(self, email, password):
         query = """
         SELECT *
@@ -25,9 +17,17 @@ class OrganizationModel(Model):
                 return result
         return None
 
+    def validate_api_key(self, api_key):
+        query = """
+               SELECT organisatie_id
+               FROM organisaties
+               WHERE api_key = ?;
+               """
+        return self.fetch_one(query, api_key)
+
     def get_organization(self, organization_id):
         query = """
-        SELECT *
+        SELECT naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer
         FROM organisaties
         WHERE organisatie_id = ?;
         """
@@ -35,18 +35,23 @@ class OrganizationModel(Model):
 
     def get_organizations(self):
         query = """
-           SELECT *
+           SELECT naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer
            FROM organisaties;
            """
         return self.fetch_all(query)
 
-    def create_organization(self, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password):
+    def create_organization(self, name, organisatie_type, website, description, contact_person, email, telephone_number, status_id, password):
+
+        api_key = generate_api_key()
+
+        password = hash_plain_text(password)
+
         query = """
-            INSERT INTO organisaties (organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            INSERT INTO organisaties (naam, organisatie_type, website, beschrijving, contactpersoon, email, telefoonnummer, status_id, wachtwoord, api_key)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
-        return self.insert_one(query, organisatie_type, website, description, contact_person, email,
-                                          telephone_number, status_id, password)
+        return self.insert_one(query, name, organisatie_type, website, description, contact_person, email,
+                                          telephone_number, status_id, password, api_key), api_key
 
     def update_organization(self, organization_id, data):
         query = """

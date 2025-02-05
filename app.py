@@ -38,11 +38,17 @@ def authorization():
     if request.endpoint in API_ROUTES:
         if role == "admin":
             return
-        
+
         api_key = request.headers.get("X-API-Key")
         if api_key:
             om = OrganizationModel()
-            if om.validate_api_key(api_key):
+            org = om.validate_api_key(api_key)
+            if org:
+                organization_id_from_key = str(org.get("organisatie_id")).strip()
+                if request.endpoint and request.endpoint.startswith("api_organization.get_organization"):
+                    requested_org_id = str(request.view_args.get("organization_id")).strip()
+                    if organization_id_from_key != requested_org_id:
+                        abort(403)
                 return
         elif not user:
             abort(403)
