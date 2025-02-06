@@ -7,7 +7,7 @@ api_organization = Blueprint("api_organization", __name__)
 
 
 @api_organization.route("/<organization_id>")
-def organizations(organization_id):
+def get_organization(organization_id):
     organization_model = OrganizationModel()
     try:
         response = organization_model.get_organization(organization_id)

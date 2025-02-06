@@ -9,7 +9,7 @@ from blueprints.auth import authorization
 from blueprints.components import components
 from models.jwt_model import JWTModel
 from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, API_ROUTES, PROTECTED_ROUTES
-from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, get_jti
 
 
 app = Flask(__name__)
@@ -29,56 +29,63 @@ app.register_blueprint(authorization)
 def redirect_to_login():
     return redirect(url_for("authorization.login"))
 
+# @app.before_request
+# def check_jwt_authentication():
+#     if request.endpoint in API_ROUTES:
+#         try:
+#             verify_jwt_in_request()
+#             payload = get_jwt()
+#             jti = get_jti(payload)
+#             jwtm = JWTModel()
+#             if jwtm.get_from_blacklist(jti):
+#                 abort(401)
+
+#             role = payload.get("role")
+#             if not role:
+#                 abort(403)
+#         except Exception:
+#             abort(401)
+          
 @app.before_request
-def authorization():
-    if request.endpoint not in PROTECTED_ROUTES:
-        return
-    
-    if request.endpoint in API_ROUTES:
-        try:
-            verify_jwt_in_request()
-        except Exception: 
-            abort(401)
+def check_session_authentication():
+    if request.endpoint in PROTECTED_ROUTES and request.endpoint not in API_ROUTES:
+        user = session.get("user_id")
+        role = session.get("role")
+        
+        if not user:
+            abort(403)
             
-        jwtm = JWTModel()
-        if jwtm.get_from_blacklist():
-            abort(401)
-            
-        token = get_jwt()
-        role = token.get("role")
         if role == "admin":
             return
-        
-        if role == "ervaringsdeskundige" and request.endpoint.startswith("api/organizations"):
-            abort(403)
-        else:
-            return
-
-    user = session.get("user_id")
-    role = session.get("role")
-    
-    if not user:
-        abort(403)
-        
-    if role == "admin":
-        return
-        
-    if request.endpoint in ADMIN_ROUTES:
-        abort(403)
             
-    if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
-        abort(403)
-        
-    if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
-        abort(403)  
-  
+        if request.endpoint in ADMIN_ROUTES:
+            abort(403)
+                
+        if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
+            abort(403)
+            
+        if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
+            abort(403)  
+                       
 @app.errorhandler(401)
 def handle_401_unauthorized(error):
-    return redirect(url_for("authorization.login", next=request.url)), 401
+    message = error.description
+    return {
+        "success": False,
+        "data": None,
+        "message": message,
+        "redirect": url_for("authorization.login")
+    }, 401
              
 @app.errorhandler(403)
 def handle_403_forbidden(error):
-    return redirect(url_for("authorization.login", next=request.url)), 403
+    message = error.description
+    return {
+        "success": False,
+        "data": None,
+        "message": message,
+        "redirect": url_for("authorization.login")
+    }, 403
 
 @app.errorhandler(404)
 def handle_404_not_found(error):
@@ -87,7 +94,7 @@ def handle_404_not_found(error):
         "success": False,
         "data": None,
         "message": message
-        }, 404
+    }, 404
     
 @app.errorhandler(405)
 def handle_405_method_not_allowed(error):
@@ -96,7 +103,7 @@ def handle_405_method_not_allowed(error):
         "success": False,
         "data": None,
         "message": message
-        }, 405
+    }, 405
     
 @app.errorhandler(500)
 def handle_500_server_error(error):
@@ -105,7 +112,7 @@ def handle_500_server_error(error):
         "success": False,
         "data": None,
         "message": message
-        }, 500
+    }, 500
     
 
 if __name__ == "__main__":

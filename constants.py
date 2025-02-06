@@ -21,8 +21,11 @@ API_ROUTES = {
     "api_organization.get_organization",
     "api_organization.update_organization",
     "api_organization.delete_organization",
-    "api_research.get_researches",
-    "api_research.get_research"
+    "api_research.get_all_research",
+    "api_research.get_research",
+    "api_research.create_research",
+    "api_research.update_research",
+    "api_research.delete_research"
 }
 
 PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | API_ROUTES

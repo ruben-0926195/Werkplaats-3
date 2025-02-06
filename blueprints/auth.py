@@ -4,7 +4,7 @@ from models.user_model import UserModel
 from models.organization_model import OrganizationModel
 from models.jwt_model import JWTModel
 from constants import ROLES
-from flask_jwt_extended import create_access_token, get_jti
+from flask_jwt_extended import create_access_token, get_jwt, get_jti
 
 
 authorization = Blueprint("authorization",
@@ -96,18 +96,16 @@ def logout():
     if session.get("user_id"):
         session.clear()
         
-    auth_header = request.headers.get('Authorization')
-    if auth_header:
-        try:
-            token = auth_header.split(" ")[1]
-            jti = get_jti(token)
-            if jti:
-                jwtm = JWTModel()
-                jwtm.add_to_blacklist(jti)
-        except RuntimeError:
-            pass
-        except Exception as e:
-            print(e)
-            pass
+    try:
+        payload = get_jwt()
+        jti = get_jti(payload)
+        if jti:
+            jwtm = JWTModel()
+            jwtm.add_to_blacklist(jti)
+    except RuntimeError:
+        pass
+    except Exception as e:
+        print(e)
+        pass
 
     return response, 200   
