@@ -51,9 +51,15 @@
 
         async function logoutRequest() {
             try {
-                const response = await fetch('/logout');
+                const response = await fetch('/logout', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    }
+                });
                 const data = await response.json();
                 if (data.success) {
+                    localStorage.removeItem('access_token');
                     window.location.href = data.redirect;
                 }
             } catch (error) {

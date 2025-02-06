@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from utils import generate_api_key, hash_plain_text
+from utils import hash_plain_text
 
 
 class WP2DatabaseGenerator:
@@ -22,6 +22,7 @@ class WP2DatabaseGenerator:
         self.create_table_gebruikers()
         self.create_table_gebruiker_onderzoek()
         self.create_table_gebruiker_beperking()
+        self.create_table_jwt_blacklist()
         if self.create_initial_data:
             self.insert_beperkingen()
             self.insert_organisaties()
@@ -54,8 +55,7 @@ class WP2DatabaseGenerator:
             wachtwoord BLOB NOT NULL,
             telefoonnummer TEXT,
             overige_details TEXT,
-            status TEXT,
-            api_key TEXT NOT NULL          
+            status TEXT         
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -141,6 +141,15 @@ class WP2DatabaseGenerator:
         self.__execute_transaction_statement(create_statement)
         print("✅ Gebruiker/Beperkingtabel aangemaakt") 
         
+    def create_table_jwt_blacklist(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS jwt_blacklist (
+            jwt_id TEXT PRIMARY KEY        
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ jwt_blacklisttabel aangemaakt")
+        
     def insert_beperkingen(self):
         beperkingen = [
             ("Doof", "Auditieve beperkingen"),
@@ -177,30 +186,30 @@ class WP2DatabaseGenerator:
         organisaties = [
             [
                 'ZorgVitaal', 'Commercieel', 'www.zorginstelling.nl', 'Een toonaangevende zorginstelling in Nederland.',
-                'Jan Jansen', 'info@zorginstelling.nl', hash_plain_text('zorg123'), '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 'Nieuw', generate_api_key()
+                'Jan Jansen', 'info@zorginstelling.nl', hash_plain_text('zorg123'), '020-1234567', 'Gespecialiseerd in ouderenzorg en thuiszorg.', 'Nieuw'
             ],
             [
                 'DataFocus', 'Commercieel', 'www.onderzoeksbureau.nl', 'Gespecialiseerd in marktonderzoek en data-analyse.',
-                'Marie de Vries', 'contact@onderzoeksbureau.nl', hash_plain_text('onderzoek123'), '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 'Goedgekeurd', generate_api_key()
+                'Marie de Vries', 'contact@onderzoeksbureau.nl', hash_plain_text('onderzoek123'), '030-9876543', 'Wij werken voor grote bedrijven en overheden.', 'Goedgekeurd'
             ],
             [
                 'Tech Solutions', 'Commercieel', 'www.techbedrijf.nl', 'Innovatieve oplossingen voor de toekomst.',
-                'Ali Khan', 'sales@techbedrijf.nl', hash_plain_text('tech123'), '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 'Afgekeurd', generate_api_key()
+                'Ali Khan', 'sales@techbedrijf.nl', hash_plain_text('tech123'), '088-1234567', 'Wij ontwikkelen software en hardware voor diverse industrieën.', 'Afgekeurd'
             ],
             [
                 'NVC', 'Commercieel', 'www.ovbedrijf.nl', 'Verantwoordelijk voor het openbaar vervoer in Nederland.',
-                'Sara de Boer', 'info@ovbedrijf.nl', hash_plain_text('ov123'), '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 'Goedgekeurd', generate_api_key()
+                'Sara de Boer', 'info@ovbedrijf.nl', hash_plain_text('ov123'), '0900-9292', 'Wij streven naar toegankelijk OV voor iedereen.', 'Goedgekeurd'
             ],
             [
                 'CultuurBrug', 'Non-profit', 'www.museumnederland.nl', 'Een organisatie die musea ondersteunt bij toegankelijkheid.',
-                'Peter van der Meer', 'info@museumnederland.nl', hash_plain_text('museum123'), '070-1234567', 'Wij helpen musea toegankelijker te worden.', 'Goedgekeurd', generate_api_key()
+                'Peter van der Meer', 'info@museumnederland.nl', hash_plain_text('museum123'), '070-1234567', 'Wij helpen musea toegankelijker te worden.', 'Goedgekeurd'
             ]
         ]
             
         insert_statement = """
         INSERT INTO organisaties (
-            organisatie_naam, organisatie_type, website, beschrijving, contactpersoon, email, wachtwoord, telefoonnummer, overige_details, status, api_key
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            organisatie_naam, organisatie_type, website, beschrijving, contactpersoon, email, wachtwoord, telefoonnummer, overige_details, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, organisaties)
         print("✅ Dummyorganisaties aangemaakt")

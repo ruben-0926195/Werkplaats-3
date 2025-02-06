@@ -7,16 +7,18 @@ from blueprints.organization import organization
 from blueprints.user import user
 from blueprints.auth import authorization
 from blueprints.components import components
-from models.organization_model import OrganizationModel
+from models.jwt_model import JWTModel
 from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, API_ROUTES, PROTECTED_ROUTES
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt
 
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = "temp_key"
+jwt = JWTManager(app)
 
-app.register_blueprint(api_organization, url_prefix="/api/organization")
-app.register_blueprint(api_research, url_prefix="/api/research")
-app.register_blueprint(api_user, url_prefix="/api/user")
+app.register_blueprint(api_organization, url_prefix="/api/organizations")
+app.register_blueprint(api_research, url_prefix="/api/researches")
+app.register_blueprint(api_user, url_prefix="/api/users")
 app.register_blueprint(admin, url_prefix="/admin")
 app.register_blueprint(organization, url_prefix="/organisatie")
 app.register_blueprint(user, url_prefix="/gebruiker")
@@ -32,29 +34,28 @@ def authorization():
     if request.endpoint not in PROTECTED_ROUTES:
         return
     
-    user = session.get("user_id")
-    role = session.get("role", None)
-
     if request.endpoint in API_ROUTES:
+        try:
+            verify_jwt_in_request()
+        except Exception: 
+            abort(401)
+            
+        jwtm = JWTModel()
+        if jwtm.get_from_blacklist():
+            abort(401)
+            
+        token = get_jwt()
+        role = token.get("role")
         if role == "admin":
             return
+        
+        if role == "ervaringsdeskundige" and request.endpoint.startswith("api/organizations"):
+            abort(403)
+        else:
+            return
 
-        api_key = request.headers.get("X-API-Key")
-        if api_key:
-            om = OrganizationModel()
-            org = om.validate_api_key(api_key)
-            if org:
-                organization_id_from_key = str(org.get("organisatie_id"))
-                if request.endpoint and request.endpoint.startswith("api_organization.get_organization"):
-                    requested_org_id = str(request.view_args.get("organization_id")).strip()
-                    if organization_id_from_key != requested_org_id:
-                        abort(403)
-                return
-        elif not user:
-            abort(403)
-        elif role == "ervaringsdeskundige" and request.endpoint.startswith("api_organization."):
-            abort(403)
-        return
+    user = session.get("user_id")
+    role = session.get("role")
     
     if not user:
         abort(403)
@@ -64,21 +65,20 @@ def authorization():
         
     if request.endpoint in ADMIN_ROUTES:
         abort(403)
-        
+            
     if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
         abort(403)
         
     if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
         abort(403)  
-            
+  
+@app.errorhandler(401)
+def handle_401_unauthorized(error):
+    return redirect(url_for("authorization.login", next=request.url)), 401
+             
 @app.errorhandler(403)
 def handle_403_forbidden(error):
-    message = error.description if error.description != "You don't have the permission to access the requested resource. It is either read-protected or not readable by the server." else "Toegang geweigerd"
-    return {
-        "success": False,
-        "data": None,
-        "message": message
-        }, 403
+    return redirect(url_for("authorization.login", next=request.url)), 403
 
 @app.errorhandler(404)
 def handle_404_not_found(error):
