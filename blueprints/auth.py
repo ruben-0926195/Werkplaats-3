@@ -13,7 +13,7 @@ authorization = Blueprint("authorization",
 def login():
     return render_template("login.html")
 
-@authorization.route('/registeren/', methods=['GET', 'POST'])
+@authorization.route('/registreren/', methods=['GET', 'POST'])
 def register_user_route():
     if request.method == 'POST':
         return register_user()
