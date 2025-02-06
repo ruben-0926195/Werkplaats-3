@@ -31,7 +31,7 @@ class ResearchModel(Model):
             SELECT *
             FROM onderzoeken
             WHERE onderzoek_id = ?
-            AND status = Goedgekeurd;
+            AND status = 'Goedgekeurd';
             """
             return self.fetch_one(query, research_id)
 
@@ -47,7 +47,8 @@ class ResearchModel(Model):
             """
             if research_type:
                 query += " WHERE onderzoek_type = ?"
-            return self.fetch_all(query, research_type if research_type else None)
+                return self.fetch_all(query, research_type)
+            return self.fetch_all(query)
         
         if role == "organisatie":
             query = """
@@ -65,9 +66,9 @@ class ResearchModel(Model):
             query = """
             SELECT *
             FROM onderzoeken
-            WHERE status = Goedgekeurd
+            WHERE status = 'Goedgekeurd'
             """
             if research_type:
                 query += " AND onderzoek_type = ?"
-                return self.fetch_all(query, user_email, research_type)
-            return self.fetch_all(query, user_email)
+                return self.fetch_all(query, research_type)
+            return self.fetch_all(query)
