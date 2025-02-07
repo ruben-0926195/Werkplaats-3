@@ -1,4 +1,4 @@
-from flask import Flask, redirect, url_for, request, session, abort
+from flask import Flask, redirect, url_for, request, abort
 from blueprints.api.api_research import api_research
 from blueprints.api.api_organization import api_organization
 from blueprints.api.api_user import api_user
@@ -14,6 +14,7 @@ from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = "temp_key"
+app.config["JWT_TOKEN_LOCATION"] = ["cookies"] 
 jwt = JWTManager(app)
 
 app.register_blueprint(api_organization, url_prefix="/api/organizations")
@@ -31,7 +32,7 @@ def redirect_to_login():
 
 @app.before_request
 def check_jwt_authentication():
-    if request.endpoint in API_ROUTES:
+    if request.endpoint in PROTECTED_ROUTES:
         try:
             verify_jwt_in_request()
             payload = get_jwt()
@@ -43,31 +44,24 @@ def check_jwt_authentication():
             role = payload.get("role")
             if not role:
                 abort(403)
+                
+            if request.endpoint not in API_ROUTES:
+                if role == "admin":
+                    return
+                
+                if request.endpoint in ADMIN_ROUTES:
+                    abort(403)
+                    
+                if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
+                    abort(403)
+                    
+                if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
+                    abort(403)  
+            
         except Exception as e:
             print(e)
             abort(401)
-          
-@app.before_request
-def check_session_authentication():
-    if request.endpoint in PROTECTED_ROUTES and request.endpoint not in API_ROUTES:
-        user = session.get("user_id")
-        role = session.get("role")
-        
-        if not user:
-            abort(403)
-            
-        if role == "admin":
-            return
-            
-        if request.endpoint in ADMIN_ROUTES:
-            abort(403)
-                
-        if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES:
-            abort(403)
-            
-        if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
-            abort(403)  
-                       
+                     
 @app.errorhandler(401)
 def handle_401_unauthorized(error):
     message = error.description

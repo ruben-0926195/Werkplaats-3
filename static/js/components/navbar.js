@@ -51,12 +51,7 @@
 
         async function logoutRequest() {
             try {
-                const response = await fetch('/logout', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
-                    }
-                });
+                const response = await fetch('/logout');
                 const data = await response.json();
                 if (data.success) {
                     localStorage.removeItem('access_token');

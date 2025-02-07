@@ -18,57 +18,114 @@ class ResearchModel(Model):
         
         if role == "organisatie":
             query = """
-            SELECT *
-            FROM onderzoeken
-            INNER JOIN organisaties ON organisaties.organisatie_id = onderzoeken.organisatie_id 
-            WHERE onderzoeken.onderzoek_id = ?
-            AND organisaties.email = ?;
+            SELECT oz.*
+            FROM onderzoeken AS oz
+            INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
+            WHERE oz.onderzoek_id = ?
+            AND org.email = ?;
             """
             return self.fetch_one(query, research_id, user_email)
-        
+                    
         if role == "ervaringsdeskundige":
             query = """
-            SELECT *
-            FROM onderzoeken
-            WHERE onderzoek_id = ?
-            AND status = 'Goedgekeurd';
+            SELECT oz.*
+            FROM onderzoeken AS oz
+            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
+            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
+            WHERE g.email = ?
+            AND oz.status = 'Goedgekeurd'
+            AND oz.beschikbaar = 1
+            AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
+            AND bp.beperking_naam = oz.beperking
+            AND oz.onderzoek_id = ?
             """
-            return self.fetch_one(query, research_id)
+            return self.fetch_one(query, user_email, research_id)
 
     def get_all_research(self, **kwargs):
         user_email = kwargs.get("user_email")
         role = kwargs.get("role")
-        research_type = kwargs.get("research_type")
+        search_term = kwargs.get("search_term")
         
         if role == "admin":
             query = """
             SELECT *
             FROM onderzoeken
             """
-            if research_type:
-                query += " WHERE onderzoek_type = ?"
-                return self.fetch_all(query, research_type)
+            if search_term:
+                query += """
+                WHERE (
+                    LOWER(oz.onderzoek_id) LIKE LOWER(?)
+                    OR LOWER(oz.titel) LIKE LOWER(?)
+                    OR LOWER(oz.status) LIKE LOWER(?)
+                    OR LOWER(oz.begindatum) LIKE LOWER(?)
+                    OR LOWER(oz.einddatum) LIKE LOWER(?)
+                    OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(oz.locatie) LIKE LOWER(?)
+                    OR LOWER(oz.beloning) LIKE LOWER(?)
+                    OR LOWER(oz.leeftijd_doelgroep_van) LIKE LOWER(?)
+                    OR LOWER(oz.leeftijd_doelgroep_tot) LIKE LOWER(?)
+                    OR LOWER(oz.beperking) LIKE LOWER(?)
+                )
+                """
+                args = [f"%{search_term}%"] * 11
+                return self.fetch_all(query, *args)
             return self.fetch_all(query)
         
         if role == "organisatie":
             query = """
-            SELECT *
-            FROM onderzoeken
-            INNER JOIN organisaties ON organisaties.organisatie_id = onderzoeken.organisatie_id 
-            WHERE organisaties.email = ?
+            SELECT oz.*
+            FROM onderzoeken AS oz
+            INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
+            WHERE org.email = ?
             """
-            if research_type:
-                query += " AND onderzoeken.onderzoek_type = ?"
-                return self.fetch_all(query, user_email, research_type)
+            args = [user_email]
+            if search_term:
+                query += """
+                AND (
+                    LOWER(oz.onderzoek_id) LIKE LOWER(?)
+                    OR LOWER(oz.titel) LIKE LOWER(?)
+                    OR LOWER(oz.status) LIKE LOWER(?)
+                    OR LOWER(oz.begindatum) LIKE LOWER(?)
+                    OR LOWER(oz.einddatum) LIKE LOWER(?)
+                    OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(oz.locatie) LIKE LOWER(?)
+                    OR LOWER(oz.beloning) LIKE LOWER(?)
+                    OR LOWER(oz.leeftijd_doelgroep_van) LIKE LOWER(?)
+                    OR LOWER(oz.leeftijd_doelgroep_tot) LIKE LOWER(?)
+                    OR LOWER(oz.beperking) LIKE LOWER(?)
+                )
+                """
+                args.extend([f"%{search_term}%"] * 11)
+                return self.fetch_all(query, *args)
             return self.fetch_all(query, user_email)
         
         if role == "ervaringsdeskundige":
             query = """
-            SELECT *
-            FROM onderzoeken
-            WHERE status = 'Goedgekeurd'
+            SELECT oz.*
+            FROM onderzoeken AS oz
+            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
+            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
+            WHERE g.email = ?
+            AND oz.status = 'Goedgekeurd'
+            AND oz.beschikbaar = 1
+            AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
+            AND bp.beperking_naam = oz.beperking 
             """
-            if research_type:
-                query += " AND onderzoek_type = ?"
-                return self.fetch_all(query, research_type)
-            return self.fetch_all(query)
+            args = [user_email]
+            if search_term:
+                query += """
+                AND (
+                    LOWER(oz.titel) LIKE LOWER(?)
+                    OR LOWER(oz.begindatum) LIKE LOWER(?)
+                    OR LOWER(oz.einddatum) LIKE LOWER(?)
+                    OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(oz.locatie) LIKE LOWER(?)
+                    OR LOWER(oz.beloning) LIKE LOWER(?)
+                    OR LOWER(oz.beperking) LIKE LOWER(?)
+                )
+                """
+                args.extend([f"%{search_term}%"] * 7)
+                return self.fetch_all(query, *args)
+            return self.fetch_all(query, user_email)

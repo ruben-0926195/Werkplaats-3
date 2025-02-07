@@ -25,7 +25,8 @@ API_ROUTES = {
     "api_research.get_research",
     "api_research.create_research",
     "api_research.update_research",
-    "api_research.delete_research"
+    "api_research.delete_research",
+    "components.navbar"
 }
 
 PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | API_ROUTES

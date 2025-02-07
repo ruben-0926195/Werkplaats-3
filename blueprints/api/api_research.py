@@ -11,10 +11,10 @@ def get_all_research():
     user_email = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    research_type = request.args.get("onderzoektype")
+    search_term = request.args.get("zoekterm")
     rm = ResearchModel()
     try:
-        result = rm.get_all_research(user_email=user_email, role=role, research_type=research_type)
+        result = rm.get_all_research(user_email=user_email, role=role, search_term=search_term)
         if result is None:
             abort(404, description="Onderzoeken niet gevonden")
         return jsonify({
