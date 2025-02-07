@@ -217,26 +217,26 @@ class WP2DatabaseGenerator:
     def insert_onderzoeken(self):
         onderzoeken = [
             (
-                'Gebruiksvriendelijkheid van websites voor slechtzienden', 'Nieuw', 'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
-                '2023-04-15', '2023-10-15', 'Online', '', 1, '75 euro cadeaubon', 18, 55, 5, 2
+                'Gebruiksvriendelijkheid van websites voor slechtzienden', 'Goedgekeurd', 1, 'Onderzoek naar hoe websites beter toegankelijk gemaakt kunnen worden voor mensen met een visuele beperking.',
+                '2023-04-15', '2023-10-15', 'Online', '', 1, '75 euro cadeaubon', 18, 55, 'Slechtziend', 2
             ),
             (
-                'Toegankelijkheid van het OV voor rolstoelgebruikers', 'Goedgekeurd', 'Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland.',
-                '2023-05-01', '2023-11-01', 'Online', '', 0, 'Geen', 18, 67, 16, 2
+                'Toegankelijkheid van het OV voor rolstoelgebruikers', 'Nieuw', 0, 'Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland.',
+                '2023-05-01', '2023-11-01', 'Online', '', 0, 'Geen', 18, 67, 'Quadriplegie of tetraplegie', 2
             ),
             (
-                'Effectiviteit van toegankelijke apps', 'Nieuw', 'Onderzoek naar hoe apps beter ontworpen kunnen worden voor mensen met een cognitieve beperking.',
-                '2023-06-01', '2023-12-01', 'Telefonisch', '', 1, 'toegankelijkheidspakket twv 100 euro', 45, 65, 4, 2
+                'Effectiviteit van toegankelijke apps', 'Nieuw', 0, 'Onderzoek naar hoe apps beter ontworpen kunnen worden voor mensen met een cognitieve beperking.',
+                '2023-06-01', '2023-12-01', 'Telefonisch', '', 1, 'toegankelijkheidspakket twv 100 euro', 45, 65, 'Dyslexie', 2
             ),
             (
-                'Toegankelijkheid van musea voor doven en slechthorenden', 'Afgekeurd', 'Een onderzoek naar hoe musea hun tentoonstellingen toegankelijker kunnen maken voor doven en slechthorenden.',
-                '2023-07-01', '2024-01-01', 'Fysiek', 'Groningen', 0, 'Geen', 18, 75, 2, 5
+                'Toegankelijkheid van musea voor doven en slechthorenden', 'Afgekeurd', 0, 'Een onderzoek naar hoe musea hun tentoonstellingen toegankelijker kunnen maken voor doven en slechthorenden.',
+                '2023-07-01', '2024-01-01', 'Fysiek', 'Groningen', 0, 'Geen', 18, 75, 'Slechthorend', 5
             )
         ]
         insert_statement = """
         INSERT INTO onderzoeken (
-            titel, status, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking, organisatie_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            titel, status, beschikbaar, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking, organisatie_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, onderzoeken)
         print("✅ Dummyonderzoeken aangemaakt")
@@ -244,7 +244,7 @@ class WP2DatabaseGenerator:
     def insert_gebruikers(self):
         gebruikers = [
             ['Veron', '', 'Wormeester', '1985-01-01', 'Man', '2573BM', '0612345678', 'veron@gmail.com', hash_plain_text('veron'), '', 'Email', 'Veron Wormeester is een beheerder', '',  '', '', 'Goedgekeurd', 1, 1, 0, '', '', ''],
-            ['Karlijn', '', 'Hermens', '1985-05-05', 'Vrouw', '5678CD', '0612345680', 'karlijn@gmail.com', hash_plain_text('karlijn'), 'Rolstoel', 'Telefonisch', 'Karlijn Hermens is een ervaringsdeskundige in een rolstoel', 'Fysiek', 'Kan niet lopen', 'Ochtend, Middag', 'Goedgekeurd', 0, 1, 0, '', '', ''],
+            ['Karlijn', '', 'Hermens', '1985-05-05', 'Vrouw', '5678CD', '0612345680', 'karlijn@gmail.com', hash_plain_text('karlijn'), 'Bril', 'Telefonisch', 'Karlijn Hermens is een ervaringsdeskundige met een visuele beperking', 'Fysiek', '', 'Ochtend, Middag', 'Goedgekeurd', 0, 1, 0, '', '', ''],
             ['Alice', 'de', 'Vries', '1995-10-10', 'Vrouw', '9101EF', '0612345682', 'alice@gmail.com', hash_plain_text('alice'), 'Gehoorapparaat', 'Email', 'Alice de Vries is een slechthorende ervaringsdeskundige', 'Fysiek, Online', 'Doof zonder gehoorapparaat', '', 'Nieuw', 0, 1, 1, 'Bob de Vries', 'bob@gmail.com', '0612345683'],
             ['Bob', '', 'Jansen', '1980-12-12', 'Man', '1121GH', '0612345684', 'bob@gmail.com', hash_plain_text('bob'), '', 'Email', 'Bob Jansen is een ervaringsdeskundige (die functioneert als begeleider voor iemand met een beperking)', 'Fysiek, Online, Telefonisch', '', '', 'Afgekeurd', 0, 1, 0, '', '', '']
         ]
@@ -265,8 +265,8 @@ class WP2DatabaseGenerator:
         
     def insert_gebruiker_beperking(self):
         gebruiker_beperking = [
-            (3, 1),
-            (3, 2)
+            (2, 5),
+            (2, 6)
         ]
         insert_statement = "INSERT INTO gebruiker_beperking (gebruiker_id, beperking_id) VALUES (?, ?);"
         self.__execute_many_transaction_statement(insert_statement, gebruiker_beperking)

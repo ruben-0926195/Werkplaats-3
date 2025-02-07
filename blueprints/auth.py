@@ -1,10 +1,10 @@
-from flask import Blueprint, render_template, request, url_for, abort, session
-from werkzeug.exceptions import HTTPException
+from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify
 from models.user_model import UserModel
 from models.organization_model import OrganizationModel
 from models.jwt_model import JWTModel
 from constants import ROLES
-from flask_jwt_extended import create_access_token, get_jwt, get_jti
+from flask_jwt_extended import create_access_token, get_jwt, set_access_cookies, unset_access_cookies, jwt_required
+from werkzeug.exceptions import HTTPException
 
 
 authorization = Blueprint("authorization",
@@ -36,20 +36,19 @@ def login():
             elif org["status"].lower() == "afgekeurd":
                 abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder")
             else:
-                session["user_id"] = org["organisatie_id"]
-                session["role"] = role
-                
                 access_token = create_access_token(
                     identity=email,
                     additional_claims={"role":role}
                     )
                 
-                return {
+                response = make_response({
                     "success": True,
                     "message": "Login succesvol",
-                    "access_token": access_token,
                     "redirect": "/organisatie/"
-                }, 200
+                })
+                
+                set_access_cookies(response, access_token)
+                return response, 200
                 
         else:
             um = UserModel()
@@ -65,20 +64,19 @@ def login():
                 user_role = "admin" if user["beheerder"] else "ervaringsdeskundige"
                 redirect = "/admin/" if user_role == "admin" else "/gebruiker/"
                     
-                session["user_id"] = user["gebruiker_id"]
-                session["role"] = user_role
-                
                 access_token = create_access_token(
                     identity=email,
                     additional_claims={"role": user_role}
                     )
-                
-                return {
+ 
+                response = make_response({
                     "success": True,
                     "message": "Login succesvol",
-                    "access_token": access_token,
                     "redirect": redirect
-                }, 200
+                })
+                
+                set_access_cookies(response, access_token)
+                return response, 200
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -86,6 +84,7 @@ def login():
         abort(500) 
 
 @authorization.route("/logout")
+@jwt_required()
 def logout():
     response = {
         "success": True,
@@ -93,19 +92,17 @@ def logout():
         "redirect": url_for("authorization.login")
     }
     
-    if session.get("user_id"):
-        session.clear()
-        
     try:
         payload = get_jwt()
-        jti = get_jti(payload)
+        jti = payload.get("jti")
         if jti:
             jwtm = JWTModel()
             jwtm.add_to_blacklist(jti)
+            unset_access_cookies(jsonify(response))
     except RuntimeError:
         pass
     except Exception as e:
         print(e)
         pass
-
-    return response, 200   
+    
+    return response, 200 

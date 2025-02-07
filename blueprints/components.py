@@ -1,5 +1,6 @@
-from flask import Blueprint, url_for, session, abort, jsonify
+from flask import Blueprint, url_for, abort, jsonify
 from werkzeug.exceptions import HTTPException
+from flask_jwt_extended import get_jwt
 
 components = Blueprint("components",
                           __name__,
@@ -8,8 +9,10 @@ components = Blueprint("components",
 @components.route("/navbar")
 def navbar():
     try:
-        if session.get("role"):
-            role = session.get("role")
+        payload = get_jwt()
+        role = payload.get("role")
+        if payload.get("role"):
+            role = payload.get("role")
             nav_selection = {
                 "ervaringsdeskundige": [
                     ("Dashboard", url_for("user.dashboard")),
