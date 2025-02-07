@@ -31,6 +31,7 @@
             const data = await response.json();
 
             if (data.success) {
+                localStorage.setItem('access_token', data.access_token);
                 form.classList.remove('was-validated');
                 document.getElementById('floatingInput').value = '';
                 document.getElementById('floatingPassword').value = '';

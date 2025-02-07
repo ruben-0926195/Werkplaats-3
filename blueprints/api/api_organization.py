@@ -6,7 +6,7 @@ from werkzeug.exceptions import HTTPException
 api_organization = Blueprint("api_organization", __name__)
 
 
-@api_organization.route("/get-organization/<organization_id>", methods=['GET'])
+@api_organization.route("/<organization_id>")
 def get_organization(organization_id):
     organization_model = OrganizationModel()
     try:

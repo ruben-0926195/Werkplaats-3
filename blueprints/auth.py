@@ -1,8 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort, jsonify
+from flask import Blueprint, render_template, request, url_for, abort, session
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
 from models.organization_model import OrganizationModel
+from models.jwt_model import JWTModel
 from constants import ROLES
+from flask_jwt_extended import create_access_token, get_jwt, get_jti
 
 
 authorization = Blueprint("authorization",
@@ -27,7 +29,7 @@ def login():
             om = OrganizationModel()
             org = om.check_organization_login(email, password)
             if org is None:
-                abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
+                abort(401)
                 
             if org["status"].lower() == "nieuw":
                 abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder")
@@ -35,39 +37,48 @@ def login():
                 abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder")
             else:
                 session["user_id"] = org["organisatie_id"]
-                session["name"] = org["naam"]
                 session["role"] = role
+                
+                access_token = create_access_token(
+                    identity=email,
+                    additional_claims={"role":role}
+                    )
                 
                 return {
                     "success": True,
                     "message": "Login succesvol",
+                    "access_token": access_token,
                     "redirect": "/organisatie/"
                 }, 200
+                
         else:
             um = UserModel()
             user = um.check_user_login(email, password, role)
             if user is None:
-                abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
+                abort(401)
             
             if user["status"].lower() == "nieuw":
                 abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder")
             elif user["status"].lower() == "afgekeurd":
                 abort(403, description="Uw registratie is afgekeurd door een beheerder")
             else:
+                user_role = "admin" if user["beheerder"] else "ervaringsdeskundige"
+                redirect = "/admin/" if user_role == "admin" else "/gebruiker/"
+                    
                 session["user_id"] = user["gebruiker_id"]
-                session["name"] = user["voornaam"]
-                session["role"] = "admin" if user["beheerder"] else "ervaringsdeskundige"
+                session["role"] = user_role
                 
-            if session.get("role") == "admin":
-                redirect = "/admin/"
-            else:
-                redirect = "/gebruiker/"
-                  
-            return {
-                "success": True,
-                "message": "Login succesvol",
-                "redirect": redirect
-            }, 200
+                access_token = create_access_token(
+                    identity=email,
+                    additional_claims={"role": user_role}
+                    )
+                
+                return {
+                    "success": True,
+                    "message": "Login succesvol",
+                    "access_token": access_token,
+                    "redirect": redirect
+                }, 200
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -76,9 +87,25 @@ def login():
 
 @authorization.route("/logout")
 def logout():
-    session.clear()
-    return {
+    response = {
         "success": True,
         "message": "U bent succesvol uitgelogd",
         "redirect": url_for("authorization.login")
-    }, 200
+    }
+    
+    if session.get("user_id"):
+        session.clear()
+        
+    try:
+        payload = get_jwt()
+        jti = get_jti(payload)
+        if jti:
+            jwtm = JWTModel()
+            jwtm.add_to_blacklist(jti)
+    except RuntimeError:
+        pass
+    except Exception as e:
+        print(e)
+        pass
+
+    return response, 200   
