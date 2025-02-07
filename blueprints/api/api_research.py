@@ -1,13 +1,12 @@
 from flask import Blueprint, abort, request, jsonify
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
-from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required
+from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
 api_research = Blueprint('api_research', __name__)
 
 @api_research.route("/", methods=["GET"])
-@jwt_required()
 def get_all_research():
     user_email = get_jwt_identity()
     payload = get_jwt()
@@ -30,7 +29,6 @@ def get_all_research():
         abort(500)
         
 @api_research.route("/<research_id>", methods=["GET"])
-@jwt_required()
 def get_research(research_id):
     user_email = get_jwt_identity()
     payload = get_jwt()

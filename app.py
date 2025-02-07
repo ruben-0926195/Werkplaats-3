@@ -9,7 +9,7 @@ from blueprints.auth import authorization
 from blueprints.components import components
 from models.jwt_model import JWTModel
 from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, API_ROUTES, PROTECTED_ROUTES
-from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, get_jti
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt
 
 
 app = Flask(__name__)
@@ -29,22 +29,23 @@ app.register_blueprint(authorization)
 def redirect_to_login():
     return redirect(url_for("authorization.login"))
 
-# @app.before_request
-# def check_jwt_authentication():
-#     if request.endpoint in API_ROUTES:
-#         try:
-#             verify_jwt_in_request()
-#             payload = get_jwt()
-#             jti = get_jti(payload)
-#             jwtm = JWTModel()
-#             if jwtm.get_from_blacklist(jti):
-#                 abort(401)
+@app.before_request
+def check_jwt_authentication():
+    if request.endpoint in API_ROUTES:
+        try:
+            verify_jwt_in_request()
+            payload = get_jwt()
+            jti = payload.get("jti")
+            jwtm = JWTModel()
+            if jwtm.get_from_blacklist(jti):
+                abort(401)
 
-#             role = payload.get("role")
-#             if not role:
-#                 abort(403)
-#         except Exception:
-#             abort(401)
+            role = payload.get("role")
+            if not role:
+                abort(403)
+        except Exception as e:
+            print(e)
+            abort(401)
           
 @app.before_request
 def check_session_authentication():
