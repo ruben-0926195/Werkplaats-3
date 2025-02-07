@@ -49,8 +49,8 @@ class ResearchModel(Model):
         
         if role == "admin":
             query = """
-            SELECT *
-            FROM onderzoeken
+            SELECT oz.*
+            FROM onderzoeken oz
             """
             if search_term:
                 query += """
