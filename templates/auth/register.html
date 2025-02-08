@@ -18,7 +18,7 @@ Error messages underneath inputs
     <h1 class="fs-4 fw-bold">Registreren</h1>
   </div>
 
-  <fieldset class="tab" data-tab="1">
+  <fieldset class="tab">
     <div>
       <label for="email" class="form-label">E-mail<span class="label-star-required" aria-hidden="true">*</span></label>
       <input id="email" type="email" name="email" class="form-control" required aria-required="true">
@@ -31,8 +31,7 @@ Error messages underneath inputs
 
     <div class="d-flex flex-wrap gap-2">
       <div class="flex-grow-1 col-sm-2">
-        <label for="first-name" class="form-label">Voornaam<span class="label-star-required"
-                                                                 aria-hidden="true">*</span></label>
+        <label for="first-name" class="form-label">Voornaam<span class="label-star-required" aria-hidden="true">*</span></label>
         <input id="first-name" type="text" name="first_name" class="form-control" required>
       </div>
       <div class="flex-grow-1 col-sm-1">
@@ -63,7 +62,7 @@ Error messages underneath inputs
     </div>
   </fieldset>
 
-  <fieldset class="tab" data-tab="2">
+  <fieldset class="tab">
     <div>
       <label for="postalcode" class="form-label">Postcode<span class="label-star-required" aria-hidden="true">*</span></label>
       <input id="postalcode" type="text" class="form-control" name="postalcode" required>
@@ -76,12 +75,12 @@ Error messages underneath inputs
 
     <div>
       <label for="introduction" class="form-label">Kort voorstellen</label>
-      <textarea id="introduction" class="form-control"></textarea>
+      <textarea id="introduction" name="introduction" class="form-control"></textarea>
     </div>
 
     <div>
       <label for="disabilities" class="form-label">Beperking(en)<span class="label-star-required" aria-hidden="true">*</span></label>
-      <select id="disabilities" name="disabilities[]" class="form-control" multiple></select>
+      <select id="disabilities" name="disabilities" class="form-control" multiple></select>
     </div>
 
     <div>
@@ -90,7 +89,7 @@ Error messages underneath inputs
     </div>
   </fieldset>
 
-  <fieldset class="tab" data-tab="3">
+  <fieldset class="tab">
     <div>
       <label class="form-label d-block">Voorkeur benadering<span class="label-star-required" aria-hidden="true">*</span></label>
       <div class="form-check form-check-inline">
@@ -110,19 +109,19 @@ Error messages underneath inputs
       </label>
 
       <div class="form-check">
-        <input class="form-check-input" type="checkbox" name="researchtype[]" id="research_preference_tel"
+        <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_tel"
                value="telefonisch">
         <label class="form-check-label" for="research_preference_tel">Telefonisch</label>
       </div>
 
       <div class="form-check">
-        <input class="form-check-input" type="checkbox" name="researchtype[]" id="research_preference_internet"
+        <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_internet"
                value="internet">
         <label class="form-check-label" for="research_preference_internet">Internet</label>
       </div>
 
       <div class="form-check">
-        <input class="form-check-input" type="checkbox" name="researchtype[]" id="research_preference_locatie"
+        <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_locatie"
                value="op locatie">
         <label class="form-check-label" for="research_preference_locatie">Op locatie</label>
       </div>

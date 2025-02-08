@@ -24,15 +24,32 @@ def register_user():
     email = data.get("email")
     password = data.get("password")
     first_name = data.get("first_name")
-    middle_name = data.get("middle_name")
+    middle_name = data.get("middle_name") or None
     last_name = data.get("last_name")
     birthdate = data.get("birthdate")
     gender = data.get("gender")
     postalcode = data.get("postalcode")
+    telephone = data.get("tel")
+    introduction = data.get("introduction")
+    disabilities = data.get("disabilities")
+    tools = data.get("tools")
+    contact_preference = data.get("contact_preference")
+    research_type = data.get("researchtype")
+    has_guardian = data.get("has_guardian")
+    accept_tos = data.get("accept_tos")
+
+    if has_guardian:
+        guardian_name = data.get("guardian-first-name")
+        guardian_email = data.get("guardian-email")
+        guardian_phone = data.get("guardian-phone")
+    else:
+        guardian_name = None
+        guardian_email = None
+        guardian_phone = None
 
     try:
         um = UserModel()
-        resp = um.create_user(email, password, first_name, middle_name, last_name, birthdate, gender, postalcode)
+        resp = um.create_user(email, password, first_name, middle_name, last_name, birthdate, gender, postalcode, telephone, introduction, disabilities, tools, contact_preference, research_type, has_guardian, guardian_name, guardian_email, guardian_phone, accept_tos)
 
         return {
             "success": True,

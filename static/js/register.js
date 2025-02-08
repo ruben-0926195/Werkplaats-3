@@ -20,87 +20,54 @@
         async function submitForm(event) {
             event.preventDefault();
 
-            const accept_tos = document.getElementById('accept-tos').checked;
-            if (!accept_tos)
-                return
+            const form = event.target;
+            const formData = new FormData(form);
 
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            const first_name = document.getElementById('first-name').value;
-            const middle_name = document.getElementById('middle-name')?.value || '';
-            const last_name = document.getElementById('last-name').value;
-            const birthdate = document.getElementById('birthdate').value;
-            const gender = document.querySelector('input[name="gender"]:checked')?.value;
-            const postalcode = document.getElementById('postalcode').value;
-            const telephone = document.getElementById('tel').value;
-            const introduction = document.getElementById('introduction').value;
-            const disabilities = [];
-            document.querySelectorAll('input[name="disabilities"]:checked').forEach(disability => {
-                disabilities.push(disability.value);
-            });
-            const tools = document.getElementById('tools').value;
-            const contact_preference = document.querySelector('input[name="contact-preference"]:checked').value;
-            const researchtype = [];
-            document.querySelectorAll('input[name="researchtype"]:checked').forEach(type => {
-                researchtype.push(type.value);
-            });
-            const has_guardian = document.getElementById('has_guardian').checked;
-            if (has_guardian) {
-                const guardian_name = document.getElementById('guardian-first-name').value;
-                const guardian_email = document.getElementById('guardian-email').value;
-                const guardian_phone = document.getElementById('guardian-phone').value;
-            }
+            // Check if Terms of Service is accepted
+            if (!formData.get('accept_tos')) return;
 
-            // put them all in json
+            // Extract data from the form
             const data = {
-                email,
-                password,
-                first_name,
-                middle_name,
-                last_name,
-                birthdate,
-                gender,
-                postalcode,
-                telephone,
-                introduction,
-                disabilities,
-                tools,
-                contact_preference,
-                researchtype,
-                has_guardian
+                email: formData.get('email'),
+                password: formData.get('password'),
+                first_name: formData.get('first_name'),
+                middle_name: formData.get('middle_name') || null,
+                last_name: formData.get('last_name'),
+                birthdate: formData.get('birthdate'),
+                gender: formData.get('gender'),
+                postalcode: formData.get('postalcode'),
+                telephone: formData.get('tel'),
+                introduction: formData.get('introduction'),
+                disabilities: formData.getAll('disabilities'),
+                tools: formData.get('tools'),
+                contact_preference: formData.get('contact_preference'),
+                research_type: formData.getAll('research_type'),
+                has_guardian: formData.has('has_guardian'),
+                accept_tos: formData.get('accept_tos'),
             };
 
-            if (has_guardian) {
-                data.guardian_name = guardian_name;
-                data.guardian_email = guardian_email;
-                data.guardian_phone = guardian_phone;
-            }
-
+            console.log("data.research_type: ", data.research_type);
             console.log(data);
+
+            // If a guardian is present, add their details
+            if (data.has_guardian) {
+                data.guardian_name = formData.get('guardian-first-name');
+                data.guardian_email = formData.get('guardian-email');
+                data.guardian_phone = formData.get('guardian-phone');
+            }
 
             try {
                 const response = await fetch('/registreren/', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        email,
-                        password,
-                        first_name,
-                        middle_name,
-                        last_name,
-                        birthdate,
-                        gender,
-                        postalcode
-                    })
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({data}),
                 });
 
-                const data = await response.json();
+                const result = await response.json();
 
-                if (data.success) {
+                if (result.success) {
                     form.classList.remove('was-validated');
-                    window.location.href = data.redirect;
+                    // window.location.href = result.redirect;
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -124,6 +91,9 @@
             if (age < 18) {
                 guardianCheckbox.checked = true;
                 toggleGuardianSection(true);
+            } else {
+                guardianCheckbox.checked = false;
+                toggleGuardianSection(false);
             }
         });
 
