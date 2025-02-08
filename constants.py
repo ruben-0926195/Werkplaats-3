@@ -18,7 +18,9 @@ ADMIN_ROUTES = {
 }
 
 API_ROUTES = {
+    "api_organization.get_organizations",
     "api_organization.get_organization",
+    "api_organization.add_organization",
     "api_organization.update_organization",
     "api_organization.delete_organization",
     "api_research.get_all_research",
