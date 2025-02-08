@@ -1,6 +1,5 @@
 from models.model import Model
-from utils import verify_plain_text
-
+from utils import verify_plain_text, hash_plain_text
 
 class UserModel(Model):
     
@@ -23,6 +22,8 @@ class UserModel(Model):
         return None
 
     def create_user(self, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord):
+        wachtwoord = hash_plain_text(wachtwoord)
+        
         query = """
         INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
