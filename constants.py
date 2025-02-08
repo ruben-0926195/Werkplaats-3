@@ -4,13 +4,9 @@ ROLES = {
     "admin"
 }
 
-OPEN_ROUTES = {
-    "authorization.login",
-    "authorization.check_login"
-}
-
 USER_ROUTES = {
-    "user.dashboard"
+    "user.dashboard",
+    "user.profile"
 }
 
 ORGANIZATION_ROUTES = {
@@ -20,3 +16,17 @@ ORGANIZATION_ROUTES = {
 ADMIN_ROUTES = {
     "admin.dashboard"
 }
+
+API_ROUTES = {
+    "api_organization.get_organization",
+    "api_organization.update_organization",
+    "api_organization.delete_organization",
+    "api_research.get_all_research",
+    "api_research.get_research",
+    "api_research.create_research",
+    "api_research.update_research",
+    "api_research.delete_research",
+    "components.navbar"
+}
+
+PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | API_ROUTES
