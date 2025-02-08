@@ -86,6 +86,13 @@
 
         function toggleGuardianField(show) {
             guardianField.style.display = show ? "block" : "none";
+
+            // input fields in guardianField are required when shown
+            const guardianInputs = guardianField.querySelectorAll("input");
+            guardianInputs.forEach(input => {
+                input.required = show;
+                input.setAttribute("aria-required", show);
+            });
         }
 
         toggleGuardianField(guardianCheckbox.checked);
