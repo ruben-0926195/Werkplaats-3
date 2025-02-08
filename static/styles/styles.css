@@ -49,7 +49,6 @@ a.link:not(.btn) {
   display: inline-block;
   color: var(--tertiary);
   text-decoration: none;
-  line-height: 1.875;
   border-bottom: .1rem solid var(--tertiary);
   transition: all .2s ease;
 
