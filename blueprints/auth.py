@@ -1,18 +1,112 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
-from werkzeug.exceptions import HTTPException
+from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify
 from models.user_model import UserModel
 from models.organization_model import OrganizationModel
+from models.jwt_model import JWTModel
 from constants import ROLES
+from flask_jwt_extended import create_access_token, get_jwt, set_access_cookies, unset_access_cookies, jwt_required
+from werkzeug.exceptions import HTTPException
 
 
 authorization = Blueprint("authorization",
                           __name__,
-                          template_folder="../templates")
+                          template_folder="../templates/auth")
 
-@authorization.route("/")
+@authorization.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if request.method == "GET":
+        return render_template("auth/login.html")
+      
+    data = request.get_json()
+    email = data.get("email")
+    password = data.get("password")
+    role = data.get("role")
 
+    try:
+        if role not in ROLES:
+            abort(404, description="Invalide rol geselecteerd")
+            
+        if role == "organisatie":
+            om = OrganizationModel()
+            org = om.check_organization_login(email, password)
+            if org is None:
+                abort(401)
+                
+            if org["status"].lower() == "nieuw":
+                abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder")
+            elif org["status"].lower() == "afgekeurd":
+                abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder")
+            else:
+                access_token = create_access_token(
+                    identity=email,
+                    additional_claims={"role":role}
+                    )
+                
+                response = make_response({
+                    "success": True,
+                    "message": "Login succesvol",
+                    "redirect": "/organisatie/"
+                })
+                
+                set_access_cookies(response, access_token)
+                return response, 200
+                
+        else:
+            um = UserModel()
+            user = um.check_user_login(email, password, role)
+            if user is None:
+                abort(401)
+            
+            if user["status"].lower() == "nieuw":
+                abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder")
+            elif user["status"].lower() == "afgekeurd":
+                abort(403, description="Uw registratie is afgekeurd door een beheerder")
+            else:
+                user_role = "admin" if user["beheerder"] else "ervaringsdeskundige"
+                redirect = "/admin/" if user_role == "admin" else "/gebruiker/"
+                    
+                access_token = create_access_token(
+                    identity=email,
+                    additional_claims={"role": user_role}
+                    )
+ 
+                response = make_response({
+                    "success": True,
+                    "message": "Login succesvol",
+                    "redirect": redirect
+                })
+                
+                set_access_cookies(response, access_token)
+                return response, 200
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500) 
+
+@authorization.route("/logout")
+@jwt_required()
+def logout():
+    response = {
+        "success": True,
+        "message": "U bent succesvol uitgelogd",
+        "redirect": url_for("authorization.login")
+    }
+    
+    try:
+        payload = get_jwt()
+        jti = payload.get("jti")
+        if jti:
+            jwtm = JWTModel()
+            jwtm.add_to_blacklist(jti)
+            unset_access_cookies(jsonify(response))
+    except RuntimeError:
+        pass
+    except Exception as e:
+        print(e)
+        pass
+    
+    return response, 200 
+  
 @authorization.route('/registreren/', methods=['GET', 'POST'])
 def register_user_route():
     if request.method == 'POST':
@@ -58,74 +152,3 @@ def register_user():
         }, 200
     except Exception as e:
         return abort(500, description=f"Registratie mislukt, ${e}")
-
-@authorization.route("/auth/login", methods=['POST'])
-def check_login():
-    data = request.get_json()
-    email = data.get("email")
-    password = data.get("password")
-    role = data.get("role")
-
-    try:
-        if role not in ROLES:
-            abort(404, description="Invalide rol geselecteerd")
-            
-        if role == "organisatie":
-            om = OrganizationModel()
-            org = om.check_organization_login(email, password)
-            if org is None:
-                abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
-                
-            if org["status_id"] == 1:
-                abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder")
-            elif org["status_id"] == 3:
-                abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder")
-            else:
-                session["user_id"] = org["organisatie_id"]
-                session["name"] = org["naam"]
-                session["role"] = role
-                
-                return {
-                    "success": True,
-                    "message": "Login succesvol",
-                    "redirect": "/organisatie/"
-                }, 200
-        else:
-            um = UserModel()
-            user = um.check_user_login(email, password, role)
-            if user is None:
-                abort(404, description="Login mislukt, invalide inloggegevens ingevoerd")
-            
-            if user["status_id"] == 1:
-                abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder")
-            elif user["status_id"] == 3:
-                abort(403, description="Uw registratie is afgekeurd door een beheerder")
-            else:
-                session["user_id"] = user["gebruiker_id"]
-                session["name"] = user["voornaam"]
-                session["role"] = "admin" if user["beheerder"] else "ervaringsdeskundige"
-                
-            if role == "admin":
-                redirect = "/admin/"
-            else:
-                redirect = "/gebruiker/"
-                  
-            return {
-                "success": True,
-                "message": "Login succesvol",
-                "redirect": redirect
-            }, 200
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        print(e)
-        abort(500) 
-        
-@authorization.route("/logout")
-def logout():
-    session.clear()
-    return {
-        "success": True,
-        "message": "U bent succesvol uitgelogd",
-        "redirect": url_for("authorization.login")
-    }, 200
