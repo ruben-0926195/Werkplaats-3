@@ -4,6 +4,8 @@
 (() => {
         'use strict';
 
+        const form = document.querySelector('form');
+
         form.addEventListener('submit', event => {
             if (event.key === "Enter" && event.target.type !== "submit") {
                 event.preventDefault(); // Stop form submission
@@ -79,29 +81,29 @@
 
         // handle guardian
         const birthdateInput = document.getElementById("birthdate");
-        const guardianSection = document.getElementById("guardian");
+        const guardianField = document.getElementById("guardian");
         const guardianCheckbox = document.getElementById("has_guardian");
 
-        function toggleGuardianSection(show) {
-            guardianSection.style.display = show ? "block" : "none";
+        function toggleGuardianField(show) {
+            guardianField.style.display = show ? "block" : "none";
         }
 
-        toggleGuardianSection(guardianCheckbox.checked);
+        toggleGuardianField(guardianCheckbox.checked);
 
         birthdateInput.addEventListener("change", function () {
             const birthdateValue = new Date(birthdateInput.value);
             const age = new Date().getFullYear() - birthdateValue.getFullYear();
             if (age < 18) {
                 guardianCheckbox.checked = true;
-                toggleGuardianSection(true);
+                toggleGuardianField(true);
             } else {
                 guardianCheckbox.checked = false;
-                toggleGuardianSection(false);
+                toggleGuardianField(false);
             }
         });
 
         guardianCheckbox.addEventListener("change", function () {
-            toggleGuardianSection(guardianCheckbox.checked);
+            toggleGuardianField(guardianCheckbox.checked);
         });
     }
 )();

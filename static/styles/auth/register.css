@@ -11,6 +11,10 @@
   margin-bottom: 40px;
 }
 
+.form-label, legend {
+  margin-top: 12px;
+}
+
 legend {
   font-size: inherit !important;
   font-weight: inherit !important;
