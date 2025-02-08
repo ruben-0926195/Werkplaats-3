@@ -114,36 +114,53 @@ def register_user_route():
     return render_template("auth/register.html")
 
 def register_user():
-    data = request.get_json()
-    email = data.get("email")
-    password = data.get("password")
-    first_name = data.get("first_name")
-    middle_name = data.get("middle_name") or None
-    last_name = data.get("last_name")
-    birthdate = data.get("birthdate")
-    gender = data.get("gender")
-    postalcode = data.get("postalcode")
-    telephone = data.get("tel")
-    introduction = data.get("introduction")
-    disabilities = data.get("disabilities")
-    tools = data.get("tools")
-    contact_preference = data.get("contact_preference")
-    research_type = data.get("researchtype")
-    has_guardian = data.get("has_guardian")
-    accept_tos = data.get("accept_tos")
+    raw_data = request.get_json()
+    data = raw_data.get("data")
 
-    if has_guardian:
-        guardian_name = data.get("guardian-first-name")
-        guardian_email = data.get("guardian-email")
-        guardian_phone = data.get("guardian-phone")
+    voorwaarden_akkoord = data.get("voorwaarden_akkoord")
+    print('voorwaarden_akkoord', voorwaarden_akkoord)
+
+    email = data.get("email")
+    wachtwoord = data.get("wachtwoord")
+    voornaam = data.get("voornaam")
+    tussenvoegsel = data.get("tussenvoegsel") or None
+    achternaam = data.get("achternaam")
+    geboortedatum = data.get("geboortedatum")
+    geslacht = data.get("geslacht")
+    postcode = data.get("postcode")
+    telefoonnummer = data.get("telefoonnummer")
+    introductie = data.get("introductie")
+    beperkingen = data.get("beperkingen")
+    hulpmiddelen = data.get("hulpmiddelen")
+    contact_voorkeur = data.get("contact_voorkeur")
+    onderzoektype_voorkeur = data.get("onderzoektype_voorkeur")
+    heeft_voogd = data.get("heeft_voogd")
+
+    if heeft_voogd:
+        naam_voogd = data.get("naam_voogd")
+        email_voogd = data.get("email_voogd")
+        telefoonnummer_voogd = data.get("telefoonnummer_voogd")
     else:
-        guardian_name = None
-        guardian_email = None
-        guardian_phone = None
+        naam_voogd = None
+        email_voogd = None
+        telefoonnummer_voogd = None
+
+    if onderzoektype_voorkeur:
+        onderzoektype_voorkeur = ",".join(onderzoektype_voorkeur)
+    else:
+        onderzoektype_voorkeur = None
+
 
     try:
         um = UserModel()
-        resp = um.create_user(email, password, first_name, middle_name, last_name, birthdate, gender, postalcode, telephone, introduction, disabilities, tools, contact_preference, research_type, has_guardian, guardian_name, guardian_email, guardian_phone, accept_tos)
+        print('test')
+
+        resp = um.create_user(email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
+
+        if not resp:
+            return abort(500, description="Registratie mislukt")
+        
+        print('resp', resp)
 
         return {
             "success": True,
