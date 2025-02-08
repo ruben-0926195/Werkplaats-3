@@ -13,44 +13,46 @@ Error messages underneath inputs
 {% block title %}Registreren{% endblock %}
 
 {% block form %}
-<form id="register-form" class="register-form d-flex flex-column w-100 gap-3 needs-validation" novalidate>
+<form id="register-form" class="register-form d-flex flex-column w-100 gap-3 needs-validation">
   <div class="text-center">
-    <h1 class="fs-4 fw-bold">Registreren</h1>
+    <h1 class="fs-4 fw-bold" id="register-title">Registreren</h1>
   </div>
 
   <fieldset class="tab">
+    <legend class="visually-hidden">Persoonlijke Gegevens</legend>
+
     <div>
-      <label for="email" class="form-label">E-mail<span class="label-star-required" aria-hidden="true">*</span></label>
-      <input id="email" type="email" name="email" class="form-control" required aria-required="true">
+      <label for="email" class="form-label">E-mail <span class="label-star-required">*</span></label>
+      <input id="email" type="email" name="email" class="form-control" aria-required="true">
     </div>
 
     <div>
-      <label for="password" class="form-label">Wachtwoord<span class="label-star-required" aria-hidden="true">*</span></label>
+      <label for="password" class="form-label">Wachtwoord <span class="label-star-required">*</span></label>
       <input id="password" type="password" name="password" class="form-control" required aria-required="true">
     </div>
 
     <div class="d-flex flex-wrap gap-2">
       <div class="flex-grow-1 col-sm-2">
-        <label for="first-name" class="form-label">Voornaam<span class="label-star-required" aria-hidden="true">*</span></label>
-        <input id="first-name" type="text" name="first_name" class="form-control" required>
+        <label for="first-name" class="form-label">Voornaam <span class="label-star-required">*</span></label>
+        <input id="first-name" type="text" name="first_name" class="form-control" required aria-required="true">
       </div>
       <div class="flex-grow-1 col-sm-1">
         <label for="middle-name" class="form-label">Tussenvoegsel</label>
         <input id="middle-name" type="text" name="middle_name" class="form-control">
       </div>
       <div class="flex-grow-1 col-sm-2">
-        <label for="last-name" class="form-label">Achternaam<span class="label-star-required" aria-hidden="true">*</span></label>
-        <input id="last-name" type="text" name="last_name" class="form-control" required>
+        <label for="last-name" class="form-label">Achternaam <span class="label-star-required">*</span></label>
+        <input id="last-name" type="text" name="last_name" class="form-control" required aria-required="true">
       </div>
     </div>
 
     <div>
-      <label for="birthdate" class="form-label">Geboortedatum<span class="label-star-required" aria-hidden="true">*</span></label>
+      <label for="birthdate" class="form-label">Geboortedatum <span class="label-star-required">*</span></label>
       <input id="birthdate" type="date" name="birthdate" class="form-control" required aria-required="true">
     </div>
 
-    <div>
-      <label class="form-label d-block">Geslacht<span class="label-star-required" aria-hidden="true">*</span></label>
+    <fieldset aria-required="true">
+      <legend class="form-label">Geslacht <span class="label-star-required">*</span></legend>
       <div class="form-check form-check-inline">
         <input class="form-check-input" type="radio" name="gender" id="male" value="male" required>
         <label class="form-check-label" for="male">Man</label>
@@ -59,18 +61,20 @@ Error messages underneath inputs
         <input class="form-check-input" type="radio" name="gender" id="female" value="female" required>
         <label class="form-check-label" for="female">Vrouw</label>
       </div>
-    </div>
+    </fieldset>
   </fieldset>
 
   <fieldset class="tab">
+    <legend class="visually-hidden">Aanvullende Gegevens</legend>
+
     <div>
-      <label for="postalcode" class="form-label">Postcode<span class="label-star-required" aria-hidden="true">*</span></label>
-      <input id="postalcode" type="text" class="form-control" name="postalcode" required>
+      <label for="postalcode" class="form-label">Postcode <span class="label-star-required">*</span></label>
+      <input id="postalcode" type="text" class="form-control" name="postalcode" required aria-required="true">
     </div>
 
     <div>
-      <label for="tel" class="form-label">Telefoonnummer<span class="label-star-required" aria-hidden="true">*</span></label>
-      <input id="tel" type="tel" name="tel" class="form-control" required>
+      <label for="tel" class="form-label">Telefoonnummer <span class="label-star-required">*</span></label>
+      <input id="tel" type="tel" name="tel" class="form-control" required aria-required="true">
     </div>
 
     <div>
@@ -79,93 +83,96 @@ Error messages underneath inputs
     </div>
 
     <div>
-      <label for="disabilities" class="form-label">Beperking(en)<span class="label-star-required" aria-hidden="true">*</span></label>
-      <select id="disabilities" name="disabilities" class="form-control" multiple></select>
-    </div>
-
-    <div>
-      <label for="tools" class="form-label">Gebruikte hulpmiddelen</label>
-      <input id="tools" type="text" class="form-control">
+      <label for="disabilities" class="form-label">Beperking(en) <span class="label-star-required">*</span></label>
+      <select id="disabilities" name="disabilities" class="form-control" multiple aria-required="true"></select>
     </div>
   </fieldset>
 
   <fieldset class="tab">
-    <div>
-      <label class="form-label d-block">Voorkeur benadering<span class="label-star-required" aria-hidden="true">*</span></label>
+    <legend class="visually-hidden">Voorkeuren</legend>
+
+    <fieldset aria-required="true">
+      <legend class="form-label">Voorkeur benadering <span class="label-star-required">*</span></legend>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="contact_preference" id="contact_preference_tel" value="male" required>
+        <input class="form-check-input" type="radio" name="contact_preference" id="contact_preference_tel" value="tel" required>
         <label class="form-check-label" for="contact_preference_tel">Telefonisch</label>
       </div>
       <div class="form-check form-check-inline">
         <input class="form-check-input" type="radio" name="contact_preference" id="contact_preference_email" value="email" required>
         <label class="form-check-label" for="contact_preference_email">E-mail</label>
       </div>
-    </div>
+    </fieldset>
 
-    <div>
-      <label class="form-label d-block">
-        Voorkeur onderzoekstype(s)
-        <span class="label-star-required" aria-hidden="true">*</span>
-      </label>
-
+    <fieldset aria-required="true">
+      <legend class="form-label">
+        Voorkeur onderzoekstype(s) <span class="label-star-required" aria-hidden="true">*</span>
+      </legend>
+    
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_tel"
-               value="telefonisch">
+               value="telefonisch" aria-labelledby="research_preference_tel research-preference-legend">
         <label class="form-check-label" for="research_preference_tel">Telefonisch</label>
       </div>
-
+    
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_internet"
-               value="internet">
+               value="internet" aria-labelledby="research_preference_internet research-preference-legend">
         <label class="form-check-label" for="research_preference_internet">Internet</label>
       </div>
-
+    
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_locatie"
-               value="op locatie">
+               value="op locatie" aria-labelledby="research_preference_locatie research-preference-legend">
         <label class="form-check-label" for="research_preference_locatie">Op locatie</label>
       </div>
-    </div>
+    </fieldset>    
 
     <div class="mt-4">
       <input type="checkbox" name="has_guardian" id="has_guardian" class="form-check-input">
-      <label for="has_guardian" class="form-label">
-        Heeft toezichthouder/voogd
-      </label>
+      <label for="has_guardian" class="form-label">Heeft toezichthouder/voogd</label>
     </div>
-
-    <section id="guardian">
+    
+    <fieldset id="guardian" class="guardian-section" aria-required="true">
+      <legend class="form-label">
+        <b>Gegevens toezichthouder/voogd</b>
+      </legend>
+    
       <div>
-        <label for="guardian_name" class="form-label">Toezichthouder Naam<span class="label-star-required" aria-hidden="true">*</span></label>
-        <input id="guardian_name" type="text" name="guardian_name" class="form-control">
+        <label for="guardian_name" class="form-label">
+          Naam <span class="label-star-required" aria-hidden="true">*</span>
+        </label>
+        <input id="guardian_name" type="text" name="guardian_name" class="form-control" aria-labelledby="guardian_name guardian-legend" required>
       </div>
+    
       <div>
-        <label for="guardian_email" class="form-label">Toezichthouder E-mail<span class="label-star-required" aria-hidden="true">*</span></label>
-        <input id="guardian_email" type="email" name="guardian_email" class="form-control">
+        <label for="guardian_email" class="form-label">
+          E-mail <span class="label-star-required" aria-hidden="true">*</span>
+        </label>
+        <input id="guardian_email" type="email" name="guardian_email" class="form-control" aria-labelledby="guardian_email guardian-legend" required>
       </div>
+    
       <div>
-        <label for="guardian_tel" class="form-label">Toezichthouder Telefoonnummer<span class="label-star-required" aria-hidden="true">*</span></label>
-        <input id="guardian_tel" type="tel" name="guardian_tel" class="form-control">
+        <label for="guardian_tel" class="form-label">
+          Telefoonnummer <span class="label-star-required" aria-hidden="true">*</span>
+        </label>
+        <input id="guardian_tel" type="tel" name="guardian_tel" class="form-control" aria-labelledby="guardian_tel guardian-legend" required>
       </div>
-    </section>
+    </fieldset>
 
     <div class="mt-4">
       <input type="checkbox" name="accept_tos" id="accept_tos" class="form-check-input" required>
       <label for="accept_tos" class="form-label">
         Ik ga akkoord met de
-        <a href="/static/voorwaarden/accessibilitynl_voorwaarden_gegevens-01012025.pdf"
-           class="link text-decoration-none"
-           target="_blank"
-           rel="noopener noreferrer">
+        <a href="/static/voorwaarden/accessibilitynl_voorwaarden_gegevens-01012025.pdf" class="link text-decoration-none" target="_blank" rel="noopener noreferrer">
           accountvoorwaarden
         </a>
       </label>
     </div>
   </fieldset>
 
-   <div class="d-flex gap-2">
-    <button type="button" class="btn btn-lg" id="prevBtn" onclick="switchTab(-1)">Terug</button>
-    <button type="button" class="btn btn-lg btn-secondary w-100" id="nextBtn" onclick="switchTab(1)">Verder</button>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-lg" id="prevBtn" onclick="switchTab(-1)" tabindex="0">Terug</button>
+    <button type="button" class="btn btn-lg btn-secondary w-100" id="nextBtn" onclick="switchTab(1)" tabindex="0">Verder</button>
     <button type="submit" class="btn btn-lg btn-secondary w-100" id="submitBtn">Registreer</button>
   </div>
 

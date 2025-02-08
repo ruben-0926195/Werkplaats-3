@@ -33,4 +33,6 @@ window.switchTab = (step) => {
     }
 
     showTab(currentTab);
+    const firstInput = tabs[currentTab].querySelector("input");
+    firstInput.focus();
 }

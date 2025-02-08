@@ -10,3 +10,8 @@
   max-width: 400px;
   margin-bottom: 40px;
 }
+
+legend {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}

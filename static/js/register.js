@@ -4,9 +4,12 @@
 (() => {
         'use strict';
 
-        const form = document.querySelector('.needs-validation');
-
         form.addEventListener('submit', event => {
+            if (event.key === "Enter" && event.target.type !== "submit") {
+                event.preventDefault(); // Stop form submission
+                return;
+            }
+
             if (!form.checkValidity()) {
                 event.preventDefault();
                 event.stopPropagation();
