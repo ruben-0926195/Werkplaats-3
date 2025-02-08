@@ -5,6 +5,7 @@
 body {
   font-family: "Mulish", serif;
   color: var(--text-primary);
+  background: #fff;
 }
 
 .container,
@@ -26,14 +27,25 @@ body {
 }
 
 .btn-primary {
-  color: var(--text-white);
-  background: var(--secondary);
-  border-radius: var(--border-radius);
+
 }
 
 .btn-secondary {
   color: var(--text-dark-blue);
   background: var(--tertiary);
+  border-radius: var(--border-radius);
+  border: 0;
+
+  &:hover,
+  &:focus {
+    color: var(--text-white);
+    background: var(--text-dark-blue);
+  }
+}
+
+.btn-light {
+  color: inherit;
+  background: #dee2fd;
   border-radius: var(--border-radius);
   border: 0;
 

@@ -107,25 +107,25 @@ Error messages underneath inputs
       <legend class="form-label">
         Voorkeur onderzoekstype(s) <span class="label-star-required" aria-hidden="true">*</span>
       </legend>
-    
+
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_tel"
-               value="telefonisch" aria-labelledby="research_preference_tel research-preference-legend">
+               value="telefonisch">
         <label class="form-check-label" for="research_preference_tel">Telefonisch</label>
       </div>
-    
+
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_internet"
-               value="internet" aria-labelledby="research_preference_internet research-preference-legend">
+               value="internet">
         <label class="form-check-label" for="research_preference_internet">Internet</label>
       </div>
-    
+
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="research_type" id="research_preference_locatie"
-               value="op locatie" aria-labelledby="research_preference_locatie research-preference-legend">
+               value="op locatie">
         <label class="form-check-label" for="research_preference_locatie">Op locatie</label>
       </div>
-    </fieldset>    
+    </fieldset>
 
     <div class="mt-4">
       <input type="checkbox" name="has_guardian" id="has_guardian" class="form-check-input">
@@ -141,21 +141,21 @@ Error messages underneath inputs
         <label for="guardian_name" class="form-label">
           Naam <span class="label-star-required" aria-hidden="true">*</span>
         </label>
-        <input id="guardian_name" type="text" name="guardian_name" class="form-control" aria-labelledby="guardian_name guardian-legend" required>
+        <input id="guardian_name" type="text" name="guardian_name" class="form-control" required>
       </div>
     
       <div>
         <label for="guardian_email" class="form-label">
           E-mail <span class="label-star-required" aria-hidden="true">*</span>
         </label>
-        <input id="guardian_email" type="email" name="guardian_email" class="form-control" aria-labelledby="guardian_email guardian-legend" required>
+        <input id="guardian_email" type="email" name="guardian_email" class="form-control" required>
       </div>
     
       <div>
         <label for="guardian_tel" class="form-label">
           Telefoonnummer <span class="label-star-required" aria-hidden="true">*</span>
         </label>
-        <input id="guardian_tel" type="tel" name="guardian_tel" class="form-control" aria-labelledby="guardian_tel guardian-legend" required>
+        <input id="guardian_tel" type="tel" name="guardian_tel" class="form-control" required>
       </div>
     </fieldset>
 
@@ -171,7 +171,7 @@ Error messages underneath inputs
   </fieldset>
 
   <div class="d-flex gap-2">
-    <button type="button" class="btn btn-lg" id="prevBtn" onclick="switchTab(-1)" tabindex="0">Terug</button>
+    <button type="button" class="btn btn-lg btn-light" id="prevBtn" onclick="switchTab(-1)" tabindex="0">Terug</button>
     <button type="button" class="btn btn-lg btn-secondary w-100" id="nextBtn" onclick="switchTab(1)" tabindex="0">Verder</button>
     <button type="submit" class="btn btn-lg btn-secondary w-100" id="submitBtn">Registreer</button>
   </div>
