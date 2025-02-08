@@ -54,13 +54,14 @@ def add_organization():
     om = OrganizationModel()
     try:
         data = request.json
-        organization_id = om.add_organization(data, role=role)
-        new_organization = om.get_organization(organization_id, role=role)
-        return jsonify({
-            "success": True,
-            "data": new_organization,
-            "message": "Organisatie toegevoegd"
-        }), 201
+        organization_id = om.add_organization(data=data, role=role)
+        new_organization = om.get_organization(organization_id=organization_id, role=role)
+        if new_organization:
+            return jsonify({
+                "success": True,
+                "data": new_organization,
+                "message": "Organisatie toegevoegd"
+            }), 201
     except HTTPException as e:
         raise e
     except Exception as e:
