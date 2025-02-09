@@ -17,6 +17,10 @@ ADMIN_ROUTES = {
     "admin.dashboard"
 }
 
+COMPONENTS_ROUTES = {
+    "components.navbar"
+}
+
 API_ROUTES = {
     "api_organization.get_organizations",
     "api_organization.get_organization",
@@ -30,7 +34,11 @@ API_ROUTES = {
     "api_research.create_research",
     "api_research.update_research",
     "api_research.delete_research",
-    "components.navbar"
+    "api_research.get_all_user",
+    "api_research.get_user",
+    "api_research.create_user",
+    "api_research.update_user",
+    "api_research.delete_user"
 }
 
-PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | API_ROUTES
+PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | API_ROUTES
