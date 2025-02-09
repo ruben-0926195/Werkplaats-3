@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify
+from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify, redirect
 from models.user_model import UserModel
 from models.organization_model import OrganizationModel
 from models.jwt_model import JWTModel
@@ -10,6 +10,10 @@ from werkzeug.exceptions import HTTPException
 authorization = Blueprint("authorization",
                           __name__,
                           template_folder="../templates/auth")
+
+@authorization.route("/")
+def redirect_to_login():
+    return redirect(url_for("authorization.login"))
 
 @authorization.route("/login", methods=["GET", "POST"])
 def login():
@@ -109,11 +113,9 @@ def logout():
   
 @authorization.route('/registreren/', methods=['GET', 'POST'])
 def register_user_route():
-    if request.method == 'POST':
-        return register_user()
-    return render_template("auth/register.html")
+    if request.method == 'GET':
+        return render_template("auth/register.html")
 
-def register_user():
     data = request.get_json()
     email = data.get("email")
     password = data.get("password")
