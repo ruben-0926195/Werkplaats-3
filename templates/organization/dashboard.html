@@ -1,8 +1,34 @@
 {% extends "base.html" %}
-{% block additional_css %}<link rel="stylesheet" href="/static/styles/organization/dashboard.css">{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/organization/dashboard.css">{% endblock %}
+{% block additional_scripts %}
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    {% include "components/navbar.html" %}
-    <div class="my-5"></div> 
-    <h1>Organisatie Dashboard</h1>
+{% include "components/navbar.html" %}
+<!--    <div class="my-5"></div> -->
+<!--    <h1>Organisatie Dashboard</h1>-->
+
+ <div class="container mt-4">
+        <h2 class="mb-3">Beschikbare Onderzoeken</h2>
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Titel</th>
+                    <th>Begindatum</th>
+                    <th>Einddatum</th>
+                    <th>Beperking</th>
+                    <th>Type</th>
+                    <th>Beloning</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="onderzoeken-tbody">
+                <!-- Data will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+<script src="/static/js/organizations.js"></script>
 {% endblock %}
