@@ -1,0 +1,14 @@
+:root {
+  /* colors */
+  --primary: #2b50ec;
+  --secondary: #1a2e83;
+  --tertiary: #1fc396;
+  --text-dark-blue: #080b24;
+  --text-primary: var(--secondary);
+  --text-white: #fff;
+  --accent: #56649e;
+  --muted: #6674b0;
+
+  --border-width: 0.1rem;
+  --border-radius: 3rem;
+}
