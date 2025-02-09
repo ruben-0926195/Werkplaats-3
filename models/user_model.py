@@ -20,7 +20,7 @@ class UserModel(Model):
             if verify_plain_text(password, result["wachtwoord"]):
                 return result
         return None
-
+    
     def create_user(self, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord):
         wachtwoord = hash_plain_text(wachtwoord)
 
@@ -28,22 +28,18 @@ class UserModel(Model):
         INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
-
-        # insert_one_return_id
+        
         success, user_id = self.insert_one_return_id(query, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
-
         if not success:
             return False
         
+        # link user to beperkingen
         query = """
         INSERT INTO gebruiker_beperking (gebruiker_id, beperking_id)
         VALUES (?, ?)
         """
-
-        # link user to beperkingen
         for beperking in beperkingen:
             resp = self.insert_one(query, user_id, beperking)
             if not resp:
                 return False
-        
         return True
