@@ -88,8 +88,12 @@ Error messages underneath inputs
     </div>
 
     <div>
-      <label for="disabilities" class="form-label">Beperking(en) <span class="label-star-required">*</span></label>
-      <select id="disabilities" name="beperkingen" class="form-control" multiple aria-required="true"></select>
+      <label for="disabilities">Beperkingen</label>
+      <select id="disabilities" name="beperkingen" class="form-control" multiple size="5" aria-required="true" required>
+        {% for beperking in beperkingen %}
+          <option value="{{ beperking.beperking_id }}">{{ beperking.beperking_naam }}</option>
+        {% endfor %}
+      </select>
     </div>
   </fieldset>
 
@@ -186,6 +190,6 @@ Error messages underneath inputs
   </div>
 </form>
 
-<script src="/static/js/register.js"></script>
+<script src="/static/js/auth/register.js"></script>
 <script src="/static/js/util/form_steps.js"></script>
 {% endblock %}

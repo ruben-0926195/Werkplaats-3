@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify
 from models.user_model import UserModel
+from models.disability_model import DisabilityModel
 from models.organization_model import OrganizationModel
 from models.jwt_model import JWTModel
 from constants import ROLES
@@ -109,63 +110,57 @@ def logout():
   
 @authorization.route('/registreren/', methods=['GET', 'POST'])
 def register_user_route():
-    if request.method == 'POST':
-        return register_user()
-    return render_template("auth/register.html")
+    if request.method == 'GET':
+        dm = DisabilityModel()
+        disabilities = dm.get_disabilities()
+        return render_template("auth/register.html", beperkingen=disabilities)
+    
+    if request.method == "POST":
+        data = request.get_json().get("data", {})
 
-def register_user():
-    raw_data = request.get_json()
-    data = raw_data.get("data")
-
-    voorwaarden_akkoord = data.get("voorwaarden_akkoord")
-    print('voorwaarden_akkoord', voorwaarden_akkoord)
-
-    email = data.get("email")
-    wachtwoord = data.get("wachtwoord")
-    voornaam = data.get("voornaam")
-    tussenvoegsel = data.get("tussenvoegsel") or None
-    achternaam = data.get("achternaam")
-    geboortedatum = data.get("geboortedatum")
-    geslacht = data.get("geslacht")
-    postcode = data.get("postcode")
-    telefoonnummer = data.get("telefoonnummer")
-    introductie = data.get("introductie")
-    beperkingen = data.get("beperkingen")
-    hulpmiddelen = data.get("hulpmiddelen")
-    contact_voorkeur = data.get("contact_voorkeur")
-    onderzoektype_voorkeur = data.get("onderzoektype_voorkeur")
-    heeft_voogd = data.get("heeft_voogd")
-
-    if heeft_voogd:
-        naam_voogd = data.get("naam_voogd")
-        email_voogd = data.get("email_voogd")
-        telefoonnummer_voogd = data.get("telefoonnummer_voogd")
-    else:
+        email = data.get("email")
+        wachtwoord = data.get("wachtwoord")
+        voornaam = data.get("voornaam")
+        tussenvoegsel = data.get("tussenvoegsel") or None
+        achternaam = data.get("achternaam")
+        geboortedatum = data.get("geboortedatum")
+        geslacht = data.get("geslacht")
+        postcode = data.get("postcode")
+        telefoonnummer = data.get("telefoonnummer")
+        introductie = data.get("introductie")
+        beperkingen = data.get("beperkingen")
+        hulpmiddelen = data.get("hulpmiddelen")
+        contact_voorkeur = data.get("contact_voorkeur")
+        onderzoektype_voorkeur = data.get("onderzoektype_voorkeur")
+        heeft_voogd = data.get("heeft_voogd")
         naam_voogd = None
         email_voogd = None
         telefoonnummer_voogd = None
+        voorwaarden_akkoord = data.get("voorwaarden_akkoord")
 
-    if onderzoektype_voorkeur:
-        onderzoektype_voorkeur = ",".join(onderzoektype_voorkeur)
-    else:
-        onderzoektype_voorkeur = None
+        if heeft_voogd:
+            naam_voogd = data.get("naam_voogd")
+            email_voogd = data.get("email_voogd")
+            telefoonnummer_voogd = data.get("telefoonnummer_voogd")
 
+        if onderzoektype_voorkeur:
+            onderzoektype_voorkeur = ",".join(onderzoektype_voorkeur)
+        else:
+            onderzoektype_voorkeur = None
 
-    try:
-        um = UserModel()
-        print('test')
+        try:
+            um = UserModel()
+            resp = um.create_user(email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
 
-        resp = um.create_user(email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
+            if not resp:
+                return abort(500, description="Registratie mislukt")
 
-        if not resp:
-            return abort(500, description="Registratie mislukt")
-        
-        print('resp', resp)
+            print('resp', resp)
 
-        return {
-            "success": True,
-            "message": "Registratie succesvol",
-            "redirect": "/gebruiker/"
-        }, 200
-    except Exception as e:
-        return abort(500, description=f"Registratie mislukt, ${e}")
+            return {
+                "success": True,
+                "message": "Registratie succesvol",
+                "redirect": "/gebruiker/"
+            }, 200
+        except Exception as e:
+            return abort(500, description=f"Registratie mislukt, ${e}")
