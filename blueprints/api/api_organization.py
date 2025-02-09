@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, abort
+from flask import Blueprint, request, jsonify, abort, render_template
 from models.organization_model import OrganizationModel
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity
@@ -47,6 +47,10 @@ def get_organization(organization_id):
         print(e)
         abort(500)
 
+@api_organization.route("/new")
+def new_organization():
+    return render_template("organization_new.html")
+
 @api_organization.route("/", methods=["POST"])
 def add_organization():
     payload = get_jwt()
@@ -68,6 +72,19 @@ def add_organization():
         print(e)
         abort(500)
 
+
+@api_organization.route("/edit/<organization_id>")
+def edit_organization(organization_id):
+    payload = get_jwt()
+    role = payload.get("role")
+    om = OrganizationModel()
+    organization = om.get_organization(organization_id=organization_id, role=role)
+
+    if not organization:
+        abort(404, description="Organisatie niet gevonden")
+
+    return render_template("organization_edit.html", organization=organization)
+
 @api_organization.route("/<organization_id>", methods=["PATCH"])
 def update_organization(organization_id):
     payload = get_jwt()
@@ -75,7 +92,7 @@ def update_organization(organization_id):
     om = OrganizationModel()
     try:
         data = request.json
-        updated = om.update_organization(organization_id, data, role=role)
+        updated = om.update_organization(organization_id=organization_id, data=data, role=role)
         if not updated:
             abort(404, description="Organisatie niet gevonden of niet bijgewerkt")
         return jsonify({
@@ -95,7 +112,7 @@ def delete_organization(organization_id):
     role = payload.get("role")
     om = OrganizationModel()
     try:
-        deleted = om.delete_organization(organization_id, role=role)
+        deleted = om.delete_organization(organization_id=organization_id, role=role)
         if not deleted:
             abort(404, description="Organisatie niet gevonden of niet verwijderd")
         return jsonify({
