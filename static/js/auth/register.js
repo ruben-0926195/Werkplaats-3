@@ -4,11 +4,11 @@
 (() => {
         'use strict';
 
-        const form = document.querySelector('form');
+        const form = document.getElementById('register-form');
 
         form.addEventListener('submit', event => {
             if (event.key === "Enter" && event.target.type !== "submit") {
-                event.preventDefault(); // Stop form submission
+                event.preventDefault();
                 return;
             }
 
@@ -29,37 +29,31 @@
             const formData = new FormData(form);
 
             // Check if Terms of Service is accepted
-            if (!formData.get('accept_tos')) return;
+            if (!formData.get('voorwaarden_akkoord'))
+                return;
 
             // Extract data from the form
             const data = {
                 email: formData.get('email'),
-                password: formData.get('password'),
-                first_name: formData.get('first_name'),
-                middle_name: formData.get('middle_name') || null,
-                last_name: formData.get('last_name'),
-                birthdate: formData.get('birthdate'),
-                gender: formData.get('gender'),
-                postalcode: formData.get('postalcode'),
-                telephone: formData.get('tel'),
-                introduction: formData.get('introduction'),
-                disabilities: formData.getAll('disabilities'),
-                tools: formData.get('tools'),
-                contact_preference: formData.get('contact_preference'),
-                research_type: formData.getAll('research_type'),
-                has_guardian: formData.has('has_guardian'),
-                accept_tos: formData.get('accept_tos'),
+                wachtwoord: formData.get('wachtwoord'),
+                voornaam: formData.get('voornaam'),
+                tussenvoegsel: formData.get('tussenvoegsel') || null,
+                achternaam: formData.get('achternaam'),
+                geboortedatum: formData.get('geboortedatum'),
+                geslacht: formData.get('geslacht'),
+                postcode: formData.get('postcode'),
+                telefoonnummer: formData.get('telefoonnummer'),
+                introductie: formData.get('introductie'),
+                beperkingen: formData.getAll('beperkingen'),
+                hulpmiddelen: formData.get('hulpmiddelen'),
+                contact_voorkeur: formData.get('contact_voorkeur'),
+                onderzoektype_voorkeur: formData.getAll('onderzoektype_voorkeur'),
+                heeft_voogd: formData.has('heeft_voogd'),
+                naam_voogd: formData.get('naam_voogd'),
+                email_voogd: formData.get('email_voogd'),
+                telefoonnummer_voogd: formData.get('telefoonnummer_voogd'),
+                voorwaarden_akkoord: formData.get('voorwaarden_akkoord') === 'on'
             };
-
-            console.log("data.research_type: ", data.research_type);
-            console.log(data);
-
-            // If a guardian is present, add their details
-            if (data.has_guardian) {
-                data.guardian_name = formData.get('guardian-first-name');
-                data.guardian_email = formData.get('guardian-email');
-                data.guardian_phone = formData.get('guardian-phone');
-            }
 
             try {
                 const response = await fetch('/registreren/', {
@@ -69,6 +63,7 @@
                 });
 
                 const result = await response.json();
+                console.log('result', result);
 
                 if (result.success) {
                     form.classList.remove('was-validated');
