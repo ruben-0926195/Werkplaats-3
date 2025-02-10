@@ -50,10 +50,10 @@ def get_research(research_id):
         abort(500)
 
 @api_research.route("/", methods=["POST"])
-def create_research():
+def add_research():
     pass
 
-@api_research.route("/<research_id>", methods=["PUT"])
+@api_research.route("/<research_id>", methods=["PATCH"])
 def update_research(research_id):
     pass
 
