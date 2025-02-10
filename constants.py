@@ -10,7 +10,8 @@ USER_ROUTES = {
 }
 
 ORGANIZATION_ROUTES = {
-    "organization.dashboard"
+    "organization.dashboard",
+    "organization.new_organization"
 }
 
 ADMIN_ROUTES = {

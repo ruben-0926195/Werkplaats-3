@@ -47,10 +47,6 @@ def get_organization(organization_id):
         print(e)
         abort(500)
 
-@api_organization.route("/new")
-def new_organization():
-    return render_template("organization_new.html")
-
 @api_organization.route("/", methods=["POST"])
 def add_organization():
     payload = get_jwt()
@@ -72,18 +68,6 @@ def add_organization():
         print(e)
         abort(500)
 
-
-@api_organization.route("/edit/<organization_id>")
-def edit_organization(organization_id):
-    payload = get_jwt()
-    role = payload.get("role")
-    om = OrganizationModel()
-    organization = om.get_organization(organization_id=organization_id, role=role)
-
-    if not organization:
-        abort(404, description="Organisatie niet gevonden")
-
-    return render_template("organization_edit.html", organization=organization)
 
 @api_organization.route("/<organization_id>", methods=["PATCH"])
 def update_organization(organization_id):
