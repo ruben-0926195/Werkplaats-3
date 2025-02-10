@@ -137,6 +137,7 @@ def register_user_route():
             'naam_voogd': data.get("naam_voogd") if data.get("heeft_voogd") else None,
             'email_voogd': data.get("email_voogd") if data.get("heeft_voogd") else None,
             'telefoonnummer_voogd': data.get("telefoonnummer_voogd") if data.get("heeft_voogd") else None,
+            'status': 'nieuw',
             'voorwaarden_akkoord': data.get("voorwaarden_akkoord")
         }
 

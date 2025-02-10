@@ -21,15 +21,15 @@ class UserModel(Model):
                 return result
         return None
     
-    def create_user(self, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord):
+    def create_user(self, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord):
         wachtwoord = hash_plain_text(wachtwoord)
 
         query = """
-        INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         
-        success, user_id = self.insert_one_return_id(query, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, voorwaarden_akkoord)
+        success, user_id = self.insert_one_return_id(query, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
         if not success:
             return False
         
