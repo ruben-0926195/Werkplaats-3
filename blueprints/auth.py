@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify
+from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify, redirect
 from models.user_model import UserModel
 from models.disability_model import DisabilityModel
 from models.organization_model import OrganizationModel
@@ -11,6 +11,10 @@ from werkzeug.exceptions import HTTPException
 authorization = Blueprint("authorization",
                           __name__,
                           template_folder="../templates/auth")
+
+@authorization.route("/")
+def redirect_to_login():
+    return redirect(url_for("authorization.login"))
 
 @authorization.route("/login", methods=["GET", "POST"])
 def login():

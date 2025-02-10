@@ -3,10 +3,6 @@ body {
   overflow-x: hidden;
 }
 
-body {
-  /*padding-top: 3rem;*/
-}
-
 .nav-link:hover {
   color: #1CA833 !important;
 }

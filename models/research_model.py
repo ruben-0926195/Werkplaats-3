@@ -129,3 +129,12 @@ class ResearchModel(Model):
                 args.extend([f"%{search_term}%"] * 7)
                 return self.fetch_all(query, *args)
             return self.fetch_all(query, user_email)
+        
+    def add_research(self, **kwargs):
+        pass
+    
+    def update_research(self, **kwargs):
+        pass
+    
+    def delete_research(self, **kwargs):
+        pass

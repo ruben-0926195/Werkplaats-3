@@ -43,3 +43,15 @@ class UserModel(Model):
             if not resp:
                 return False
         return True
+    
+    def get_user(self, **kwargs):
+        pass
+    
+    def get_all_user(self, **kwargs):
+        pass
+    
+    def update_user(self, **kwargs):
+        pass
+    
+    def delete_user(self, **kwargs):
+        pass
