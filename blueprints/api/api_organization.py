@@ -48,7 +48,7 @@ def get_organization(organization_id):
         abort(500)
 
 @api_organization.route("/", methods=["POST"])
-def add_organization():
+def create_organization():
     payload = get_jwt()
     role = payload.get("role")
     om = OrganizationModel()

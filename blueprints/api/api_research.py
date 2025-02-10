@@ -51,7 +51,9 @@ def get_research(research_id):
 
 @api_research.route("/", methods=["POST"])
 def create_research():
-    pass
+    data = request.get_json()
+    print("Received Data:", data)
+    return jsonify({"message": "Data received", "data": data}), 200
 
 @api_research.route("/<research_id>", methods=["PUT"])
 def update_research(research_id):
