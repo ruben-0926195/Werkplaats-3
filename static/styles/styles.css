@@ -1,6 +1,85 @@
-/* WIP */
+@import '_fonts.css';
+@import '_variables.css';
+
+/* base */
+body {
+  font-family: "Mulish", serif;
+  color: var(--text-primary);
+  background: #fff;
+}
+
 .container,
 .container-fluid {
   padding-right: 0 !important;
   padding-left: 0 !important;
+}
+
+/* buttons */
+.btn-lg {
+  padding: 1rem 3rem;
+  font-weight: 800;
+  font-size: inherit;
+}
+
+.btn:hover,
+.btn:focus {
+  transition: all .2s ease;
+}
+
+.btn-primary {
+
+}
+
+.btn-secondary {
+  color: var(--text-dark-blue);
+  background: var(--tertiary);
+  border-radius: var(--border-radius);
+  border: 0;
+
+  &:hover,
+  &:focus {
+    color: var(--text-white);
+    background: var(--text-dark-blue);
+  }
+}
+
+.btn-light {
+  color: inherit;
+  background: #dee2fd;
+  border-radius: var(--border-radius);
+  border: 0;
+
+  &:hover,
+  &:focus {
+    color: var(--text-white);
+    background: var(--text-dark-blue);
+  }
+}
+
+/* links */
+a.link:not(.btn) {
+  display: inline-block;
+  color: var(--tertiary);
+  text-decoration: none;
+  border-bottom: .1rem solid var(--tertiary);
+  transition: all .2s ease;
+
+  &:hover {
+    border-bottom: .1rem solid transparent;
+  }
+}
+
+/* inputs */
+input[type=text],
+input[type=date],
+input[type=email],
+input[type=password],
+input[type=tel],
+textarea {
+  padding: .6rem;
+}
+
+/* form label */
+label .label-star-required {
+  margin-left: .3rem;
 }

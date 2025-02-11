@@ -1,5 +1,6 @@
-from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify
+from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify, redirect
 from models.user_model import UserModel
+from models.disability_model import DisabilityModel
 from models.organization_model import OrganizationModel
 from models.jwt_model import JWTModel
 from constants import ROLES
@@ -11,11 +12,15 @@ authorization = Blueprint("authorization",
                           __name__,
                           template_folder="../templates/auth")
 
+@authorization.route("/")
+def redirect_to_login():
+    return redirect(url_for("authorization.login"))
+
 @authorization.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
         return render_template("auth/login.html")
-
+      
     data = request.get_json()
     email = data.get("email")
     password = data.get("password")
@@ -106,3 +111,54 @@ def logout():
         pass
     
     return response, 200 
+  
+@authorization.route('/registreren/', methods=['GET', 'POST'])
+def register_user_route():
+    if request.method == 'GET':
+        dm = DisabilityModel()
+        disabilities = dm.get_disabilities()
+        return render_template("auth/register.html", beperkingen=disabilities)
+    
+    if request.method == "POST":
+        data = request.get_json().get("data", {})
+
+        user_data = {
+            'email': data.get("email"),
+            'wachtwoord': data.get("wachtwoord"),
+            'voornaam': data.get("voornaam"),
+            'tussenvoegsel': data.get("tussenvoegsel") or None,
+            'achternaam': data.get("achternaam"),
+            'geboortedatum': data.get("geboortedatum"),
+            'geslacht': data.get("geslacht"),
+            'postcode': data.get("postcode"),
+            'telefoonnummer': data.get("telefoonnummer"),
+            'introductie': data.get("introductie"),
+            'beperkingen': data.get("beperkingen"),
+            'hulpmiddelen': data.get("hulpmiddelen"),
+            'contact_voorkeur': data.get("contact_voorkeur"),
+            'onderzoektype_voorkeur': data.get("onderzoektype_voorkeur", None),
+            'heeft_voogd': data.get("heeft_voogd"),
+            'naam_voogd': data.get("naam_voogd") if data.get("heeft_voogd") else None,
+            'email_voogd': data.get("email_voogd") if data.get("heeft_voogd") else None,
+            'telefoonnummer_voogd': data.get("telefoonnummer_voogd") if data.get("heeft_voogd") else None,
+            'status': 'nieuw',
+            'voorwaarden_akkoord': data.get("voorwaarden_akkoord")
+        }
+
+        if user_data['onderzoektype_voorkeur']:
+            user_data['onderzoektype_voorkeur'] = ",".join(user_data['onderzoektype_voorkeur'])
+
+        try:
+            um = UserModel()
+            resp = um.create_user(**user_data)
+
+            if not resp:
+                return abort(500, description="Registratie mislukt")
+
+            return {
+                "success": True,
+                "message": "Registratie succesvol",
+                "redirect": "/gebruiker/"
+            }, 200
+        except Exception as e:
+            return abort(500, description=f"Registratie mislukt, ${e}")

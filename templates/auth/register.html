@@ -1,26 +1,195 @@
-{% extends "base.html" %}
+{% extends "components/auth_layout.html" %}
 {% block additional_css %}
-<link rel="stylesheet" href="/static/styles/auth/register.css">{% endblock %}
+<link rel="stylesheet" href="/static/styles/auth/register.css">
+{% endblock %}
+
+<!--TODO
+Checking accessibility
+Dynamically load in beperkingen from db
+Find an alternative to selectbox?
+Error messages underneath inputs
+-->
+
 {% block title %}Registreren{% endblock %}
-{% block body %}
-<main class="w-100 m-auto">
-  <div class="container-fluid min-vh-100 d-lg-flex">
-    <div class="col-lg-6 d-flex flex-column gap-4 p-4">
-      <div class="d-flex justify-content-center justify-content-lg-start">
-        <a href="/">
-          <img src="/static/images/favicon.png" alt="Logo accessibility" class="logo-sm"/>
-        </a>
-      </div>
-      <div class="d-flex flex-grow-1 align-items-center justify-content-center">
-        {% include 'components/register_form.html' %}
-      </div>
-    </div>
-    <div class="col-lg-6 d-none d-lg-block position-relative bg-light">
-      <img
-          src="/static/images/pexels-marcus-aurelius-4064339.jpg"
-          alt="Een persoon in een rolstoel beweegt zich door de gang van een gebouw."
-          class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
-    </div>
+
+{% block form %}
+<form id="register-form" class="register-form d-flex flex-column w-100 gap-3 needs-validation">
+  <div class="text-center">
+    <h1 class="fs-4 fw-bold" id="register-title">Registreren</h1>
   </div>
-</main>
+
+  <fieldset class="tab">
+    <legend class="visually-hidden">Persoonlijke Gegevens</legend>
+
+    <div>
+      <label for="email" class="form-label">E-mail <span class="label-star-required">*</span></label>
+      <input id="email" type="email" name="email" class="form-control" aria-required="true">
+    </div>
+
+    <div>
+      <label for="password" class="form-label">Wachtwoord <span class="label-star-required">*</span></label>
+      <input id="password" type="password" name="wachtwoord" class="form-control" required aria-required="true">
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <div class="flex-grow-1 col-sm-2">
+        <label for="first-name" class="form-label">Voornaam <span class="label-star-required">*</span></label>
+        <input id="first-name" type="text" name="voornaam" class="form-control" required aria-required="true">
+      </div>
+      <div class="flex-grow-1 col-sm-1">
+        <label for="middle-name" class="form-label">Tussenvoegsel</label>
+        <input id="middle-name" type="text" name="tussenvoegsel" class="form-control">
+      </div>
+      <div class="flex-grow-1 col-sm-2">
+        <label for="last-name" class="form-label">Achternaam <span class="label-star-required">*</span></label>
+        <input id="last-name" type="text" name="achternaam" class="form-control" required aria-required="true">
+      </div>
+    </div>
+
+    <div>
+      <label for="birthdate" class="form-label">Geboortedatum <span class="label-star-required">*</span></label>
+      <input id="birthdate" type="date" name="geboortedatum" class="form-control" required aria-required="true">
+    </div>
+
+    <fieldset aria-required="true">
+      <legend class="form-label">Geslacht <span class="label-star-required">*</span></legend>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="geslacht" id="male" value="man" required>
+        <label class="form-check-label" for="male">Man</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="geslacht" id="female" value="vrouw" required>
+        <label class="form-check-label" for="female">Vrouw</label>
+      </div>
+    </fieldset>
+  </fieldset>
+
+  <fieldset class="tab">
+    <legend class="visually-hidden">Aanvullende Gegevens</legend>
+
+    <div>
+      <label for="postalcode" class="form-label">Postcode <span class="label-star-required">*</span></label>
+      <input id="postalcode" type="text" class="form-control" name="postcode" required aria-required="true">
+    </div>
+
+    <div>
+      <label for="tel" class="form-label">Telefoonnummer <span class="label-star-required">*</span></label>
+      <input id="tel" type="tel" name="telefoonnummer" class="form-control" required aria-required="true">
+    </div>
+
+    <div>
+      <label for="introduction" class="form-label">Kort voorstellen</label>
+      <textarea id="introduction" name="introductie" class="form-control"></textarea>
+    </div>
+
+    <div>
+      <label for="tools" class="form-label">Gebruikte hulpmiddelen</label>
+      <input id="tools" type="text" name="hulpmiddelen" class="form-control">
+    </div>
+
+    <div>
+      <label for="disabilities">Beperkingen</label>
+      <select id="disabilities" name="beperkingen" class="form-control" multiple size="5" aria-required="true" required>
+        {% for beperking in beperkingen %}
+          <option value="{{ beperking.beperking_id }}">{{ beperking.beperking_naam }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset class="tab">
+    <legend class="visually-hidden">Voorkeuren</legend>
+
+    <fieldset aria-required="true">
+      <legend class="form-label">Voorkeur benadering <span class="label-star-required">*</span></legend>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_tel" value="tel" required>
+        <label class="form-check-label" for="contact_preference_tel">Telefonisch</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_email" value="email" required>
+        <label class="form-check-label" for="contact_preference_email">E-mail</label>
+      </div>
+    </fieldset>
+
+    <fieldset aria-required="true">
+      <legend class="form-label">
+        Voorkeur onderzoekstype(s) <span class="label-star-required" aria-hidden="true">*</span>
+      </legend>
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="onderzoektype_voorkeur" id="research_preference_telefonisch"
+               value="telefonisch">
+        <label class="form-check-label" for="research_preference_telefonisch">Telefonisch</label>
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="onderzoektype_voorkeur" id="research_preference_online"
+               value="online">
+        <label class="form-check-label" for="research_preference_online">Online</label>
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="onderzoektype_voorkeur" id="research_preference_fysiek"
+               value="fysiek">
+        <label class="form-check-label" for="research_preference_fysiek">Fysiek</label>
+      </div>
+    </fieldset>
+
+    <div class="mt-4">
+      <input type="checkbox" name="heeft_voogd" id="has_guardian" class="form-check-input">
+      <label for="has_guardian">Heeft voogd</label>
+    </div>
+    
+    <fieldset id="guardian" class="guardian-section">
+      <legend class="form-label">
+        <b>Gegevens voogd</b>
+      </legend>
+    
+      <div>
+        <label for="guardian_name" class="form-label">
+          Naam <span class="label-star-required" aria-hidden="true">*</span>
+        </label>
+        <input id="guardian_name" type="text" name="naam_voogd" class="form-control">
+      </div>
+    
+      <div>
+        <label for="guardian_email" class="form-label">
+          E-mail <span class="label-star-required" aria-hidden="true">*</span>
+        </label>
+        <input id="guardian_email" type="email" name="email_voogd" class="form-control">
+      </div>
+    
+      <div>
+        <label for="guardian_tel" class="form-label">
+          Telefoonnummer <span class="label-star-required" aria-hidden="true">*</span>
+        </label>
+        <input id="guardian_tel" type="tel" name="telefoonnummer_voogd" class="form-control">
+      </div>
+    </fieldset>
+
+    <div class="mt-4">
+      <input type="checkbox" name="voorwaarden_akkoord" id="accept_tos" class="form-check-input" required>
+      <label for="accept_tos">
+        Ik ga akkoord met de
+        <a href="/static/voorwaarden/accessibilitynl_voorwaarden_gegevens-01012025.pdf" class="link text-decoration-none" target="_blank" rel="noopener noreferrer">
+          accountvoorwaarden
+        </a>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-lg btn-light" id="prevBtn" onclick="switchTab(-1)" tabindex="0">Terug</button>
+    <button type="button" class="btn btn-lg btn-secondary w-100" id="nextBtn" onclick="switchTab(1)" tabindex="0">Verder</button>
+    <button type="submit" class="btn btn-lg btn-secondary w-100" id="submitBtn">Registreer</button>
+  </div>
+
+  <div class="text-center text-sm">
+    Heeft u al een account? <a href="/" class="link text-decoration-none">Login</a>
+  </div>
+</form>
+
+<script src="/static/js/auth/register.js"></script>
+<script src="/static/js/util/form_steps.js"></script>
 {% endblock %}
