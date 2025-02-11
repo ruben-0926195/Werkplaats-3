@@ -1,8 +1,39 @@
 {% extends "base.html" %}
-{% block additional_css %}<link rel="stylesheet" href="/static/styles/user/dashboard.css">{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/user/dashboard.css">
+<link rel="stylesheet" href="/static/styles/components/table.css">
+{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
     {% include "components/navbar.html" %}
     <div class="my-5"></div> 
     <h1>Ervaringsdeskundige Dashboard</h1>
+
+    <div class="container">
+        <h3>Onderzoeken</h3>
+        <table id="research-table" class="table border my-2" aria-label="Onderzoeken tabel">
+            <caption class="visually-hidden">Onderzoeken</caption>
+            <thead class="table-header-custom">
+                <tr>
+                    <th scope="col">Titel</th>
+                    <th scope="col">Beperking</th>
+                    <th scope="col">Locatie</th>
+                    <th scope="col">Begin datum</th>
+                    <th scope="col">Eind datum</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Beloning</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="empty-table-row" hidden>
+                    <td class="text-center py-5" colspan="5">
+                        <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
+                        <p>Geen passende onderzoeken gevonden</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>            
+
+    <script src="/static/js/user/dashboard.js"></script>
 {% endblock %}
