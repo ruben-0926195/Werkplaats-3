@@ -2,7 +2,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const tableBody = document.querySelector("#research-table tbody");
     const emptyTableRow = document.querySelector(".empty-table-row");
 
-    let data = [];
     const visibleColumns = ["titel", "beperking", 'locatie', "begindatum", "einddatum", "onderzoek_type", "beloning"];
 
     async function fetchData() {
