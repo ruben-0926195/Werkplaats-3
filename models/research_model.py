@@ -1,4 +1,6 @@
 from models.model import Model
+from models import organization_model
+from models.organization_model import OrganizationModel
 
 
 class ResearchModel(Model):
@@ -129,3 +131,49 @@ class ResearchModel(Model):
                 args.extend([f"%{search_term}%"] * 7)
                 return self.fetch_all(query, *args)
             return self.fetch_all(query, user_email)
+
+    def create_research(self, **kwargs):
+        user_email = kwargs.get("user_email")
+        role = kwargs.get("role")
+
+        data = kwargs.get('data', {})
+
+        title = data.get('titel')
+        status = data.get('status')
+        available = data.get('beschikbaar', 0)
+        description = data.get('beschrijving')
+        start_date = data.get('begindatum')
+        end_date = data.get('einddatum')
+        research_type = data.get('onderzoek_type')
+        location = data.get('locatie')
+        with_reward = data.get('met_beloning')
+        reward = data.get('beloning')
+        age_group_from = data.get('leeftijd_doelgroep_van')
+        age_group_to = data.get('leeftijd_doelgroep_tot')
+        restriction = data.get('beperking')
+
+        if role == "organisatie":
+            om = OrganizationModel
+            organization_id = om.get_organization_id_by_email(user_email=user_email)
+            query = """
+                INSERT INTO onderzoeken
+                (titel, 
+                status, 
+                beschikbaar, 
+                beschrijving, 
+                begindatum, 
+                einddatum, 
+                onderzoek_type, 
+                locatie, 
+                met_beloning, 
+                beloning, 
+                leeftijd_doelgroep_van, 
+                leeftijd_doelgroep_tot, 
+                beperking, 
+                organisatie_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """
+            return self.insert_one(query, title, status, available, description, start_date, end_date,
+                                   research_type, location, with_reward, reward, age_group_from,
+                                   age_group_to, restriction, organization_id)
+        return None

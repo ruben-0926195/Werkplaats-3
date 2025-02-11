@@ -54,7 +54,7 @@ def create_organization():
     om = OrganizationModel()
     try:
         data = request.json
-        organization_id = om.add_organization(data=data, role=role)
+        organization_id = om.create_organization(data=data, role=role)
         new_organization = om.get_organization(organization_id=organization_id, role=role)
         if new_organization:
             return jsonify({
