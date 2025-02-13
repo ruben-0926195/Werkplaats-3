@@ -1,10 +1,39 @@
-html,
-body {
-  height: 100%;
+@import '../_variables.css';
+
+h1,
+span {
+  color: var(--text-primary) !important;
+}
+
+.btn-primary {
+  color: var(--text-dark-blue);
+  background: var(--tertiary);
+  border: 0;
+
+  &:hover,
+  &:focus {
+    color: var(--text-white);
+    background: var(--secondary);
+  }
+}
+
+.btn-outline-primary {
+  color: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.btn-check:checked+.btn,
+.btn.active,
+.btn.show,
+.btn:first-child:active,
+:not(.btn-check)+.btn:active, 
+.btn-check+.btn:hover {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
 }
 
 .form-signin {
-  max-width: 28em;
   padding: 1rem;
 }
 
@@ -22,4 +51,21 @@ body {
   margin-bottom: 0.625em;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+}
+
+.max-w-sm-md {
+  max-width: 28rem;
+}
+
+.error-message {
+  width: 100%;
+  text-align: center;
+  padding: 0.625rem;
+  border-radius: 0.3125rem;
+}
+
+@media (min-width: 768px) {
+  .max-w-sm-md {
+    max-width: 52rem;
+  }
 }
