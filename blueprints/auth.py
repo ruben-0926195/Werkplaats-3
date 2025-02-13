@@ -37,9 +37,9 @@ def login():
                 abort(401)
                 
             if org["status"].lower() == "nieuw":
-                abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder")
+                abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder.")
             elif org["status"].lower() == "afgekeurd":
-                abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder")
+                abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder.")
             else:
                 access_token = create_access_token(
                     identity=email,
@@ -62,9 +62,9 @@ def login():
                 abort(401)
             
             if user["status"].lower() == "nieuw":
-                abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder")
+                abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder.")
             elif user["status"].lower() == "afgekeurd":
-                abort(403, description="Uw registratie is afgekeurd door een beheerder")
+                abort(403, description="Uw registratie is afgekeurd door een beheerder.")
             else:
                 user_role = "admin" if user["beheerder"] else "ervaringsdeskundige"
                 redirect = "/admin/" if user_role == "admin" else "/gebruiker/"
