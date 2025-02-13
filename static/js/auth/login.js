@@ -37,12 +37,12 @@
                 document.querySelector('#floatingPassword').value = '';
                 window.location.href = data.redirect;
             } else if (data.message !== message_401){
-                form.classList.remove('was-validated');
                 displayAuthMessage(data.message || 'Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
+                form.classList.remove('was-validated');
             } else {
+                displayLoginErrorMessage();
                 document.querySelector('#floatingInput').value = '';
                 document.querySelector('#floatingPassword').value = '';
-                displayLoginErrorMessage();
             }
         } catch (error) {
             console.error('Error:', error);
