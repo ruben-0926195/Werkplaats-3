@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const visibleColumns = ["titel", "beperking", 'locatie', "begindatum", "einddatum", "onderzoek_type", "beloning"];
 
-    async function fetchData() {
+    function fetchData() {
         fetch("/api/researches/")
             .then(response => response.json())
             .then(json => {
@@ -36,6 +36,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     rowElement.appendChild(cellElement);
                 }
             });
+
+            console.log('row', row);
+            const actionsCell = document.createElement("td");
+            actionsCell.innerHTML = `
+                <a href="/onderzoek/${row["onderzoek_id"]}" class="btn btn-primary">Bekijk</a>
+            `;
+            rowElement.appendChild(actionsCell);
 
             tableBody.appendChild(rowElement);
         });
