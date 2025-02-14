@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
             column.setAttribute('aria-sort', 'none');
         });
         
-        // show correct oarrow on clicked column and set aria-sort
+        // show correct arrow on clicked column and set aria-sort
         column.querySelector('.fa-sort-' + (order === 'desc' ? 'up' : 'down')).classList.remove('d-none');
         column.setAttribute('aria-sort', order);
     }
