@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const tableBody = document.querySelector('#research-table tbody');
+    let currentColumn = '';
+    let currentOrder = '';
 
     function fetchData(sortColumn = '', sortOrder = 'asc') {
         fetch(`/api/researches/?sorteer_op=${sortColumn}&volgorde=${sortOrder}`)
@@ -49,16 +51,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function handleSortingChange(column) {
-        const columnName = column.dataset.column;
-        const order = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
-        fetchData(columnName, order);
+        currentColumn = column.dataset.column;
+        currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
+        fetchData(currentColumn, currentOrder);
     }
 
     fetchData();
-
+    
     document.querySelectorAll('.sortable').forEach(column => {
         column.addEventListener('click', () => handleSortingChange(column));
     });
 
-    setInterval(() => fetchData(), 60000);
+    setInterval(() => fetchData(currentColumn, currentOrder), 1000);
 });
