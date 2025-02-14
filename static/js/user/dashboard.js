@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function handleSortingChange(column) {
         const columnName = column.dataset.column;
-        const order = column.dataset.order;
+        const order = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
         fetchData(columnName, order);
     }
 
