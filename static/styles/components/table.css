@@ -18,3 +18,13 @@ td {
   box-shadow: none !important;
 }
 
+/* table icons */
+.fa-folder-open {
+  color: inherit;
+  font-size: 2em;
+}
+
+.fa-exclamation-circle {
+  color: rgb(184, 2, 2);
+  font-size: 2em;
+}

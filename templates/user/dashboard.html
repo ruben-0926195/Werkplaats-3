@@ -5,7 +5,7 @@
 {% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    <!-- {% include "components/navbar.html" %} -->
+    {% include "components/navbar.html" %}
     <div class="container my-4">
         <div class="block">
             <h3 class="fw-bold pb-2">Onderzoeken</h3>
@@ -15,7 +15,6 @@
                     <thead>
                         <tr>
                             <th scope="col" class="sortable" data-column="titel" data-order="asc">Titel</th>
-                            <!-- <th scope="col">Omschrijving</th> -->
                             <th scope="col" class="sortable" data-column="begindatum" data-order="asc">Begindatum</th>
                             <th scope="col" class="sortable" data-column="einddatum" data-order="asc">Einddatum</th>
                             <th scope="col">Beloning</th>
