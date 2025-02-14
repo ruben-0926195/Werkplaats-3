@@ -14,14 +14,32 @@
                 <table id="research-table" class="table table-striped table-hover table-borderless table-responsive">
                     <thead>
                         <tr>
-                            <th scope="col" class="sortable" data-column="titel" data-order="asc">Titel</th>
-                            <th scope="col" class="sortable" data-column="begindatum" data-order="asc">Begindatum</th>
-                            <th scope="col" class="sortable" data-column="einddatum" data-order="asc">Einddatum</th>
+                            <th scope="col" class="sortable" data-column="titel" data-order="desc" aria-sort="none">
+                                <div class="d-flex align-items-center gap-2">
+                                    Titel
+                                    <i class="fa-solid fa-sort-up d-none"></i>
+                                    <i class="fa-solid fa-sort-down d-none"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="sortable" data-column="begindatum" data-order="desc" aria-sort="none">
+                                <div class="d-flex align-items-center gap-2">
+                                    Begindatum
+                                    <i class="fa-solid fa-sort-up d-none"></i>
+                                    <i class="fa-solid fa-sort-down d-none"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="sortable" data-column="einddatum" data-order="desc" aria-sort="none">
+                                <div class="d-flex align-items-center gap-2">
+                                    Einddatum
+                                    <i class="fa-solid fa-sort-up d-none"></i>
+                                    <i class="fa-solid fa-sort-down d-none"></i>
+                                </div>
+                            </th>
                             <th scope="col">Beloning</th>
                             <th scope="col">Type</th>
                         </tr>
                     </the>
-                    <tbody>
+                    <tbody aria-live="polite">
                         
                     </tbody>
                 </table>
