@@ -46,12 +46,16 @@ class ResearchModel(Model):
         user_email = kwargs.get("user_email")
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
+        sort_by = kwargs.get("sort_by")
+        order = kwargs.get("order")
         
         if role == "admin":
             query = """
             SELECT oz.*
             FROM onderzoeken oz
             """
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
             if search_term:
                 query += """
                 WHERE (
@@ -79,6 +83,8 @@ class ResearchModel(Model):
             INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
             WHERE org.email = ?
             """
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
             args = [user_email]
             if search_term:
                 query += """
@@ -113,6 +119,8 @@ class ResearchModel(Model):
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking 
             """
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
             args = [user_email]
             if search_term:
                 query += """

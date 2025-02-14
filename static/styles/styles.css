@@ -5,7 +5,7 @@
 body {
   font-family: "Mulish", serif;
   color: var(--text-primary);
-  background: #fff;
+  background: var(--background);
 }
 
 .container,
@@ -82,4 +82,12 @@ textarea {
 /* form label */
 label .label-star-required {
   margin-left: .3rem;
+}
+
+.block {
+  padding: 1.8em 2em;
+  background: var(--block);
+  color: var(--text-dark-blue);
+  border-radius: .3rem;
+  box-shadow: var(--bs-box-shadow-md);
 }
