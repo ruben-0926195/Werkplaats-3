@@ -1,3 +1,17 @@
+.sortable {
+  cursor: pointer;
+  user-select: none;
+
+  /* centering sort icons */
+  .fa-sort-up {
+    margin-top: 8px;
+  }
+
+  .fa-sort-down {
+    margin-bottom: 8px;
+  }
+}
+
 tr {
   border-radius: 0.3rem;
   overflow: clip;
