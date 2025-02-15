@@ -33,11 +33,11 @@ API_ROUTES = {
     "api_research.create_research",
     "api_research.update_research",
     "api_research.delete_research",
-    "api_research.get_all_user",
-    "api_research.get_user",
-    "api_research.create_user",
-    "api_research.update_user",
-    "api_research.delete_user"
+    "api_user.get_all_user",
+    "api_user.get_user",
+    "api_user.add_user",
+    "api_user.update_user",
+    "api_user.delete_user"
 }
 
 PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | API_ROUTES

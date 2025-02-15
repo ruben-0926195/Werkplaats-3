@@ -59,6 +59,14 @@ class Model:
             return True
         return False
     
+    def insert_one_return_id(self, query: str, *args) -> bool|int:
+        cursor = self.__query_one(query, *args)
+        if cursor:
+            last_row_id = cursor.lastrowid
+            self.__close_db_connection()
+            return True, last_row_id
+        return False, None
+    
     def insert_many(self, query: str, *args) -> bool:
         cursor = self.__query_many(query, *args)
         if cursor:

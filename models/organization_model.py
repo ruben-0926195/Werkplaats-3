@@ -63,7 +63,7 @@ class OrganizationModel(Model):
                     OR LOWER(status) LIKE LOWER(?)
                 )
                 """
-                args = [f"%{search_term}%"] * 11
+                args = [f"%{search_term}%"] * 10
                 return self.fetch_all(query, *args)
             return self.fetch_all(query)
         return None
@@ -137,7 +137,6 @@ class OrganizationModel(Model):
             )
             return self.update(query, params)
         return None
-
 
     def delete_organization(self, **kwargs):
         organization_id = kwargs.get("organization_id")
