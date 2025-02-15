@@ -30,6 +30,7 @@ class OrganizationModel(Model):
             return self.fetch_one(query, organization_id)
         return None
 
+
     def get_organization_id_by_email(self, **kwargs):
         user_email = kwargs.get("user_email")
         query = """
@@ -37,7 +38,7 @@ class OrganizationModel(Model):
                     FROM organisaties
                     WHERE email = ?;
                     """
-        return self.fetch_one(query, user_email)
+        return self.fetch_result_org_id(query, user_email)
 
     def get_organizations(self, **kwargs):
         role = kwargs.get("role")

@@ -3,9 +3,7 @@
 <link rel="stylesheet" href="/static/styles/organization/dashboard.css">{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-<!--{% include "components/navbar.html" %}-->
-<!--    <div class="my-5"></div> -->
-<!--    <h1>Organisatie Dashboard</h1>-->
+{% include "components/navbar.html" %}
 
 <div class="container mt-4">
     <h2 class="mb-3 d-flex justify-content-between">
@@ -35,5 +33,5 @@
 </div>
 
 
-<script src="/static/js/organizations.js"></script>
+<script type="module" src="/static/js/organizations.js"></script>
 {% endblock %}

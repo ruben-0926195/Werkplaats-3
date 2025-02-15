@@ -71,16 +71,24 @@ def create_research():
         print(e)
         abort(500)
 
-# @api_research.route("/", methods=["POST"])
-# def create_research():
-#     data = request.get_json()
-#     print("Received Data:", data)
-#     return jsonify({"message": "Data received", "data": data}), 200
-
 @api_research.route("/<research_id>", methods=["PUT"])
 def update_research(research_id):
     pass
 
 @api_research.route("/<research_id>", methods=["DELETE"])
 def delete_research(research_id):
-    pass
+    payload = get_jwt()
+    role = payload.get("role")
+    rm = ResearchModel()
+    try:
+        response = rm.delete_research(research_id=research_id, role=role)
+        if response:
+            return jsonify({
+                "success": True,
+                "message": "Onderzoek verwijderd"
+            }), 201
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)

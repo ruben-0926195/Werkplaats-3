@@ -83,6 +83,14 @@ class Model:
             return dict(row) if row else None
         return None
 
+    def fetch_result_org_id(self, query: str, *args) -> int | None:
+        cursor = self.__query_one(query, *args)
+        if cursor:
+            row = cursor.fetchone()
+            self.__close_db_connection()
+            return row['organisatie_id'] if row else None
+        return None
+
     def fetch_all(self, query: str, *args) -> list[dict]|list:
         cursor = self.__query_one(query, *args)
         if cursor:

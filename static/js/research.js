@@ -1,3 +1,9 @@
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
 document.getElementById("research-form").addEventListener("submit", function(event) {
   event.preventDefault();
 
@@ -9,7 +15,8 @@ document.getElementById("research-form").addEventListener("submit", function(eve
   fetch("/api/researches/", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      'X-CSRF-TOKEN': getCookie('csrf_access_token')
     },
     body: JSON.stringify(data)
   })

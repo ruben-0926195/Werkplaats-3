@@ -1,3 +1,9 @@
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     fetch("/api/researches/?searchterm=")
         .then(response => response.json())
@@ -32,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td>${statusBadge}</td>
                     <td>
                         <div class="d-flex gap-2">
-                            <button class="btn btn-primary btn-sm update-btn" data-id="${research.onderzoek_id}">
+                            <button class="btn btn-primary btn-sm update-btn">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <button class="btn btn-danger btn-sm delete-btn" data-id="${research.onderzoek_id}">
@@ -42,6 +48,27 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                 `;
                 tbody.appendChild(row);
+
+                const deleteButton = row.querySelector('.delete-btn');
+                deleteButton.addEventListener("click", function () {
+                    const id = deleteButton.getAttribute('data-id');
+
+                    fetch(`/api/researches/${id}`, {
+                        method: "DELETE",
+                        headers: {
+                            "Content-Type": "application/json",
+                            'X-CSRF-TOKEN': getCookie('csrf_access_token')
+                        },
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log("Success:", data);
+                            deleteButton.closest('tr').remove();
+                        })
+                        .catch(error => {
+                            console.error("Fetch error:", error);
+                        });
+                });
             });
         })
         .catch(error => console.error("Error:", error));

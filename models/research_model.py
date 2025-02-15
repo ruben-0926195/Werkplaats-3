@@ -138,22 +138,22 @@ class ResearchModel(Model):
 
         data = kwargs.get('data', {})
 
-        title = data.get('titel')
+        title = data.get('title')
         status = data.get('status')
-        available = data.get('beschikbaar', 0)
-        description = data.get('beschrijving')
-        start_date = data.get('begindatum')
-        end_date = data.get('einddatum')
-        research_type = data.get('onderzoek_type')
-        location = data.get('locatie')
-        with_reward = data.get('met_beloning')
-        reward = data.get('beloning')
-        age_group_from = data.get('leeftijd_doelgroep_van')
-        age_group_to = data.get('leeftijd_doelgroep_tot')
-        restriction = data.get('beperking')
+        available = data.get('available', 0)
+        description = data.get('description')
+        start_date = data.get('start_date')
+        end_date = data.get('end_date')
+        research_type = data.get('research_type')
+        location = data.get('location')
+        with_reward = data.get('with_reward')
+        reward = data.get('reward')
+        age_group_from = data.get('age_group_from')
+        age_group_to = data.get('age_group_to')
+        restriction = data.get('restriction')
 
         if role == "organisatie":
-            om = OrganizationModel
+            om = OrganizationModel()
             organization_id = om.get_organization_id_by_email(user_email=user_email)
             query = """
                 INSERT INTO onderzoeken
@@ -176,4 +176,13 @@ class ResearchModel(Model):
             return self.insert_one(query, title, status, available, description, start_date, end_date,
                                    research_type, location, with_reward, reward, age_group_from,
                                    age_group_to, restriction, organization_id)
+        return None
+
+    def delete_research(self, **kwargs):
+        research_id = kwargs.get("research_id")
+        role = kwargs.get("role")
+
+        if role == "organisatie" and research_id:
+            query = """DELETE FROM onderzoeken WHERE onderzoek_id = ?"""
+            return self.delete(query, research_id)
         return None
