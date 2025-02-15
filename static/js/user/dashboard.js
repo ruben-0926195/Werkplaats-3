@@ -2,9 +2,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const tableBody = document.querySelector('#research-table tbody');
     let currentColumn = '';
     let currentOrder = '';
+    let searchValue = '';
 
-    function fetchData(sortColumn = '', sortOrder = 'asc') {
-        fetch(`/api/researches/?sorteer_op=${sortColumn}&volgorde=${sortOrder}`)
+    function fetchData(sortColumn = '', sortOrder = 'asc', search = '') {
+        fetch(`/api/researches/?sorteer_op=${sortColumn}&volgorde=${sortOrder}&zoekterm=${search}`)
             .then(response => response.json())
             .then(data => {
                 if (!data.data || data.data.length === 0)
@@ -76,5 +77,10 @@ document.addEventListener("DOMContentLoaded", function () {
         column.addEventListener('click', () => handleSortingChange(column));
     });
 
-    setInterval(() => fetchData(currentColumn, currentOrder), 5000);
+    document.querySelector('#search-input').addEventListener('input', event => {
+        searchValue = event.target.value;
+        fetchData(currentColumn, currentOrder, searchValue);
+    });
+
+    setInterval(() => fetchData(currentColumn, currentOrder, searchValue), 5000);
 });
