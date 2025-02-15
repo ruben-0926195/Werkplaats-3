@@ -56,6 +56,12 @@ body {
   }
 }
 
+/* wcag 2.2 minimum 44x44  */
+.btn-icon {
+  width: 44px;
+  height: 44px;
+}
+
 /* links */
 a.link:not(.btn) {
   display: inline-block;
@@ -90,4 +96,21 @@ label .label-star-required {
   color: var(--text-dark-blue);
   border-radius: .3rem;
   box-shadow: var(--bs-box-shadow-md);
+}
+
+.search-wrapper {
+  position: relative;
+  max-width: 400px;
+
+  .search-input {
+    padding-left: 42px !important;
+  }
+  
+  .search-icon {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    opacity: 0.6;
+  }
 }

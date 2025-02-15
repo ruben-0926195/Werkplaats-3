@@ -1,3 +1,8 @@
+.table-wrapper {
+  position: relative;
+  overflow-x: auto;
+}
+
 .sortable {
   cursor: pointer;
   user-select: none;
@@ -41,4 +46,22 @@ td {
 .fa-exclamation-circle {
   color: rgb(184, 2, 2);
   font-size: 2em;
+}
+
+/* table search */
+.search-wrapper {
+  position: relative;
+  max-width: 400px;
+
+  .search-input {
+    padding-left: 42px !important;
+  }
+  
+  .search-icon {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    opacity: 0.6;
+  }
 }
