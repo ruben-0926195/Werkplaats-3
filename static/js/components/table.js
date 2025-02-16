@@ -11,7 +11,6 @@
 class Table {
     constructor(tableSection) {
         this.tableSection = tableSection;
-        console.log(tableSection);
         this.apiEndpoint = tableSection.dataset.endpoint;
         this.params = tableSection.dataset.params;
         this.table = tableSection.querySelector('table');
@@ -33,6 +32,10 @@ class Table {
 
     init() {
         this.fetchData();
+        this.searchInput.addEventListener('input', () => this.handleSearchChange());
+        this.sortableColumns.forEach(column => {
+            column.addEventListener('click', () => this.handleSortingChange(column));
+        });
 
         setInterval(() => {
             this.fetchData();
@@ -85,7 +88,20 @@ class Table {
     }
 
     handleSortingChange(column) {
-        
+        this.currentColumn = column.dataset.column;
+        this.currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
+        this.fetchData();
+
+        // reset all columns orders
+        this.sortableColumns.forEach(column => {
+            column.setAttribute('data-order', 'none');
+            column.removeAttribute('aria-sort');
+            
+        });
+
+        // set order current column
+        column.setAttribute('data-order', this.currentOrder);
+        column.setAttribute('aria-sort', this.currentOrder);
     }
 
     handleSearchChange() {
