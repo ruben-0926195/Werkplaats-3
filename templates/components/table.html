@@ -1,29 +1,33 @@
-{% macro table(title, type, headers) %}
+{% macro table(title, type, headers, has_search=True, has_filters=True, has_pagination=True) %}
 <section aria-label="{{ title }}" class="container my-4">
   <div class="block d-flex flex-column gap-2">
     <h3 class="fw-bold">{{ title }}</h3>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      {% if has_search %}
       <div class="search-wrapper flex-grow-1">
         <i class="fas fa-search search-icon"></i>
         <input type="text" id="search-input" class="form-control" placeholder="Zoek {{ type }}..." aria-label="Zoekbalk {{ type }}">
         <label for="search-input" class="visually-hidden">Zoeken {{ type }}</label>
       </div>
+      {% endif %}
 
+      {% if has_filters %}
       <div class="filters-wrapper">
         <button class="btn btn-sm btn-secondary fw-bold">
           <i class="fas fa-filter"></i>
           Filters
         </button>
       </div>
+      {% endif %}
     </div>
 
     <div class="table-wrapper">
-      <table id="research-table" class="table table-striped table-hover table-borderless table-responsive">
+      <table id="{{ type }}-table" class="table table-striped table-hover table-borderless table-responsive">
         <thead>
           <tr class="text-uppercase">
             {% for header in headers %}
-            <th scope="col" class="p-3 {% if header.sortable %}sortable{% endif %}" data-column="{{ header.key }}">{{ header.label }}</th>
+            <th scope="col" class="p-3 text-nowrap {% if header.sortable %}sortable{% endif %}" data-column="{{ header.key }}">{{ header.label }}</th>
             {% endfor %}
           </tr>
         </thead>
@@ -39,6 +43,7 @@
       </table>
     </div>
 
+    {% if has_pagination %}
     <div class="pagination d-flex flex-wrap-reverse justify-content-between align-items-center gap-2">
       <p class="m-0" aria-live="polite">
         <span>Pagina</span>
@@ -56,6 +61,7 @@
         </button>
       </div>
     </div>
+    {% endif %}
   </div>
 </section>
 {% endmacro %}

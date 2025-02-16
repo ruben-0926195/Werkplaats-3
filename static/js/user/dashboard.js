@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const tableBody = document.querySelector('#research-table tbody');
+    const tableBody = document.querySelector('#onderzoeken-table tbody');
+    const searchInput = document.querySelector('#search-input');
     let currentColumn = '';
     let currentOrder = '';
     let searchValue = '';
@@ -52,11 +53,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function handleSortingChange(column) {
-        console.log('column', column);
         currentColumn = column.dataset.column;
-        console.log('currentColumn', currentColumn);
         currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
-        console.log('currentOrder', currentOrder);
         fetchData(currentColumn, currentOrder);
         handleSortingArrow(column, currentOrder);
     }
@@ -81,11 +79,18 @@ document.addEventListener("DOMContentLoaded", function () {
         column.innerHTML += '<i class="fa-solid fa-sort-up ps-2 d-none"></i><i class="fa-solid fa-sort-down ps-2 d-none"></i><i class="fa-solid fa-sort ps-2"></i>';
         column.addEventListener('click', () => handleSortingChange(column));
     });
+ 
+    // document.querySelector('#search-input').addEventListener('input', event => {
+    //     searchValue = event.target.value;
+    //     fetchData(currentColumn, currentOrder, searchValue);
+    // });
 
-    document.querySelector('#search-input').addEventListener('input', event => {
-        searchValue = event.target.value;
-        fetchData(currentColumn, currentOrder, searchValue);
-    });
+    if (searchInput) {
+        searchInput.addEventListener('input', event => {
+            searchValue = event.target.value;
+            fetchData(currentColumn, currentOrder, searchValue);
+        });
+    }
 
     fetchData();
     setInterval(() => fetchData(currentColumn, currentOrder, searchValue), 5000);
