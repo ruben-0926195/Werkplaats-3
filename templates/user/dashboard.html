@@ -6,7 +6,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block body %}
     <main>
-      {% include "components/navbar.html" %}
+<!--      {% include "components/navbar.html" %}-->
       <section aria-label="Onderzoeken" class="container my-4">
         <div class="block d-flex flex-column gap-2">
             <h3 class="fw-bold">Onderzoeken</h3>
@@ -14,11 +14,12 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div class="search-wrapper flex-grow-1">
                     <i class="fas fa-search search-icon"></i>
-                    <input type="text" id="search-input" class="form-control" placeholder="Zoek onderzoeken...">
+                    <input type="text" id="search-input" class="form-control" placeholder="Zoek onderzoeken..." aria-label="Zoekbalk onderzoeken">
+                    <label for="search-input" class="visually-hidden">Zoeken</label>
                 </div>
 
                 <div class="filters-wrapper">
-                    <button class="btn btn-primary">
+                    <button class="btn btn-sm btn-secondary fw-bold">
                         <i class="fas fa-filter"></i>
                         Filters
                     </button>
@@ -28,7 +29,7 @@
             <div class="table-wrapper">
                 <table id="research-table" class="table table-striped table-hover table-borderless table-responsive">
                     <thead>
-                        <tr class="text-uppercase text-secondary-light">
+                        <tr class="text-uppercase">
                           <th scope="col" class="p-3 sortable" data-column="titel">Titel</th>
                           <th scope="col" class="p-3 sortable" data-column="begindatum">Begindatum</th>
                           <th scope="col" class="p-3 sortable" data-column="einddatum">Einddatum</th>
@@ -47,8 +48,8 @@
                     </tbody>
                 </table>
             </div>
-            <div class="pagination d-flex flex-wrap justify-content-between align-items-center">
-                <p aria-live="polite">
+            <div class="pagination d-flex flex-wrap-reverse justify-content-between align-items-center gap-2">
+                <p class="m-0" aria-live="polite">
                   <span>Pagina</span>
                   <span class="text-secondary">1</span>
                   <span>van</span>
@@ -56,10 +57,10 @@
                 </p>
 
                 <div class="d-flex align-items-center gap-2">
-                  <button class="btn btn-primary btn-icon rounded-circle" aria-label="Vorige tabelpagina" disabled>
+                  <button class="btn btn-secondary btn-icon rounded-circle" aria-label="Vorige tabelpagina" disabled>
                     <i class="fa-solid fa-angle-left"></i>
                   </button>
-                  <button class="btn btn-primary btn-icon rounded-circle" aria-label="Volgende tabelpagina">
+                  <button class="btn btn-secondary btn-icon rounded-circle" aria-label="Volgende tabelpagina">
                     <i class="fa-solid fa-angle-right"></i>
                   </button>
                 </div>

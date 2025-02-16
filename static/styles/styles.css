@@ -21,6 +21,10 @@ body {
   font-size: inherit;
 }
 
+.btn-sm {
+  padding: .6rem 1.4rem;
+}
+
 .btn:hover,
 .btn:focus {
   transition: all .2s ease;
@@ -40,6 +44,10 @@ body {
   &:focus {
     color: var(--text-white);
     background: var(--text-dark-blue);
+  }
+
+  &:disabled {
+    background:var(--tertiary);
   }
 }
 
@@ -113,8 +121,4 @@ label .label-star-required {
     transform: translateY(-50%);
     opacity: 0.6;
   }
-}
-
-.bg-dark-light {
-  background: rgba(26, 32, 44, 1) !important;
 }
