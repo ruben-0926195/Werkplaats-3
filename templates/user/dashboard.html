@@ -6,8 +6,23 @@
 {% block title %}Dashboard{% endblock %}
 {% block body %}
   <main>
-    {% include "components/navbar.html" %}
-    <section aria-label="Onderzoeken" class="container my-4">
+    <!-- {% include "components/navbar.html" %} -->
+
+    {% from "components/table.html" import table %}
+
+    {{ table(
+      headers=[
+          {'key': 'titel', 'label': 'Titel', 'sortable': True},
+          {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
+          {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
+          {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+          {'key': 'type', 'label': 'Type', 'sortable': True}
+      ],
+      title="Mijn Onderzoeken",
+      type="onderzoeken"
+    ) }}
+
+    <!-- <section aria-label="Onderzoeken" class="container my-4">
       <div class="block d-flex flex-column gap-2">
         <h3 class="fw-bold">Onderzoeken</h3>
 
@@ -66,7 +81,7 @@
           </div>
         </div>
       </div>
-    </section>
+    </section> -->
   </main>
 
   <script src="/static/js/user/dashboard.js"></script>
