@@ -1,3 +1,7 @@
+.offcanvas {
+  border: 0 !important;
+}
+
 .nav-link:hover {
   color: var(--primary) !important;
 }
