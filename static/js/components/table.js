@@ -26,14 +26,10 @@ class Table {
         this.init();
     }
 
-    getColumnKeys() {
-        return Array.from(this.tableHeader.querySelectorAll('th')).map(column => column.dataset.column);
-    }
-
     init() {
         this.fetchData();
-        this.searchInput.addEventListener('input', () => this.handleSearchChange());
-        this.sortableColumns.forEach(column => {
+        this.searchInput?.addEventListener('input', () => this.handleSearchChange());
+        this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
         });
 
@@ -105,7 +101,12 @@ class Table {
     }
 
     handleSearchChange() {
-        
+        this.searchValue = this.searchInput.value;
+        this.fetchData();
+    }
+
+    getColumnKeys() {
+        return Array.from(this.tableHeader.querySelectorAll('th')).map(column => column.dataset.column);
     }
 }
 
