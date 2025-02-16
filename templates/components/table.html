@@ -1,5 +1,5 @@
-{% macro table(title, type, endpoint, args, headers, has_search=True, has_filters=True, has_pagination=True) %}
-<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint }}" data-args="{{ args }}">
+{% macro table(title, type, endpoint, params, headers, has_search=True, has_filters=True, has_pagination=True) %}
+<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint }}" data-params="{{ params|tojson }}">
   <div class="block d-flex flex-column gap-2">
     <h3 class="fw-bold">{{ title }}</h3>
 

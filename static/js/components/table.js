@@ -10,31 +10,82 @@
 
 class Table {
     constructor(tableSection) {
-        
+        this.tableSection = tableSection;
+        console.log(tableSection);
+        this.apiEndpoint = tableSection.dataset.endpoint;
+        this.params = tableSection.dataset.params;
+        this.table = tableSection.querySelector('table');
+        this.tableHeader = tableSection.querySelector('thead');
+        this.tableBody = tableSection.querySelector('tbody');
+        this.columnKeys = this.getColumnKeys();
+        this.sortableColumns = tableSection.querySelectorAll('.sortable');
+        this.searchInput = tableSection.querySelector('.search-input');
+        this.currentColumn = '';
+        this.currentOrder = '';
+        this.searchValue = '';
+
+        this.init();
+    }
+
+    getColumnKeys() {
+        return Array.from(this.tableHeader.querySelectorAll('th')).map(column => column.dataset.column);
     }
 
     init() {
-        
+        this.fetchData();
+
+        setInterval(() => {
+            this.fetchData();
+        }, 5000);
     }
 
-    fetchData(sortColumn = '', sortOrder = 'asc', search = '') {
-        
+    fetchData() {
+        fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}&${this.params}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.data || data.data.length === 0)
+                    this.renderEmptyTable();
+                else
+                    this.renderTableRows(data.data);
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+                this.renderErrorTable();
+            });
     }
 
     renderTableRows(rows) {
-        
+        this.tableBody.innerHTML = rows.map(row => {
+            return `
+            <tr>
+                ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
+            </tr>
+        `;
+        }).join('');
     }
 
     renderEmptyTable() {
-    
+        this.tableBody.innerHTML = `
+        <tr>
+            <td class="text-center py-5" colspan="6">
+                <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
+                <p>Geen passende onderzoeken gevonden</p>
+            </td>
+        </tr>`;
     }
 
     renderErrorTable() {
-    
+        this.tableBody.innerHTML = `
+            <tr>
+                <td class="text-center py-5" colspan="6">
+                    <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
+                    <p>Er is iets fout gegaan bij het ophalen van de onderzoeken</p>
+                </td>
+            </tr>`;
     }
 
     handleSortingChange(column) {
-    
+        
     }
 
     handleSearchChange() {

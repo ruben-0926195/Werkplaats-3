@@ -1,3 +1,4 @@
+{% from "components/table.html" import table %}
 {% extends "base.html" %}
 {% block additional_css %}
 <link rel="stylesheet" href="/static/styles/user/dashboard.css">
@@ -8,42 +9,24 @@
   <main>
     <!-- {% include "components/navbar.html" %} -->
 
-    {% from "components/table.html" import table %}
-
     {{ table(
       title="Mijn Onderzoeken",
       type="onderzoeken",
       endpoint="researches",
+      params="",
       headers=[
-          {'key': 'titel', 'label': 'Titel', 'sortable': True},
-          {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
-          {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
-          {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
-          {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True}
+        {'key': 'titel', 'label': 'Titel', 'sortable': True},
+        {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
+        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
+        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True}
       ],
       has_search=True,
       has_filters=True,
       has_pagination=True,
     ) }}
-
-    <!-- {{ table(
-      title="Mijn Onderzoeken",
-      type="onderzoeken",
-      endpoint="researches",
-      headers=[
-          {'key': 'titel', 'label': 'Titel', 'sortable': True},
-          {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
-          {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
-          {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
-          {'key': 'onderzoek_type', 'label': 'Type', 'sortable': False}
-      ],
-      has_search=True,
-      has_filters=True,
-      has_pagination=True,
-    ) }} -->
-    
   </main>
 
-  <!-- <script src="/static/js/components/table.js"></script> -->
-  <script src="/static/js/user/dashboard.js"></script>
+  <script src="/static/js/components/table.js"></script>
+  <!-- <script src="/static/js/user/dashboard.js"></> -->
 {% endblock %}
