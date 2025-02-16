@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     const tableBody = document.querySelector('#onderzoeken-table tbody');
-    const searchInput = document.querySelector('#search-input');
+    const searchInput = document.querySelector('.search-input');
     let currentColumn = '';
     let currentOrder = '';
     let searchValue = '';
@@ -60,31 +60,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function handleSortingArrow(column, order) {
-        // hide all arrows and reset aria-sort
+        // reset all columns
         document.querySelectorAll('.sortable').forEach(column => {
-            column.querySelector('.fa-sort-up').classList.add('d-none');
-            column.querySelector('.fa-sort-down').classList.add('d-none');
-            column.querySelector('.fa-sort').classList.remove('d-none');
-            column.setAttribute('aria-sort', 'none');
+            column.dataset.order = 'none';
+            column.removeAttribute('aria-sort');
         });
-        
-        // show correct arrow on clicked column and set aria-sort
-        column.querySelector('.fa-sort-' + (order === 'desc' ? 'up' : 'down')).classList.remove('d-none');
-        column.querySelector('.fa-sort').classList.add('d-none');
+
+        column.dataset.order = order;
         column.setAttribute('aria-sort', order);
     }
 
     document.querySelectorAll('.sortable').forEach(column => {
-        column.setAttribute('aria-sort', 'none');
-        column.innerHTML += '<i class="fa-solid fa-sort-up ps-2 d-none"></i><i class="fa-solid fa-sort-down ps-2 d-none"></i><i class="fa-solid fa-sort ps-2"></i>';
         column.addEventListener('click', () => handleSortingChange(column));
     });
  
-    // document.querySelector('#search-input').addEventListener('input', event => {
-    //     searchValue = event.target.value;
-    //     fetchData(currentColumn, currentOrder, searchValue);
-    // });
 
+    // Search functionality
     if (searchInput) {
         searchInput.addEventListener('input', event => {
             searchValue = event.target.value;

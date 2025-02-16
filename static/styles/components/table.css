@@ -59,3 +59,16 @@ td {
     opacity: 0.6;
   }
 }
+
+/* Table sorting icons */
+.sortable[data-order="asc"] .fa-sort-up {
+  display: inline !important;
+}
+
+.sortable[data-order="desc"] .fa-sort-down {
+  display: inline !important;
+}
+
+.sortable[data-order="none"] .fa-sort {
+  display: inline !important;
+}

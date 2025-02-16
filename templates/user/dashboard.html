@@ -13,6 +13,7 @@
     {{ table(
       title="Mijn Onderzoeken",
       type="onderzoeken",
+      endpoint="researches",
       headers=[
           {'key': 'titel', 'label': 'Titel', 'sortable': True},
           {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
@@ -24,9 +25,25 @@
       has_filters=True,
       has_pagination=True,
     ) }}
+
+    <!-- {{ table(
+      title="Mijn Onderzoeken",
+      type="onderzoeken",
+      endpoint="researches",
+      headers=[
+          {'key': 'titel', 'label': 'Titel', 'sortable': True},
+          {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
+          {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
+          {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+          {'key': 'onderzoek_type', 'label': 'Type', 'sortable': False}
+      ],
+      has_search=True,
+      has_filters=True,
+      has_pagination=True,
+    ) }} -->
     
   </main>
 
-  <script src="/static/js/components/table.js"></script>
+  <!-- <script src="/static/js/components/table.js"></script> -->
   <script src="/static/js/user/dashboard.js"></script>
 {% endblock %}

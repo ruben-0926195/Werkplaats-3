@@ -1,5 +1,5 @@
-{% macro table(title, type, headers, has_search=True, has_filters=True, has_pagination=True) %}
-<section aria-label="{{ title }}" class="container my-4">
+{% macro table(title, type, endpoint, args, headers, has_search=True, has_filters=True, has_pagination=True) %}
+<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint }}" data-args="{{ args }}">
   <div class="block d-flex flex-column gap-2">
     <h3 class="fw-bold">{{ title }}</h3>
 
@@ -7,8 +7,8 @@
       {% if has_search %}
       <div class="search-wrapper flex-grow-1">
         <i class="fas fa-search search-icon"></i>
-        <input type="text" id="search-input" class="form-control" placeholder="Zoek {{ type }}..." aria-label="Zoekbalk {{ type }}">
-        <label for="search-input" class="visually-hidden">Zoeken {{ type }}</label>
+        <input type="text" id="search-input-{{ type }}" class="search-input form-control" placeholder="Zoek {{ type }}..." aria-label="Zoekbalk {{ type }}">
+        <label for="search-input-{{ type }}" class="visually-hidden">Zoeken {{ type }}</label>
       </div>
       {% endif %}
 
@@ -27,7 +27,14 @@
         <thead>
           <tr class="text-uppercase">
             {% for header in headers %}
-            <th scope="col" class="p-3 text-nowrap {% if header.sortable %}sortable{% endif %}" data-column="{{ header.key }}">{{ header.label }}</th>
+            <th scope="col" class="p-3 text-nowrap {% if header.sortable %}sortable{% endif %}" data-column="{{ header.key }}" data-order="none">
+              {{ header.label }}
+              {% if header.sortable %}
+              <i class="fa-solid fa-sort-up ps-2 d-none"></i>
+              <i class="fa-solid fa-sort-down ps-2 d-none"></i>
+              <i class="fa-solid fa-sort ps-2 d-none"></i>
+              {% endif %}
+            </th>
             {% endfor %}
           </tr>
         </thead>
