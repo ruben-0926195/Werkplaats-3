@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td>${statusBadge}</td>
                     <td>
                         <div class="d-flex gap-2">
-                            <button class="btn btn-primary btn-sm update-btn">
+                            <button class="btn btn-primary btn-sm update-btn" data-id="${research.onderzoek_id}">
                                 <i class="fas fa-edit"></i>
                             </button>
                             <button class="btn btn-danger btn-sm delete-btn" data-id="${research.onderzoek_id}">
@@ -48,6 +48,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     </td>
                 `;
                 tbody.appendChild(row);
+
+                const updateButton = row.querySelector('.update-btn');
+                updateButton.addEventListener("click", function () {
+                    const researchId = updateButton.getAttribute('data-id');
+                    window.location.href = `/organisatie/bewerk/${researchId}`;
+                });
 
                 const deleteButton = row.querySelector('.delete-btn');
                 deleteButton.addEventListener("click", function () {
