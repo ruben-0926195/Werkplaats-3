@@ -52,8 +52,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function handleSortingChange(column) {
+        console.log('column', column);
         currentColumn = column.dataset.column;
+        console.log('currentColumn', currentColumn);
         currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
+        console.log('currentOrder', currentOrder);
         fetchData(currentColumn, currentOrder);
         handleSortingArrow(column, currentOrder);
     }
@@ -63,17 +66,19 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll('.sortable').forEach(column => {
             column.querySelector('.fa-sort-up').classList.add('d-none');
             column.querySelector('.fa-sort-down').classList.add('d-none');
+            column.querySelector('.fa-sort').classList.remove('d-none');
             column.setAttribute('aria-sort', 'none');
         });
         
         // show correct arrow on clicked column and set aria-sort
         column.querySelector('.fa-sort-' + (order === 'desc' ? 'up' : 'down')).classList.remove('d-none');
+        column.querySelector('.fa-sort').classList.add('d-none');
         column.setAttribute('aria-sort', order);
     }
 
-    fetchData();
-    
     document.querySelectorAll('.sortable').forEach(column => {
+        column.setAttribute('aria-sort', 'none');
+        column.innerHTML += '<i class="fa-solid fa-sort-up ps-2 d-none"></i><i class="fa-solid fa-sort-down ps-2 d-none"></i><i class="fa-solid fa-sort ps-2"></i>';
         column.addEventListener('click', () => handleSortingChange(column));
     });
 
@@ -82,5 +87,6 @@ document.addEventListener("DOMContentLoaded", function () {
         fetchData(currentColumn, currentOrder, searchValue);
     });
 
+    fetchData();
     setInterval(() => fetchData(currentColumn, currentOrder, searchValue), 5000);
 });
