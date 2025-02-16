@@ -11,6 +11,8 @@
     {% from "components/table.html" import table %}
 
     {{ table(
+      title="Mijn Onderzoeken",
+      type="onderzoeken",
       headers=[
           {'key': 'titel', 'label': 'Titel', 'sortable': True},
           {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
@@ -18,8 +20,6 @@
           {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
           {'key': 'type', 'label': 'Type', 'sortable': True}
       ],
-      title="Mijn Onderzoeken",
-      type="onderzoeken"
     ) }}
 
     <!-- <section aria-label="Onderzoeken" class="container my-4">
