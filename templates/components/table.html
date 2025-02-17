@@ -1,5 +1,5 @@
-{% macro table(title, type, endpoint, params, headers, has_search=True, has_filters=True, has_pagination=True) %}
-<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint }}" data-params="{{ params|tojson }}">
+{% macro table(title, type, endpoint, params, headers, has_search=True, has_filters=True, has_pagination=True, actions={}) %}
+<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint }}" data-params="{{ params|tojson }}" data-details_url="{{ details_url }}" data-actions='{{actions|tojson}}'>
   <div class="block d-flex flex-column gap-2">
     <h3 class="fw-bold">{{ title }}</h3>
 
@@ -36,11 +36,14 @@
               {% endif %}
             </th>
             {% endfor %}
+            {% if actions %}
+            <th scope="col" class="p-3 text-nowrap">Acties</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody aria-live="polite">
             <tr>
-              <td class="text-center py-5" colspan="{{ headers|length }}">
+              <td class="text-center py-5" colspan="{{ headers|length + actions|length }}">
                 <div class="spinner-border text-primary" role="status">
                   <span class="visually-hidden">Bezig met inladen van {{ type }}</span>
                 </div>

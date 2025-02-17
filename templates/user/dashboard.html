@@ -10,20 +10,41 @@
     <!-- {% include "components/navbar.html" %} -->
 
     {{ table(
-      title="Mijn Onderzoeken",
+      title="Alle Onderzoeken",
       type="onderzoeken",
       endpoint="researches",
       params="",
-      headers=[
-        {'key': 'titel', 'label': 'Titel', 'sortable': True},
-        {'key': 'begindatum', 'label': 'Begindatum', 'sortable': True},
-        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
-        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
-        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True}
-      ],
       has_search=True,
       has_filters=True,
       has_pagination=True,
+      headers=[
+        {'key': 'titel', 'label': 'Titel', 'sortable': True},
+        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
+        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+        {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
+        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
+      ],
+      actions=[
+        {'id_name': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'},  
+        {'id_name': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'}
+      ],
+    ) }}
+
+    {{ table(
+      title="Onderzoeken Inschrijvingen",
+      type="onderzoeken",
+      endpoint="researches",
+      params="",
+      has_search=True,
+      has_filters=False,
+      has_pagination=True,
+      headers=[
+        {'key': 'titel', 'label': 'Titel', 'sortable': True},
+        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
+        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+        {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
+        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
+      ]
     ) }}
   </main>
 

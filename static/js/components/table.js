@@ -11,35 +11,40 @@
 class Table {
     constructor(tableSection) {
         this.tableSection = tableSection;
-        this.apiEndpoint = tableSection.dataset.endpoint;
-        this.params = tableSection.dataset.params;
         this.table = tableSection.querySelector('table');
         this.tableHeader = tableSection.querySelector('thead');
         this.tableBody = tableSection.querySelector('tbody');
-        this.columnKeys = this.getColumnKeys();
         this.sortableColumns = tableSection.querySelectorAll('.sortable');
         this.searchInput = tableSection.querySelector('.search-input');
+
+        this.apiEndpoint = tableSection.dataset.endpoint;
+        this.params = tableSection.dataset.params;
+        this.actions = JSON.parse(tableSection.dataset.actions || '[]');
+        this.columnKeys = this.getColumnKeys();
+        this.colSpan = this.columnKeys.length + (this.actions.length || 0);
+
+        this.searchValue = this.searchInput.value || '';
         this.currentColumn = '';
         this.currentOrder = '';
-        this.searchValue = '';
+        this.delay = 5000;
 
         this.init();
     }
 
     init() {
         this.fetchData();
-        this.searchInput?.addEventListener('input', () => this.handleSearchChange());
+        this?.searchInput.addEventListener('input', () => this.handleSearchChange());
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
         });
 
         setInterval(() => {
             this.fetchData();
-        }, 5000);
+        }, this.delay);
     }
 
     fetchData() {
-        fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}&${this.params}`)
+        fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}${this.params}`)
             .then(response => response.json())
             .then(data => {
                 if (!data.data || data.data.length === 0)
@@ -55,18 +60,33 @@ class Table {
 
     renderTableRows(rows) {
         this.tableBody.innerHTML = rows.map(row => {
+            console.log('row', row);
             return `
             <tr>
-                ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
+                ${this.columnKeys.map(column =>
+                    `<td>${row[column]}</td>`).join('')
+                }
+                ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
             </tr>
         `;
         }).join('');
     }
 
+    renderActionButtons(row) {
+        return this.actions.map(action => `
+            <button 
+                class="btn ${action.class} action-btn" 
+                data-action="${action.label}" 
+                data-id="${row[action.id_name]}">
+                <i class="${action.icon}"></i> ${action.label}
+            </button>
+        `).join('');
+    }
+
     renderEmptyTable() {
         this.tableBody.innerHTML = `
         <tr>
-            <td class="text-center py-5" colspan="6">
+            <td class="text-center py-5" colspan="${this.colSpan}">
                 <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
                 <p>Geen passende onderzoeken gevonden</p>
             </td>
@@ -76,7 +96,7 @@ class Table {
     renderErrorTable() {
         this.tableBody.innerHTML = `
             <tr>
-                <td class="text-center py-5" colspan="6">
+                <td class="text-center py-5" colspan="${this.colSpan}">
                     <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
                     <p>Er is iets fout gegaan bij het ophalen van de onderzoeken</p>
                 </td>
@@ -106,11 +126,11 @@ class Table {
     }
 
     getColumnKeys() {
-        return Array.from(this.tableHeader.querySelectorAll('th')).map(column => column.dataset.column);
+        return Array.from(this.tableHeader.querySelectorAll('[data-column]')).map(column => column.dataset.column);
     }
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', function () {
     const tableSections = document.querySelectorAll('.table-section');
     tableSections.forEach(tableSection => {
         new Table(tableSection);
