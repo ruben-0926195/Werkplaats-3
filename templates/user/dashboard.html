@@ -14,9 +14,10 @@
       type="onderzoeken",
       endpoint="researches",
       params="",
+      delay=5000,
       has_search=True,
-      has_filters=True,
-      has_pagination=True,
+      has_filters=False,
+      has_pagination=False,
       headers=[
         {'key': 'titel', 'label': 'Titel', 'sortable': True},
         {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
@@ -25,29 +26,28 @@
         {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
       ],
       actions=[
-        {'id_name': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap'},
-        {'id_name': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'}
+        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap'},
+        {'key': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'}
       ],
     ) }}
 
     {{ table(
       title="Inschrijvingen",
-      type="onderzoeken",
+      type="onderzoeken_test",
       endpoint="researches",
       params="",
       has_search=True,
-      has_filters=False,
+      has_filters=True,
       has_pagination=True,
       headers=[
         {'key': 'titel', 'label': 'Titel', 'sortable': True},
         {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
         {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
         {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
-        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
-      ]
+      ],
     ) }}
   </main>
 
   <script src="/static/js/components/table.js"></script>
-  <!-- <script src="/static/js/user/dashboard.js"></> -->
+  <script src="/static/js/user/dashboard.js"></script>
 {% endblock %}

@@ -1,5 +1,5 @@
-{% macro table(title, type, endpoint, params, headers, has_search=True, has_filters=True, has_pagination=True, actions={}) %}
-<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint }}" data-params="{{ params|tojson }}" data-details_url="{{ details_url }}" data-actions='{{actions|tojson}}'>
+{% macro table(title, type, endpoint, params, headers, delay=5000, has_search=True, has_filters=False, has_pagination=False, actions={}) %}
+<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint|string }}" data-params="{{ params|tojson }}" data-delay="{{ delay|int }}" data-actions='{{actions|tojson}}'>
   <div class="block d-flex flex-column gap-2">
     <h3 class="fw-bold">{{ title }}</h3>
 
@@ -23,7 +23,7 @@
     </div>
 
     <div class="table-wrapper">
-      <table id="{{ type }}-table" class="table table-striped table-hover table-borderless table-responsive">
+      <table id="{{ type }}-table" class="table table-striped table-borderless table-responsive">
         <thead>
           <tr class="text-uppercase">
             {% for header in headers %}
