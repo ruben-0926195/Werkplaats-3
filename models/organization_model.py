@@ -70,7 +70,7 @@ class OrganizationModel(Model):
         return None
 
     def create_organization(self, **kwargs):
-        role = kwargs.get("role")
+        role = kwargs.get("role", "organisatie")
         name = kwargs.get("name")
         type = kwargs.get("type")
         website = kwargs.get("website")
@@ -80,9 +80,9 @@ class OrganizationModel(Model):
         password = kwargs.get("password")
         number = kwargs.get("number")
         details = kwargs.get("details")
-        status = kwargs.get("status")
+        status = kwargs.get("status", "Nieuw")
 
-        if role == "admin":
+        if role == "organisatie":
             query = """
                         INSERT INTO organisaties 
                         (organisatie_naam, 

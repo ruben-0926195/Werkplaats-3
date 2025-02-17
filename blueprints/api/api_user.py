@@ -12,10 +12,6 @@ def get_all_user():
 def get_user(user_id):
     pass
 
-@api_user.route("/", methods=["POST"])
-def add_user():
-    pass
-
 @api_user.route("/<user_id>", methods=["PATCH"])
 def update_user(user_id):
     pass

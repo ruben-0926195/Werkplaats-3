@@ -9,16 +9,16 @@ info:
 
 tags:
   - name: "Authentication"
-  - name: "User"
-  - name: "Organization"
-  - name: "Research"
+  - name: "Users"
+  - name: "Organizations"
+  - name: "Researchs"
 
 paths:
   /login:
     post:
       tags:
         - "Authentication"
-      summary: "Authenticeer de inlogpoging van een ervaringsdeskundige, organisatie of admin"
+      summary: "Authenticeert de inlogpoging van een ervaringsdeskundige, organisatie of admin"
       description: |
         # Voorbeeld ervaringsdeskundige:
         **email**: karlijn@gmail.com
@@ -35,8 +35,8 @@ paths:
         **password**: veron
         **rol**: admin
       parameters:
-        - in: "body"
-          name: "body"
+        - name: "body"
+          in: "body"
           description: "E-mail, wachtwoord en rol van de gebruiker"
           required: true
           schema:
@@ -150,7 +150,7 @@ paths:
     get:
       tags:
         - "Authentication"
-      summary: "Verwerk de uitlogpoging van een ervaringsdeskundige, organisatie of admin"
+      summary: "Verwerkt de uitlogpoging van een ervaringsdeskundige, organisatie of admin"
       description: "Bij het uitloggen wordt de JWT-ID van de de JWT opgeslagen in de database, sturen we een response terug die een succesvolle uitlogpoging vaststelt en verwijderen we de cookie met de access JWT."
       responses:
         200:
@@ -174,11 +174,11 @@ paths:
     post:
       tags:
         - "Authentication"
-      summary: "Verwerk de registratiepoging van een ervaringsdeskundige."
+      summary: "Verwerkt de registratiepoging van een ervaringsdeskundige."
       description: "Bij een succesvolle registratie worden de gegevens opgeslagen in de database."
       parameters:
-        - in: "body"
-          name: "body"
+        - name: "body"
+          in: "body"
           description: |
             **Verplichte invoervelden**
             email, wachtwoord, voornaam, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, contact_voorkeur, heeft_voogd, voorwaarden_akkoord
@@ -315,6 +315,333 @@ paths:
               data:
                 type: "null"
                 example: null
+        
+  /api/users:
+    get:
+      tags:
+        - "Users"
+      summary: "Geeft een lijst van alle gebruikers (ervaringsdeskundigen en admins)"
+      description: "Geeft een lijst van alle gebruikers met betrekking tot de optionele zoekterm en rol van degene die een request maakt"
+      responses:
+        200:
+          description: "Alle gebruikers opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Gebruikers gevonden"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+  /api/users/<user_id>:
+    get:
+      tags:
+        - "Users"
+      summary: "Geeft alle gegevens van de gebruiker met het opgegeven user_id"
+      description: "Haalt de gegevens op van de gebruiker aan de hand van de user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      responses:
+        200:
+          description: "Gebruikergegevens succesvol opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    patch:
+      tags:
+        - "Users"
+      summary: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      description: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      - name: "body"
+        in: "body"
+        description: "Gegevens om aan te passen met de nieuwe waarden"
+        required: true
+        schema:
+          type: "object"
+      responses:
+        200:
+          description: "Gebruikergegevens succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    delete:
+      tags:
+        - "Users"
+      summary: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      description: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      responses:
+        200:
+          description: "Gebruiker succesvol verwijderd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker met <user_id> zijn succesvol verwijderd"
+      security:
+        - jwt_auth: []
+
+  /api/organizations:
+    get:
+      tags:
+        - "Organizations"
+      summary: "Geeft een lijst van alle organisaties"
+      description: "Geeft een lijst van alle organisaties met betrekking tot de optionele zoekterm en rol van degene die een request maakt"
+      responses:
+        200:
+          description: "Alle organisaties opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Organisaties gevonden"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    post:
+      tags:
+        - "Organizations"
+      summary: " Verwerkt de registratiepoging van een organisatie."
+      description: "Bij een succesvolle registratie worden de gegevens opgeslagen in de database."
+      parameters:
+        - name: "body"
+          in: "body"
+          description: |
+            **Invoervelden**
+            name, type, website, description, contact, email, password, number, details
+          required: true
+          schema:
+            type: "object"
+            properties:
+              data:
+                type: "object"
+                required:
+                  - name
+                  - type
+                  - website
+                  - description
+                  - contact
+                  - email
+                  - password
+                  - number
+                  - details
+                properties:
+                  name:
+                    type: "string"
+                    example: "TechNova BV"
+                    description: "Wachtwoord van de ervaringsdeskundige."
+                  type:
+                    type: "string"
+                    example: "Commercieel"
+                    description: "Type organisatie"
+                  website:
+                    type: "string"
+                    example: "technova.nl"
+                    description: "Website organisatie"
+                  description:
+                    type: "string"
+                    example: "Innovatieve IT-oplossingen"
+                    description: "Korte beschrijving van de organisatie."
+                  contact:
+                    type: "string"
+                    example: "Bibber de Bobber"
+                    description: "Naam van de contactpersoon"
+                  email:
+                    type: "string"
+                    example: "info@technova.nl"
+                    description: "E-mail van de organisatie"
+                  password:
+                    type: "string"
+                    example: "technova123"
+                    description: "Wachtwoord van de organisatie"
+                  number:
+                    type: "string"
+                    example: "+31612314214"
+                    description: "Telefoonnummer van de organisatie"
+                  details:
+                    type: "string"
+                    example: "Maker van SurfaceFound"
+                    description: "Overige details van de organisatie"
+      responses:
+        200:
+          description: "Organisatie toegevoegd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Registratie succesvol"
+              data:
+                type: "object"
+                example: "-"
+        500:
+          description: "Er ging iets mis"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Registratie mislukt"
+              data:
+                type: "null"
+                example: null
+
+  /api/organizations/<organization_id>:
+    get:
+      tags:
+        - "Organizations"
+      summary: "Geeft alle gegevens van de organisatie met het opgegeven user_id"
+      description: "Haalt de gegevens op van de gebruiker aan de hand van de user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      responses:
+        200:
+          description: "Gebruikergegevens succesvol opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    patch:
+      tags:
+        - "Organizations"
+      summary: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      description: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      - name: "body"
+        in: "body"
+        description: "Gegevens om aan te passen met de nieuwe waarden"
+        required: true
+        schema:
+          type: "object"
+      responses:
+        200:
+          description: "Gebruikergegevens succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    delete:
+      tags:
+        - "Organizations"
+      summary: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      description: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      responses:
+        200:
+          description: "Gebruiker succesvol verwijderd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker met <user_id> zijn succesvol verwijderd"
+      security:
+        - jwt_auth: []
 
 securityDefinitions:
   jwt_auth:
