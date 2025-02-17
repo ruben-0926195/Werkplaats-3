@@ -1,7 +1,55 @@
 {% extends "base.html" %}
-{% block additional_css %}<link rel="stylesheet" href="/static/styles/organization/dashboard.css">{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/organization/dashboard.css">{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    {% include "components/navbar.html" %} 
-    <h1>Organisatie Dashboard</h1>
+{% include "components/navbar.html" %}
+
+<div class="container mt-5 vh-100">
+    <div class="row">
+        <div class="col-md-10 order-md-1">
+            <h4 class="mb-4 text-dark">Beschikbare Onderzoeken</h4>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Titel</th>
+                            <th>Begindatum</th>
+                            <th>Einddatum</th>
+                            <th>Beperking</th>
+                            <th>Type</th>
+                            <th>Beloning</th>
+                            <th>Status</th>
+                            <th>Acties</th>
+                        </tr>
+                    </thead>
+                    <tbody id="onderzoeken-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-2 order-md-2 mb-4">
+            <h4 class="mb-3 text-muted">Acties</h4>
+            <ul class="list-unstyled">
+                <li>
+                    <a href="{{ url_for('organization.new_research') }}" class="d-inline-block py-2 px-3 rounded-pill">
+                        <i class="fas fa-plus"></i> Nieuw Onderzoek
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+{% include "components/footer.html" %}
+
+
+<script type="module" src="/static/js/organizations.js"></script>
 {% endblock %}

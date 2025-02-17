@@ -1,4 +1,6 @@
 from models.model import Model
+from models import organization_model
+from models.organization_model import OrganizationModel
 
 
 class ResearchModel(Model):
@@ -129,12 +131,58 @@ class ResearchModel(Model):
                 args.extend([f"%{search_term}%"] * 7)
                 return self.fetch_all(query, *args)
             return self.fetch_all(query, user_email)
-        
-    def add_research(self, **kwargs):
-        pass
-    
-    def update_research(self, **kwargs):
-        pass
-    
+
+    def create_research(self, **kwargs):
+        user_email = kwargs.get("user_email")
+        role = kwargs.get("role")
+
+        data = kwargs.get('data', {})
+
+        title = data.get('title')
+        status = data.get('status')
+        available = data.get('available', 0)
+        description = data.get('description')
+        start_date = data.get('start_date')
+        end_date = data.get('end_date')
+        research_type = data.get('research_type')
+        location = data.get('location')
+        with_reward = data.get('with_reward')
+        reward = data.get('reward')
+        age_group_from = data.get('age_group_from')
+        age_group_to = data.get('age_group_to')
+        restriction = data.get('restriction')
+
+        if role == "organisatie":
+            om = OrganizationModel()
+            organization_id = om.get_organization_id_by_email(user_email=user_email)
+            query = """
+                INSERT INTO onderzoeken
+                (titel, 
+                status, 
+                beschikbaar, 
+                beschrijving, 
+                begindatum, 
+                einddatum, 
+                onderzoek_type, 
+                locatie, 
+                met_beloning, 
+                beloning, 
+                leeftijd_doelgroep_van, 
+                leeftijd_doelgroep_tot, 
+                beperking, 
+                organisatie_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            """
+            return self.insert_one(query, title, status, available, description, start_date, end_date,
+                                   research_type, location, with_reward, reward, age_group_from,
+                                   age_group_to, restriction, organization_id)
+        return None
+
     def delete_research(self, **kwargs):
-        pass
+        research_id = kwargs.get("research_id")
+        role = kwargs.get("role")
+
+        if role == "organisatie" and research_id:
+            query = """DELETE FROM onderzoeken WHERE onderzoek_id = ?"""
+            return self.delete(query, research_id)
+        return None
