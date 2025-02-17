@@ -23,17 +23,17 @@ class Table {
         this.columnKeys = this.getColumnKeys();
         this.colSpan = this.columnKeys.length + (this.actions.length || 0);
 
-        this.searchValue = this.searchInput.value || '';
+        this.searchValue = this?.searchInput?.value || '';
         this.currentColumn = '';
         this.currentOrder = '';
-        this.delay = 5000;
-
+        this.delay = Math.max(1000, tableSection.dataset.delay);
+        
         this.init();
     }
 
     init() {
         this.fetchData();
-        this?.searchInput.addEventListener('input', () => this.handleSearchChange());
+        this.searchInput?.addEventListener('input', () => this.handleSearchChange());
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
         });
@@ -47,10 +47,12 @@ class Table {
         fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}${this.params}`)
             .then(response => response.json())
             .then(data => {
-                if (!data.data || data.data.length === 0)
+                if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
-                else
+                } else {
                     this.renderTableRows(data.data);
+                    window.dispatchEvent(new Event('table-refresh'));
+                }
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
@@ -60,12 +62,9 @@ class Table {
 
     renderTableRows(rows) {
         this.tableBody.innerHTML = rows.map(row => {
-            console.log('row', row);
             return `
             <tr>
-                ${this.columnKeys.map(column =>
-                    `<td>${row[column]}</td>`).join('')
-                }
+                ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
                 ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
             </tr>
         `;
@@ -77,7 +76,7 @@ class Table {
             <button 
                 class="btn ${action.class} action-btn" 
                 data-action="${action.label}" 
-                data-id="${row[action.id_name]}">
+                data-id="${row[action.key]}">
                 <i class="${action.icon}"></i> ${action.label}
             </button>
         `).join('');
