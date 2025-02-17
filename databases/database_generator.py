@@ -52,7 +52,7 @@ class WP2DatabaseGenerator:
             beschrijving TEXT,
             contactpersoon TEXT,
             email TEXT NOT NULL,
-            wachtwoord BLOB NOT NULL,
+            wachtwoord TEXT NOT NULL,
             telefoonnummer TEXT,
             overige_details TEXT,
             status TEXT         
@@ -97,7 +97,7 @@ class WP2DatabaseGenerator:
             postcode TEXT,
             telefoonnummer TEXT,
             email TEXT NOT NULL,
-            wachtwoord BLOB NOT NULL,
+            wachtwoord TEXT NOT NULL,
             hulpmiddelen TEXT,
             contact_voorkeur TEXT,
             introductie TEXT,

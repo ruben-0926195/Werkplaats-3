@@ -1,0 +1,327 @@
+swagger: "2.0"
+info:
+  title: "API-documentatie van groep 1E2"
+  description: >
+    Dit is een REST-API waarin we gebruik maken van JWT voor authenticatie. 
+    Alle beschermde routes vereisen een "access_token". Deze wordt gegenereerd 
+    bij een succesvolle inlogpoging.
+  version: "1.0"
+
+tags:
+  - name: "Authentication"
+  - name: "User"
+  - name: "Organization"
+  - name: "Research"
+
+paths:
+  /login:
+    post:
+      tags:
+        - "Authentication"
+      summary: "Authenticeer de inlogpoging van een ervaringsdeskundige, organisatie of admin"
+      description: |
+        # Voorbeeld ervaringsdeskundige:
+        **email**: karlijn@gmail.com
+        **password**: karlijn
+        **rol**: ervaringsdeskundige
+
+        # Voorbeeld organisatie:
+        **email**: contact@onderzoeksbureau.nl
+        **password**: onderzoek123
+        **rol**: organisatie
+
+        # Voorbeeld admin:
+        **email**: veron@gmail.com
+        **password**: veron
+        **rol**: admin
+      parameters:
+        - in: "body"
+          name: "body"
+          description: "E-mail, wachtwoord en rol van de gebruiker"
+          required: true
+          schema:
+            type: "object"
+            required:
+              - email
+              - password
+              - role
+            properties:
+              email:
+                type: "string"
+                example: "karlijn@gmail.com"
+                description: "E-mail van gebruiker."
+              password:
+                type: "string"
+                example: "karlijn"
+                description: "Wachtwoord van gebruiker."
+              role:
+                type: "string"
+                enum: ["ervaringsdeskundige", "organisatie", "admin"]
+                example: "ervaringsdeskundige"
+                description: "Rol van de gebruiker ('ervaringsdeskundige', 'organisatie', 'admin')."
+      responses:
+        200:
+          description: "Login succesvol"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Login succesvol"
+              redirect:
+                type: "string"
+                example: "/gebruiker/"
+              access_token:
+                type: "string"
+                example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTczOTc4MDkyOSwianRpIjoiOWMwYTIwMzctMzVmZi00NjkyLWI4YWYtZTMyMzc3ZjEzODhmIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6Imthcmxpam5AZ21haWwuY29tIiwibmJmIjoxNzM5NzgwOTI5LCJleHAiOjE3Mzk3ODQ1MjksInJvbGUiOiJlcnZhcmluZ3NkZXNrdW5kaWdlIn0.6NCSVrjHe3Izfmpb4DPCsjtDCB7a1uer4eTgXrANx0c"
+        401:
+          description: "Geen toegang - Ongeldige inloggegevens"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Ongeldige inloggegevens"
+              data:
+                type: "null"
+                example: null
+        403:
+          description: "Geen toegang - gebruikersregistratie afgekeurd of nog niet goedgekeurd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Uw registratie is nog niet goedgekeurd door een beheerder."
+              data:
+                type: "null"
+                example: null
+        404:
+          description: "Niet gevonden - onjuiste rol is meegegeven in de request"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Invalide rol geselecteerd"
+              data:
+                type: "null"
+                example: null
+        500:
+          description: "Server Error"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Server Error"
+              data:
+                type: "null"
+                example: null
+
+  /logout:
+    get:
+      tags:
+        - "Authentication"
+      summary: "Verwerk de uitlogpoging van een ervaringsdeskundige, organisatie of admin"
+      description: "Bij het uitloggen wordt de JWT-ID van de de JWT opgeslagen in de database, sturen we een response terug die een succesvolle uitlogpoging vaststelt en verwijderen we de cookie met de access JWT."
+      responses:
+        200:
+          description: "Logout succesvol"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "U bent succesvol uitgelogd"
+              redirect:
+                type: "string"
+                example: "/login"
+      security:
+        - jwt_auth: []
+
+  /registreren:
+    post:
+      tags:
+        - "Authentication"
+      summary: "Verwerk de registratiepoging van een ervaringsdeskundige."
+      description: "Bij een succesvolle registratie worden de gegevens opgeslagen in de database."
+      parameters:
+        - in: "body"
+          name: "body"
+          description: |
+            **Verplichte invoervelden**
+            email, wachtwoord, voornaam, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, contact_voorkeur, heeft_voogd, voorwaarden_akkoord
+            **Optionele invoervelden**
+            beperkingen, hulpmiddelen, onderzoektype_voorkeur, (*indien van toepassing*, naam_voogd, email_voogd, telefoonnummer_voogd) 
+          required: true
+          schema:
+            type: "object"
+            properties:
+              data:
+                type: "object"
+                required:
+                  - email
+                  - wachtwoord
+                  - voornaam
+                  - achternaam
+                  - geboortedatum
+                  - geslacht
+                  - postcode
+                  - telefoonnummer
+                  - introductie
+                  - contact_voorkeur
+                  - heeft_voogd
+                  - voorwaarden_akkoord
+                properties: 
+                  email:
+                    type: "string"
+                    example: "bob_yappingtonius@gmail.com"
+                    description: "E-mail van de ervaringsdeskundige."
+                  wachtwoord:
+                    type: "string"
+                    example: "bob"
+                    description: "Wachtwoord van de ervaringsdeskundige."
+                  voornaam:
+                    type: "string"
+                    example: "Bob"
+                    description: "Voornaam van de ervaringsdeskundige."
+                  tussenvoegsel:
+                    type: "string"
+                    example: "de"
+                    description: "Tussenvoegsel van de ervaringsdeskundige (optioneel)."
+                  achternaam:
+                    type: "string"
+                    example: "Boziasse"
+                    description: "Achternaam van de ervaringsdeskundige."
+                  geboortedatum:
+                    type: "string"
+                    format: "date"
+                    example: "1990-05-14"
+                    description: "Geboortedatum van de ervaringsdeskundige (YYYY-MM-DD)."
+                  geslacht:
+                    type: "string"
+                    enum: ["Man", "Vrouw", "Anders"]
+                    example: "Man"
+                    description: "Geslacht van de ervaringsdeskundige."
+                  postcode:
+                    type: "string"
+                    example: "1234AB"
+                    description: "Postcode van de ervaringsdeskundige."
+                  telefoonnummer:
+                    type: "string"
+                    example: "+31612345678"
+                    description: "Telefoonnummer van de ervaringsdeskundige."
+                  introductie:
+                    type: "string"
+                    example: "Ik ben Bob en ik ben blind."
+                    description: "Korte introductie van de ervaringsdeskundige."
+                  beperkingen:
+                    type: "string"
+                    example: "Slechtziend, Blind"
+                    description: "Beperkingen van de ervaringsdeskundige."
+                  hulpmiddelen:
+                    type: "string"
+                    example: "Bril, NVDA, blindenstok en pip (blindengeleidehond)"
+                    description: "Hulpmiddelen die de ervaringsdeskundige gebruikt."
+                  contact_voorkeur:
+                    type: "string"
+                    enum: ["telefonisch", "email"]
+                    example: "telefonisch"
+                    description: "Voorkeur voor contactmethode."
+                  onderzoektype_voorkeur:
+                    type: "string"
+                    example: "Fysiek"
+                    description: "Voorkeur voor type onderzoek."
+                  heeft_voogd:
+                    type: "integer"
+                    example: 1
+                    description: "Geeft aan of de ervaringsdeskundige een voogd heeft."
+                  naam_voogd:
+                    type: "string"
+                    example: "Jan de Groot"
+                    description: "Naam van de voogd (indien van toepassing)."
+                  email_voogd:
+                    type: "string"
+                    example: "jan.degroot@gmail.com"
+                    description: "E-mail van de voogd (indien van toepassing)."
+                  telefoonnummer_voogd:
+                    type: "string"
+                    example: "+31687654321"
+                    description: "Telefoonnummer van de voogd (indien van toepassing)."
+                  voorwaarden_akkoord:
+                    type: "integer"
+                    example: 1
+                    description: "Geeft aan of de ervaringsdeskundige akkoord gaat met de voorwaarden."
+      responses:
+        200:
+          description: "Registratie succesvol verwerkt"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Registratie succesvol"
+              redirect:
+                type: "string"
+                example: "/gebruiker/"
+        500:
+          description: "Er ging iets mis"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Registratie mislukt"
+              data:
+                type: "null"
+                example: null
+
+securityDefinitions:
+  jwt_auth:
+    type: apiKey
+    name: Authorization
+    in: header
+    description: |
+      Voer in: Bearer <access_token>
+
+      Voorbeeld: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`

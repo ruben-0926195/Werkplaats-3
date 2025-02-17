@@ -16,7 +16,7 @@ register_error_handlers(app)
 app.before_request(check_jwt_authentication)
 app.after_request(refresh_jwt)
 
-swagger = Swagger(app)
+swagger = Swagger(app, template_file="docs/swagger.yml")
 
 if __name__ == "__main__":
     app.run(debug=True)

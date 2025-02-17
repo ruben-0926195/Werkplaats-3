@@ -49,7 +49,8 @@ def login():
                 response = make_response({
                     "success": True,
                     "message": "Login succesvol",
-                    "redirect": "/organisatie/"
+                    "redirect": "/organisatie/",
+                    "access_token": access_token
                 })
                 
                 set_access_cookies(response, access_token)
@@ -77,7 +78,8 @@ def login():
                 response = make_response({
                     "success": True,
                     "message": "Login succesvol",
-                    "redirect": redirect
+                    "redirect": redirect,
+                    "access_token": access_token
                 })
                 
                 set_access_cookies(response, access_token)

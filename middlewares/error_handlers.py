@@ -3,10 +3,11 @@ from flask import jsonify, url_for
 def register_error_handlers(app):
     @app.errorhandler(401)
     def handle_401_unauthorized(error):
+        message = error.description if error.description != "The server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required." else "Ongeldige inloggegevens"
         return jsonify({
             "success": False,
             "data": None,
-            "message": error.description,
+            "message": message,
             "redirect": url_for("authorization.login")
         }), 401
 
