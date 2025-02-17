@@ -10,7 +10,7 @@
     <!-- {% include "components/navbar.html" %} -->
 
     {{ table(
-      title="Alle Onderzoeken",
+      title="Onderzoeken",
       type="onderzoeken",
       endpoint="researches",
       params="",
@@ -25,13 +25,13 @@
         {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
       ],
       actions=[
-        {'id_name': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'},  
+        {'id_name': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap'},
         {'id_name': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'}
       ],
     ) }}
 
     {{ table(
-      title="Onderzoeken Inschrijvingen",
+      title="Inschrijvingen",
       type="onderzoeken",
       endpoint="researches",
       params="",
