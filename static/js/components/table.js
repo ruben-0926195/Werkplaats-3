@@ -1,0 +1,138 @@
+// TODO:
+// - Table class
+// - dynamic table data
+// - dynamic sorting
+// - dynamic search
+// - dynamic filters
+// - dynamic table pagination
+// - dynamic table row actions
+// - dynamic view click row event
+
+class Table {
+    constructor(tableSection) {
+        this.tableSection = tableSection;
+        this.table = tableSection.querySelector('table');
+        this.tableHeader = tableSection.querySelector('thead');
+        this.tableBody = tableSection.querySelector('tbody');
+        this.sortableColumns = tableSection.querySelectorAll('.sortable');
+        this.searchInput = tableSection.querySelector('.search-input');
+
+        this.apiEndpoint = tableSection.dataset.endpoint;
+        this.params = tableSection.dataset.params;
+        this.actions = JSON.parse(tableSection.dataset.actions || '[]');
+        this.columnKeys = this.getColumnKeys();
+        this.colSpan = this.columnKeys.length + (this.actions.length || 0);
+
+        this.searchValue = this.searchInput.value || '';
+        this.currentColumn = '';
+        this.currentOrder = '';
+        this.delay = 5000;
+
+        this.init();
+    }
+
+    init() {
+        this.fetchData();
+        this?.searchInput.addEventListener('input', () => this.handleSearchChange());
+        this.sortableColumns?.forEach(column => {
+            column.addEventListener('click', () => this.handleSortingChange(column));
+        });
+
+        setInterval(() => {
+            this.fetchData();
+        }, this.delay);
+    }
+
+    fetchData() {
+        fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}${this.params}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.data || data.data.length === 0)
+                    this.renderEmptyTable();
+                else
+                    this.renderTableRows(data.data);
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+                this.renderErrorTable();
+            });
+    }
+
+    renderTableRows(rows) {
+        this.tableBody.innerHTML = rows.map(row => {
+            console.log('row', row);
+            return `
+            <tr>
+                ${this.columnKeys.map(column =>
+                    `<td>${row[column]}</td>`).join('')
+                }
+                ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
+            </tr>
+        `;
+        }).join('');
+    }
+
+    renderActionButtons(row) {
+        return this.actions.map(action => `
+            <button 
+                class="btn ${action.class} action-btn" 
+                data-action="${action.label}" 
+                data-id="${row[action.id_name]}">
+                <i class="${action.icon}"></i> ${action.label}
+            </button>
+        `).join('');
+    }
+
+    renderEmptyTable() {
+        this.tableBody.innerHTML = `
+        <tr>
+            <td class="text-center py-5" colspan="${this.colSpan}">
+                <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
+                <p>Geen passende onderzoeken gevonden</p>
+            </td>
+        </tr>`;
+    }
+
+    renderErrorTable() {
+        this.tableBody.innerHTML = `
+            <tr>
+                <td class="text-center py-5" colspan="${this.colSpan}">
+                    <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
+                    <p>Er is iets fout gegaan bij het ophalen van de onderzoeken</p>
+                </td>
+            </tr>`;
+    }
+
+    handleSortingChange(column) {
+        this.currentColumn = column.dataset.column;
+        this.currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
+        this.fetchData();
+
+        // reset all columns orders
+        this.sortableColumns.forEach(column => {
+            column.setAttribute('data-order', 'none');
+            column.removeAttribute('aria-sort');
+            
+        });
+
+        // set order current column
+        column.setAttribute('data-order', this.currentOrder);
+        column.setAttribute('aria-sort', this.currentOrder);
+    }
+
+    handleSearchChange() {
+        this.searchValue = this.searchInput.value;
+        this.fetchData();
+    }
+
+    getColumnKeys() {
+        return Array.from(this.tableHeader.querySelectorAll('[data-column]')).map(column => column.dataset.column);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const tableSections = document.querySelectorAll('.table-section');
+    tableSections.forEach(tableSection => {
+        new Table(tableSection);
+    });
+});

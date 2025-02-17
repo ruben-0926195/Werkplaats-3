@@ -1,38 +1,38 @@
 // Form tabs (https://www.w3schools.com/howto/howto_js_form_steps.asp)
 let currentTab = 0;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener('DOMContentLoaded', () => {
     showTab(currentTab);
 });
 
 function showTab(index) {
-    const tabs = document.querySelectorAll(".tab");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const submitBtn = document.getElementById("submitBtn");
+    const tabs = document.querySelectorAll('.tab');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
 
     tabs.forEach((tab, i) => {
-        tab.style.display = i === index ? "block" : "none";
+        tab.style.display = i === index ? 'block' : 'none';
     });
 
-    prevBtn.style.display = index === 0 ? "none" : "inline";
-    submitBtn.style.display = index === tabs.length - 1 ? "inline" : "none";
-    nextBtn.style.display = index === tabs.length - 1 ? "none" : "inline";
+    prevBtn.style.display = index === 0 ? 'none' : 'inline';
+    submitBtn.style.display = index === tabs.length - 1 ? 'inline' : 'none';
+    nextBtn.style.display = index === tabs.length - 1 ? 'none' : 'inline';
 
 }
 
 window.switchTab = (step) => {
-    const tabs = document.querySelectorAll(".tab");
+    const tabs = document.querySelectorAll('.tab');
 
-    tabs[currentTab].style.display = "none";
+    tabs[currentTab].style.display = 'none';
     currentTab += step;
 
     if (currentTab >= tabs.length) {
-        document.getElementById("register-form").submit();
+        document.getElementById('register-form').submit();
         return;
     }
 
     showTab(currentTab);
-    const firstInput = tabs[currentTab].querySelector("input");
+    const firstInput = tabs[currentTab].querySelector('input');
     firstInput.focus();
 }
