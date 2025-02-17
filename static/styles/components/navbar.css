@@ -1,0 +1,13 @@
+html,
+body {
+  overflow-x: hidden;
+}
+
+.nav-link:hover {
+  color: var(--primary) !important;
+}
+
+.nav-link.active {
+  color: var(--primary) !important;
+  font-weight: bold;
+}
