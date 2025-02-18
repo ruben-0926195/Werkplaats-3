@@ -42,7 +42,7 @@ def login():
                 abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder.")
             else:
                 access_token = create_access_token(
-                    identity=email,
+                    identity=org["organisatie_id"],
                     additional_claims={"role":role}
                     )
                 
@@ -71,7 +71,7 @@ def login():
                 redirect = "/admin/" if user_role == "admin" else "/gebruiker/"
                     
                 access_token = create_access_token(
-                    identity=email,
+                    identity=user["gebruiker_id"],
                     additional_claims={"role": user_role}
                     )
  
@@ -114,53 +114,8 @@ def logout():
     
     return response, 200 
   
-@authorization.route('/registreren/', methods=['GET', 'POST'])
+@authorization.route('/registreren/')
 def register_user_route():
-    if request.method == 'GET':
-        dm = DisabilityModel()
-        disabilities = dm.get_disabilities()
-        return render_template("auth/register.html", beperkingen=disabilities)
-    
-    if request.method == "POST":
-        data = request.get_json().get("data", {})
-
-        user_data = {
-            'email': data.get("email"),
-            'wachtwoord': data.get("wachtwoord"),
-            'voornaam': data.get("voornaam"),
-            'tussenvoegsel': data.get("tussenvoegsel") or None,
-            'achternaam': data.get("achternaam"),
-            'geboortedatum': data.get("geboortedatum"),
-            'geslacht': data.get("geslacht"),
-            'postcode': data.get("postcode"),
-            'telefoonnummer': data.get("telefoonnummer"),
-            'introductie': data.get("introductie"),
-            'beperkingen': data.get("beperkingen"),
-            'hulpmiddelen': data.get("hulpmiddelen"),
-            'contact_voorkeur': data.get("contact_voorkeur"),
-            'onderzoektype_voorkeur': data.get("onderzoektype_voorkeur", None),
-            'heeft_voogd': data.get("heeft_voogd"),
-            'naam_voogd': data.get("naam_voogd") if data.get("heeft_voogd") else None,
-            'email_voogd': data.get("email_voogd") if data.get("heeft_voogd") else None,
-            'telefoonnummer_voogd': data.get("telefoonnummer_voogd") if data.get("heeft_voogd") else None,
-            'status': 'nieuw',
-            'voorwaarden_akkoord': data.get("voorwaarden_akkoord")
-        }
-
-        if user_data['onderzoektype_voorkeur']:
-            user_data['onderzoektype_voorkeur'] = ",".join(user_data['onderzoektype_voorkeur'])
-
-        try:
-            um = UserModel()
-            resp = um.create_user(**user_data)
-
-            if not resp:
-                return abort(500, description="Registratie mislukt")
-
-            return {
-                "success": True,
-                "message": "Registratie succesvol",
-                "redirect": "/gebruiker/"
-            }, 200
-        except Exception as e:
-            return abort(500, description=f"Registratie mislukt, ${e}")
+    dm = DisabilityModel()
+    disabilities = dm.get_disabilities()
+    return render_template("auth/register.html", beperkingen=disabilities)

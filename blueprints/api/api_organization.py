@@ -1,7 +1,7 @@
-from flask import Blueprint, request, jsonify, abort, render_template
+from flask import Blueprint, request, jsonify, abort
 from models.organization_model import OrganizationModel
 from werkzeug.exceptions import HTTPException
-from flask_jwt_extended import get_jwt, get_jwt_identity
+from flask_jwt_extended import get_jwt
 
 
 api_organization = Blueprint("api_organization", __name__)

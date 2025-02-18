@@ -23,10 +23,9 @@ COMPONENTS_ROUTES = {
     "components.navbar"
 }
 
-API_ROUTES = {
-    "api_organization.get_organizations",
+PROTECTED_API_ROUTES = {
+    "api_organization.get_all_organization",
     "api_organization.get_organization",
-    "api_organization.create_organization",
     "api_organization.update_organization",
     "api_organization.delete_organization",
     "api_research.get_all_research",
@@ -36,9 +35,8 @@ API_ROUTES = {
     "api_research.delete_research",
     "api_user.get_all_user",
     "api_user.get_user",
-    "api_user.add_user",
     "api_user.update_user",
     "api_user.delete_user"
 }
 
-PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | API_ROUTES
+PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES
