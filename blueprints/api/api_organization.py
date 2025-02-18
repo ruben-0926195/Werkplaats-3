@@ -1,19 +1,19 @@
-from flask import Blueprint, request, jsonify, abort
+from flask import Blueprint, request, jsonify, abort, render_template
 from models.organization_model import OrganizationModel
 from werkzeug.exceptions import HTTPException
-from flask_jwt_extended import get_jwt
+from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
 api_organization = Blueprint("api_organization", __name__)
 
 
 @api_organization.route("/", methods=["GET"])
-def get_all_organization():
+def get_organizations():
     payload = get_jwt()
     role = payload.get("role")
     om = OrganizationModel()
     try:
-        result = om.get_all_organization(role=role)
+        result = om.get_organizations(role=role)
         if result is None:
             abort(404, description="Organisaties niet gevonden")
         return jsonify({
@@ -48,13 +48,13 @@ def get_organization(organization_id):
         abort(500)
 
 @api_organization.route("/", methods=["POST"])
-def add_organization():
+def create_organization():
     payload = get_jwt()
     role = payload.get("role")
     om = OrganizationModel()
     try:
         data = request.json
-        organization_id = om.add_organization(data=data, role=role)
+        organization_id = om.create_organization(data=data, role=role)
         new_organization = om.get_organization(organization_id=organization_id, role=role)
         if new_organization:
             return jsonify({
@@ -67,6 +67,7 @@ def add_organization():
     except Exception as e:
         print(e)
         abort(500)
+
 
 @api_organization.route("/<organization_id>", methods=["PATCH"])
 def update_organization(organization_id):

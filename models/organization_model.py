@@ -30,7 +30,17 @@ class OrganizationModel(Model):
             return self.fetch_one(query, organization_id)
         return None
 
-    def get_all_organization(self, **kwargs):
+
+    def get_organization_id_by_email(self, **kwargs):
+        user_email = kwargs.get("user_email")
+        query = """
+                    SELECT organisatie_id
+                    FROM organisaties
+                    WHERE email = ?;
+                    """
+        return self.fetch_result_org_id(query, user_email)
+
+    def get_organizations(self, **kwargs):
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
 
@@ -59,7 +69,7 @@ class OrganizationModel(Model):
             return self.fetch_all(query)
         return None
 
-    def add_organization(self, **kwargs):
+    def create_organization(self, **kwargs):
         role = kwargs.get("role")
         name = kwargs.get("name")
         type = kwargs.get("type")
