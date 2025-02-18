@@ -26,11 +26,9 @@ class OrganizationModel(Model):
         return self.fetch_one(query, organization_id)
 
     def get_all_organization(self, **kwargs):
-        role = kwargs.get("role")
         search_term = kwargs.get("search_term")
-
-        if role != "admin":
-            return None
+        sort_by = kwargs.get("sort_by")
+        order = kwargs.get("order")
         
         query = """
         SELECT *
@@ -53,7 +51,13 @@ class OrganizationModel(Model):
             )
             """
             args = [f"%{search_term}%"] * 10
+
+        if sort_by:
+            query += f"ORDER BY {sort_by} {order}"
+                
+        if args:
             return self.fetch_all(query, *args)
+            
         return self.fetch_all(query)
         
     def create_organization(self, data):

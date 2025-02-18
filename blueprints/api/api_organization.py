@@ -12,11 +12,16 @@ def get_all_organization():
     payload = get_jwt()
     role = payload.get("role")
     
+    if role != "admin":
+        abort(401, description="U kunt geen overzicht krijgen van alle organisaties")
+        
     search_term = request.args.get("zoekterm")
+    sort_by = request.args.get("sorteer_op")
+    order = request.args.get("volgorde")
     
     try:
         om = OrganizationModel()
-        result = om.get_all_organization(role=role, search_term=search_term)
+        result = om.get_all_organization(search_term=search_term, sort_by=sort_by, order=order)
         if result:
             return {
                 "success": True,
@@ -32,14 +37,14 @@ def get_all_organization():
 
 @api_organization.route("/<organization_id>", methods=["GET"])
 def get_organization(organization_id):
-    organization_id_requester = get_jwt_identity()
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
     
     if role != "organisatie" or role != "admin":
         abort(401, description="U kunt geen gegevens van deze organisatie ophalen.")
         
-    if role == "organisatie" and organization_id_requester != organization_id:
+    if role == "organisatie" and id != organization_id:
         abort(401, description="U kunt geen gegevens van deze organisatie ophalen.")
     
     try:
@@ -80,7 +85,7 @@ def create_organization():
 
 @api_organization.route("/<organization_id>", methods=["PUT"])
 def update_organization(organization_id):
-    organization_id_requester = get_jwt_identity()
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
     
@@ -89,7 +94,7 @@ def update_organization(organization_id):
     if role != "organisatie":
         abort(401, description="U kunt geen organisaties wijzigen")
         
-    if organization_id_requester != organization_id:
+    if id != organization_id:
         abort(401, description="U kunt geen andere organisaties wijzigen :)")
         
     try:
@@ -109,14 +114,14 @@ def update_organization(organization_id):
 
 @api_organization.route("/<organization_id>", methods=["DELETE"])
 def delete_organization(organization_id):
-    organization_id_requester = get_jwt_identity()
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
     
     if role != "organisatie":
         abort(401, description="U kunt geen organisaties verwijderen")
         
-    if organization_id != organization_id_requester:
+    if id != organization_id:
         abort(401, description="U kunt geen andere organisaties verwijderen :)")
            
     try:

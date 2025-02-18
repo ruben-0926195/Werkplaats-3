@@ -46,16 +46,14 @@ def create_user():
     try:
         um = UserModel()
         resp = um.create_user(**user_data)
-
-        if not resp:
-            return abort(500, description="Registratie mislukt")
-
-        return {
-            "success": True,
-            "message": "Registratie succesvol"
-        }, 200
+        if resp:
+            return {
+                "success": True,
+                "message": "Registratie succesvol"
+            }, 200
+        abort(500, description="Registratie mislukt")
     except Exception as e:
-        return abort(500, description=f"Registratie mislukt, ${e}")
+        abort(500, description=f"Registratie mislukt, ${e}")
 
 @api_user.route("/<user_id>", methods=["PATCH"])
 def update_user(user_id):

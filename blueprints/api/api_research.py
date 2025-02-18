@@ -19,13 +19,13 @@ def get_all_research():
     try:
         rm = ResearchModel()
         result = rm.get_all_research(id=id, role=role, search_term=search_term, sort_by=sort_by, order=order)
-        if result is None:
-            abort(404, description="Onderzoeken niet gevonden")
-        return jsonify({
-            "success": True,
-            "data": result,
-            "message": "Onderzoeken gevonden"
-        }), 200
+        if result:
+            return {
+                "success": True,
+                "data": result,
+                "message": "Onderzoeken gevonden"
+            }, 200
+        abort(404, description="Onderzoeken niet gevonden")
     except HTTPException as e:
         raise e     
     except Exception as e:
@@ -34,19 +34,20 @@ def get_all_research():
         
 @api_research.route("/<research_id>", methods=["GET"])
 def get_research(research_id):
-    user_email = get_jwt_identity()
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    rm = ResearchModel()
+    
     try:
-        result = rm.get_research(research_id=research_id, user_email=user_email, role=role)
-        if result is None:
-            abort(404, description="Onderzoek niet gevonden")
-        return jsonify({
-            "success": True,
-            "data": result,
-            "message": "Onderzoek gevonden"
-        }), 200
+        rm = ResearchModel()
+        result = rm.get_research(research_id=research_id, id=id, role=role)
+        if result:
+            return {
+                "success": True,
+                "data": result,
+                "message": "Onderzoek gevonden"
+        }, 200
+        abort(404, description="Onderzoek niet gevonden")
     except HTTPException as e:
         raise e     
     except Exception as e:
@@ -58,17 +59,21 @@ def create_research():
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    rm = ResearchModel()
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen onderzoeken aanmaken")
+        
     try:
+        rm = ResearchModel()
         data = request.json
-        research_id = rm.create_research(data=data)
-        new_research = rm.get_research(research_id=research_id, user_email=user_email, role=role)
-        if new_research:
-            return jsonify({
+        last_row_id = rm.create_research(data=data, id=id)
+        if last_row_id:
+            return {
                 "success": True,
-                "data": new_research,
+                "data": last_row_id,
                 "message": "Onderzoek toegevoegd"
-            }), 201
+            }, 201
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -84,14 +89,19 @@ def delete_research(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    rm = ResearchModel()
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen onderzoeken verwijderen")
+           
     try:
-        response = rm.delete_research(research_id=research_id, role=role)
+        rm = ResearchModel()
+        response = rm.delete_research(research_id=research_id, id=id)
         if response:
-            return jsonify({
+            return {
                 "success": True,
                 "message": "Onderzoek verwijderd"
-            }), 201
+            }, 201
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:

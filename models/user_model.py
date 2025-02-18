@@ -29,8 +29,12 @@ class UserModel(Model):
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         
-        success, user_id = self.insert_one_return_id(query, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
-        if not success:
+        user_id = self.insert_one(query,
+                                  email, wachtwoord, voornaam, tussenvoegsel, achternaam,
+                                  geboortedatum, geslacht, postcode, telefoonnummer, introductie,
+                                  hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd,
+                                  email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
+        if user_id is None:
             return False
         
         # link user to beperkingen
@@ -39,8 +43,8 @@ class UserModel(Model):
         VALUES (?, ?)
         """
         for beperking in beperkingen:
-            resp = self.insert_one(query, user_id, beperking)
-            if not resp:
+            lrid = self.insert_one(query, user_id, beperking)
+            if lrid is None:
                 return False
         return True
     
