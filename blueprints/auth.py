@@ -41,8 +41,9 @@ def login():
             elif org["status"].lower() == "afgekeurd":
                 abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder.")
             else:
+                org_id = org["organisatie_id"]
                 access_token = create_access_token(
-                    identity=org["organisatie_id"],
+                    identity=org_id,
                     additional_claims={"role":role}
                     )
                 
@@ -67,11 +68,12 @@ def login():
             elif user["status"].lower() == "afgekeurd":
                 abort(403, description="Uw registratie is afgekeurd door een beheerder.")
             else:
+                user_id = user["gebruiker_id"]
                 user_role = "admin" if user["beheerder"] else "ervaringsdeskundige"
                 redirect = "/admin/" if user_role == "admin" else "/gebruiker/"
                     
                 access_token = create_access_token(
-                    identity=user["gebruiker_id"],
+                    identity=user_id,
                     additional_claims={"role": user_role}
                     )
  

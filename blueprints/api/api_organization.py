@@ -49,19 +49,17 @@ def get_organization(organization_id):
 
 @api_organization.route("/", methods=["POST"])
 def create_organization():
-    payload = get_jwt()
-    role = payload.get("role")
-    om = OrganizationModel()
+    data = request.get_json()
+    
     try:
-        data = request.json
-        organization_id = om.create_organization(data=data, role=role)
-        new_organization = om.get_organization(organization_id=organization_id, role=role)
-        if new_organization:
-            return jsonify({
+        om = OrganizationModel()
+        last_row_id = om.create_organization(data)
+        if last_row_id:
+            return {
                 "success": True,
-                "data": new_organization,
-                "message": "Organisatie toegevoegd"
-            }), 201
+                "data": last_row_id,
+                "message": "Organisatie succesvol registreerd"
+            }, 201
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -74,6 +72,7 @@ def update_organization(organization_id):
     payload = get_jwt()
     organization_id_requester = get_jwt_identity()
     role = payload.get("role")
+    data = request.get_json()
     
     if role != "organisatie":
         abort(401, description="U kunt geen organisaties verwijderen")
@@ -81,17 +80,15 @@ def update_organization(organization_id):
     if organization_id != organization_id_requester:
         abort(401, description="U kunt geen andere organisaties verwijderen :)")
         
-    om = OrganizationModel()
     try:
-        data = request.json
-        updated = om.update_organization(organization_id=organization_id, data=data, role=role)
-        if not updated:
-            abort(404, description="Organisatie niet gevonden of niet bijgewerkt")
-        return jsonify({
+        om = OrganizationModel()
+        rowcount = om.update_organization(organization_id, data)
+        if rowcount:
+            return {
             "success": True,
-            "data": updated,
-            "message": "Organisatie bijgewerkt"
-        }), 200
+            "message": "Wijzigingen voor uw organisatie zijn opgeslagen"
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:

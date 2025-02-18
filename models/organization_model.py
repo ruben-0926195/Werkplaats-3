@@ -59,16 +59,16 @@ class OrganizationModel(Model):
             return self.fetch_all(query)
         return None
 
-    def create_organization(self, **kwargs):
-        name = kwargs.get("name")
-        type = kwargs.get("type")
-        website = kwargs.get("website")
-        description = kwargs.get("description")
-        contact = kwargs.get("contact")
-        email = kwargs.get("email")
-        password = kwargs.get("password")
-        number = kwargs.get("number")
-        details = kwargs.get("details")
+    def create_organization(self, data):
+        name = data.get("name")
+        type = data.get("type")
+        website = data.get("website")
+        description = data.get("description")
+        contact = data.get("contact")
+        email = data.get("email")
+        password = data.get("password")
+        number = data.get("number")
+        details = data.get("details")
         status = "Nieuw"
 
         query = """
@@ -88,11 +88,7 @@ class OrganizationModel(Model):
         return self.insert_one(query, name, type, website, website, description, contact,
                                 email, hash_plain_text(password), number, details, status)
 
-    def update_organization(self, **kwargs):
-        organization_id = kwargs.get("organization_id")
-        role = kwargs.get("role")
-        data = kwargs.get("data", {})
-
+    def update_organization(self, organization_id, data):
         name = data.get("name")
         type = data.get("type")
         website = data.get("website")
@@ -103,26 +99,24 @@ class OrganizationModel(Model):
         number = data.get("number")
         details = data.get("details")
 
-        if role == "organisatie":
-            query = """
-                        UPDATE organisaties
-                        SET 
-                        organisatie_naam = ?,
-                        organisatie_type = ?, 
-                        website = ?, 
-                        beschrijving = ?, 
-                        contactpersoon = ?, 
-                        email = ?, 
-                        wachtwoord = ?, 
-                        telefoonnummer = ?,
-                        overige_details = ?
-                        WHERE organisatie_id = ?;
-                    """
-            params = (
-                name, type, website, description, contact, email, hash_plain_text(password), number, details, organization_id
-            )
-            return self.update(query, params)
-        return None
+        query = """
+                    UPDATE organisaties
+                    SET 
+                    organisatie_naam = ?,
+                    organisatie_type = ?, 
+                    website = ?, 
+                    beschrijving = ?, 
+                    contactpersoon = ?, 
+                    email = ?, 
+                    wachtwoord = ?, 
+                    telefoonnummer = ?,
+                    overige_details = ?
+                    WHERE organisatie_id = ?;
+                """
+        params = (
+            name, type, website, description, contact, email, hash_plain_text(password), number, details, organization_id
+        )
+        return self.update(query, params)
 
     def delete_organization(self, organization_id):
         query = """
