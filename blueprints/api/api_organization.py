@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, abort
 from models.organization_model import OrganizationModel
 from werkzeug.exceptions import HTTPException
-from flask_jwt_extended import get_jwt
+from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
 api_organization = Blueprint("api_organization", __name__)
@@ -72,7 +72,15 @@ def create_organization():
 @api_organization.route("/<organization_id>", methods=["PATCH"])
 def update_organization(organization_id):
     payload = get_jwt()
+    organization_id_requester = get_jwt_identity()
     role = payload.get("role")
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen organisaties verwijderen")
+        
+    if organization_id != organization_id_requester:
+        abort(401, description="U kunt geen andere organisaties verwijderen :)")
+        
     om = OrganizationModel()
     try:
         data = request.json
@@ -93,16 +101,24 @@ def update_organization(organization_id):
 @api_organization.route("/<organization_id>", methods=["DELETE"])
 def delete_organization(organization_id):
     payload = get_jwt()
+    organization_id_requester = get_jwt_identity()
     role = payload.get("role")
-    om = OrganizationModel()
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen organisaties verwijderen")
+        
+    if organization_id != organization_id_requester:
+        abort(401, description="U kunt geen andere organisaties verwijderen :)")
+           
     try:
-        deleted = om.delete_organization(organization_id=organization_id, role=role)
-        if not deleted:
-            abort(404, description="Organisatie niet gevonden of niet verwijderd")
-        return jsonify({
+        om = OrganizationModel()
+        rowcount = om.delete_organization(organization_id)
+        if rowcount:
+            return {
             "success": True,
             "message": "Organisatie verwijderd"
-        }), 200
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:

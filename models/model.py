@@ -52,27 +52,21 @@ class Model:
             self.__conn = None
         
 # Create
-    def insert_one(self, query: str, *args) -> bool:
-        cursor = self.__query_one(query, *args)
-        if cursor:
-            self.__close_db_connection()
-            return True
-        return False
-    
-    def insert_one_return_id(self, query: str, *args) -> bool|int:
+    def insert_one(self, query: str, *args) -> int|None:
         cursor = self.__query_one(query, *args)
         if cursor:
             last_row_id = cursor.lastrowid
             self.__close_db_connection()
-            return True, last_row_id
-        return False, None
+            return last_row_id
+        return None
     
-    def insert_many(self, query: str, *args) -> bool:
+    def insert_many(self, query: str, *args) -> int|None:
         cursor = self.__query_many(query, *args)
         if cursor:
+            rowcount = cursor.rowcount
             self.__close_db_connection()
-            return True
-        return False
+            return rowcount
+        return None
     
 # Read   
     def fetch_one(self, query: str, *args) -> dict|None:
@@ -81,14 +75,6 @@ class Model:
             row = cursor.fetchone()
             self.__close_db_connection()
             return dict(row) if row else None
-        return None
-
-    def fetch_result_org_id(self, query: str, *args) -> int | None:
-        cursor = self.__query_one(query, *args)
-        if cursor:
-            row = cursor.fetchone()
-            self.__close_db_connection()
-            return row['organisatie_id'] if row else None
         return None
 
     def fetch_all(self, query: str, *args) -> list[dict]|list:
@@ -100,17 +86,19 @@ class Model:
         return []
 
 # Update
-    def update(self, query: str, *args) -> bool:
+    def update(self, query: str, *args) -> int|None:
         cursor = self.__query_one(query, *args)
         if cursor:
+            rowcount = cursor.rowcount
             self.__close_db_connection()
-            return True
-        return False
+            return rowcount
+        return None
 
 # Delete
-    def delete(self, query: str, *args) -> bool:
+    def delete(self, query: str, *args) -> int|None:
         cursor = self.__query_one(query, *args)
         if cursor:
+            rowcount = cursor.rowcount
             self.__close_db_connection()
-            return True
-        return False
+            return rowcount
+        return None
