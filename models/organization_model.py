@@ -17,48 +17,45 @@ class OrganizationModel(Model):
                 return result
         return None
 
-    def get_organization(self, **kwargs):
-        organization_id = kwargs.get("organization_id")
-        role = kwargs.get("role")
-
-        if role == "admin" or role == "organisatie":
-            query = """
-            SELECT *
-            FROM organisaties
-            WHERE organisatie_id = ?;
-            """
-            return self.fetch_one(query, organization_id)
-        return None
+    def get_organization(self, organization_id):
+        query = """
+        SELECT *
+        FROM organisaties
+        WHERE organisatie_id = ?;
+        """
+        return self.fetch_one(query, organization_id)
 
     def get_all_organization(self, **kwargs):
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
 
-        if role == "admin":
-            query = """
-            SELECT *
-            FROM organisaties
+        if role != "admin":
+            return None
+        
+        query = """
+        SELECT *
+        FROM organisaties
+        """
+        
+        if search_term:
+            query += """
+            WHERE (
+                LOWER(organisatie_id) LIKE LOWER(?)
+                OR LOWER(organisatie_naam) LIKE LOWER(?)
+                OR LOWER(organisatie_type) LIKE LOWER(?)
+                OR LOWER(website) LIKE LOWER(?)
+                OR LOWER(beschrijving) LIKE LOWER(?)
+                OR LOWER(contactpersoon) LIKE LOWER(?)
+                OR LOWER(email) LIKE LOWER(?)
+                OR LOWER(telefoonnummer) LIKE LOWER(?)
+                OR LOWER(overige_details) LIKE LOWER(?)
+                OR LOWER(status) LIKE LOWER(?)
+            )
             """
-            if search_term:
-                query += """
-                WHERE (
-                    LOWER(organisatie_id) LIKE LOWER(?)
-                    OR LOWER(organisatie_naam) LIKE LOWER(?)
-                    OR LOWER(organisatie_type) LIKE LOWER(?)
-                    OR LOWER(website) LIKE LOWER(?)
-                    OR LOWER(beschrijving) LIKE LOWER(?)
-                    OR LOWER(contactpersoon) LIKE LOWER(?)
-                    OR LOWER(email) LIKE LOWER(?)
-                    OR LOWER(telefoonnummer) LIKE LOWER(?)
-                    OR LOWER(overige_details) LIKE LOWER(?)
-                    OR LOWER(status) LIKE LOWER(?)
-                )
-                """
-                args = [f"%{search_term}%"] * 10
-                return self.fetch_all(query, *args)
-            return self.fetch_all(query)
-        return None
-
+            args = [f"%{search_term}%"] * 10
+            return self.fetch_all(query, *args)
+        return self.fetch_all(query)
+        
     def create_organization(self, data):
         name = data.get("name")
         type = data.get("type")
@@ -85,8 +82,9 @@ class OrganizationModel(Model):
                     status)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                 """
-        return self.insert_one(query, name, type, website, website, description, contact,
-                                email, hash_plain_text(password), number, details, status)
+        return self.insert_one(query, 
+                               name, type, website, description, contact, 
+                               email, hash_plain_text(password), number, details, status)
 
     def update_organization(self, organization_id, data):
         name = data.get("name")
@@ -113,10 +111,9 @@ class OrganizationModel(Model):
                     overige_details = ?
                     WHERE organisatie_id = ?;
                 """
-        params = (
-            name, type, website, description, contact, email, hash_plain_text(password), number, details, organization_id
-        )
-        return self.update(query, params)
+        return self.update(query, 
+                           name, type, website, description, contact, 
+                           email, hash_plain_text(password), number, details, organization_id)
 
     def delete_organization(self, organization_id):
         query = """

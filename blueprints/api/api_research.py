@@ -8,15 +8,17 @@ api_research = Blueprint('api_research', __name__)
 
 @api_research.route("/", methods=["GET"])
 def get_all_research():
-    user_email = get_jwt_identity()
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
+    
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde")
-    rm = ResearchModel()
+    
     try:
-        result = rm.get_all_research(user_email=user_email, role=role, search_term=search_term, sort_by=sort_by, order=order)
+        rm = ResearchModel()
+        result = rm.get_all_research(id=id, role=role, search_term=search_term, sort_by=sort_by, order=order)
         if result is None:
             abort(404, description="Onderzoeken niet gevonden")
         return jsonify({
@@ -53,13 +55,13 @@ def get_research(research_id):
 
 @api_research.route("/", methods=["POST"])
 def create_research():
-    user_email = get_jwt_identity()
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
     rm = ResearchModel()
     try:
         data = request.json
-        research_id = rm.create_research(data=data, user_email=user_email, role=role)
+        research_id = rm.create_research(data=data)
         new_research = rm.get_research(research_id=research_id, user_email=user_email, role=role)
         if new_research:
             return jsonify({
@@ -79,6 +81,7 @@ def update_research(research_id):
 
 @api_research.route("/<research_id>", methods=["DELETE"])
 def delete_research(research_id):
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
     rm = ResearchModel()

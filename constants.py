@@ -24,6 +24,10 @@ COMPONENTS_ROUTES = {
 }
 
 PROTECTED_API_ROUTES = {
+    "api_user.get_all_user",
+    "api_user.get_user",
+    "api_user.update_user",
+    "api_user.delete_user",
     "api_organization.get_all_organization",
     "api_organization.get_organization",
     "api_organization.update_organization",
@@ -32,11 +36,7 @@ PROTECTED_API_ROUTES = {
     "api_research.get_research",
     "api_research.create_research",
     "api_research.update_research",
-    "api_research.delete_research",
-    "api_user.get_all_user",
-    "api_user.get_user",
-    "api_user.update_user",
-    "api_user.delete_user"
+    "api_research.delete_research"
 }
 
 PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES

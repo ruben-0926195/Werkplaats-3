@@ -45,7 +45,7 @@ class ResearchModel(Model):
             return self.fetch_one(query, user_email, research_id)
 
     def get_all_research(self, **kwargs):
-        user_email = kwargs.get("user_email")
+        id = kwargs.get("id")
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
         sort_by = kwargs.get("sort_by")
@@ -56,8 +56,7 @@ class ResearchModel(Model):
             SELECT oz.*
             FROM onderzoeken oz
             """
-            if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
+            
             if search_term:
                 query += """
                 WHERE (
@@ -75,7 +74,13 @@ class ResearchModel(Model):
                 )
                 """
                 args = [f"%{search_term}%"] * 11
+                
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
+                
+            if args:
                 return self.fetch_all(query, *args)
+            
             return self.fetch_all(query)
         
         if role == "organisatie":
@@ -83,11 +88,10 @@ class ResearchModel(Model):
             SELECT oz.*
             FROM onderzoeken AS oz
             INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
-            WHERE org.email = ?
+            WHERE org.organisatie_id = ?
             """
-            if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
-            args = [user_email]
+
+            args = [id]
             if search_term:
                 query += """
                 AND (
@@ -105,8 +109,11 @@ class ResearchModel(Model):
                 )
                 """
                 args.extend([f"%{search_term}%"] * 11)
-                return self.fetch_all(query, *args)
-            return self.fetch_all(query, user_email)
+                
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
+                
+            return self.fetch_all(query, *args)
         
         if role == "ervaringsdeskundige":
             query = """
@@ -115,15 +122,14 @@ class ResearchModel(Model):
             INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
-            WHERE g.email = ?
+            WHERE g.gebruiker_id = ?
             AND oz.status = 'Goedgekeurd'
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking 
             """
-            if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
-            args = [user_email]
+            
+            args = [id]
             if search_term:
                 query += """
                 AND (
@@ -137,13 +143,13 @@ class ResearchModel(Model):
                 )
                 """
                 args.extend([f"%{search_term}%"] * 7)
-                return self.fetch_all(query, *args)
-            return self.fetch_all(query, user_email)
+            
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
+                
+            return self.fetch_all(query, *args)
 
     def create_research(self, **kwargs):
-        user_email = kwargs.get("user_email")
-        role = kwargs.get("role")
-
         data = kwargs.get('data', {})
 
         title = data.get('title')
