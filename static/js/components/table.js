@@ -1,16 +1,10 @@
 // TODO:
-// - Table class
-// - dynamic table data
-// - dynamic sorting
-// - dynamic search
 // - dynamic filters
 // - dynamic table pagination
-// - dynamic table row actions
-// - dynamic view click row event
 
 class Table {
     constructor(tableSection) {
-        this.tableSection = tableSection;
+        // this.tableSection = tableSection;
         this.table = tableSection.querySelector('table');
         this.tableHeader = tableSection.querySelector('thead');
         this.tableBody = tableSection.querySelector('tbody');
@@ -19,6 +13,7 @@ class Table {
 
         this.apiEndpoint = tableSection.dataset.endpoint;
         this.params = tableSection.dataset.params;
+        this.placeholder = tableSection.dataset.placeholder;
         this.actions = JSON.parse(tableSection.dataset.actions || '[]');
         this.columnKeys = this.getColumnKeys();
         this.colSpan = this.columnKeys.length + (this.actions.length || 0);
@@ -26,7 +21,7 @@ class Table {
         this.searchValue = this?.searchInput?.value || '';
         this.currentColumn = '';
         this.currentOrder = '';
-        this.delay = Math.max(1000, tableSection.dataset.delay);
+        this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
         
         this.init();
     }
@@ -75,6 +70,7 @@ class Table {
         return this.actions.map(action => `
             <button 
                 class="btn ${action.class} action-btn" 
+                role="${action.role}"
                 data-action="${action.label}" 
                 data-id="${row[action.key]}">
                 <i class="${action.icon}"></i> ${action.label}
@@ -87,7 +83,7 @@ class Table {
         <tr>
             <td class="text-center py-5" colspan="${this.colSpan}">
                 <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
-                <p>Geen passende onderzoeken gevonden</p>
+                <p>Geen passende ${this.placeholder} gevonden</p>
             </td>
         </tr>`;
     }
@@ -97,7 +93,7 @@ class Table {
             <tr>
                 <td class="text-center py-5" colspan="${this.colSpan}">
                     <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
-                    <p>Er is iets fout gegaan bij het ophalen van de onderzoeken</p>
+                    <p>Er is iets fout gegaan bij het ophalen van de ${this.placeholder}</p>
                 </td>
             </tr>`;
     }

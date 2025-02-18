@@ -7,16 +7,17 @@
 {% block title %}Dashboard{% endblock %}
 {% block body %}
   <main>
-    <!-- {% include "components/navbar.html" %} -->
+     {% include "components/navbar.html" %}
 
     {{ table(
       title="Onderzoeken",
-      type="onderzoeken",
+      id="onderzoeken",
+      placeholder="onderzoeken",
       endpoint="researches",
       params="",
       delay=5000,
       has_search=True,
-      has_filters=False,
+      has_filters=True,
       has_pagination=False,
       headers=[
         {'key': 'titel', 'label': 'Titel', 'sortable': True},
@@ -26,16 +27,18 @@
         {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
       ],
       actions=[
-        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap'},
-        {'key': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap'}
+        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
+        {'key': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap', 'role': 'button'}
       ],
     ) }}
 
     {{ table(
       title="Inschrijvingen",
-      type="onderzoeken_test",
+      id="inschrijvingen",
+      placeholder="inschrijvingen",
       endpoint="researches",
       params="",
+      delay=5000,
       has_search=True,
       has_filters=True,
       has_pagination=True,
