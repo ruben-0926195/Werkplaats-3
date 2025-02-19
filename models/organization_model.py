@@ -17,18 +17,7 @@ class OrganizationModel(Model):
                 return result
         return None
 
-    def get_organization(self, organization_id):
-        query = """
-        SELECT *
-        FROM organisaties
-        WHERE organisatie_id = ?;
-        """
-        return self.fetch_one(query, organization_id)
-
-    def get_all_organization(self, **kwargs):
-        search_term = kwargs.get("search_term")
-        sort_by = kwargs.get("sort_by")
-        order = kwargs.get("order")
+    def get_all_organization(self, search_term, sort_by, order):
         args = None
         
         query = """
@@ -60,7 +49,15 @@ class OrganizationModel(Model):
             return self.fetch_all(query, *args)
             
         return self.fetch_all(query)
-        
+       
+    def get_organization(self, organization_id):
+        query = """
+        SELECT *
+        FROM organisaties
+        WHERE organisatie_id = ?;
+        """
+        return self.fetch_one(query, organization_id)
+     
     def create_organization(self, data):
         name = data.get("name")
         type = data.get("type")
@@ -74,19 +71,19 @@ class OrganizationModel(Model):
         status = "Nieuw"
 
         query = """
-                    INSERT INTO organisaties 
-                    (organisatie_naam, 
-                    organisatie_type, 
-                    website, 
-                    beschrijving, 
-                    contactpersoon, 
-                    email, 
-                    wachtwoord, 
-                    telefoonnummer, 
-                    overige_details, 
-                    status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-                """
+        INSERT INTO organisaties 
+        (organisatie_naam, 
+        organisatie_type, 
+        website, 
+        beschrijving, 
+        contactpersoon, 
+        email, 
+        wachtwoord, 
+        telefoonnummer, 
+        overige_details, 
+        status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """
         return self.insert_one(query, 
                                name, type, website, description, contact, 
                                email, hash_plain_text(password), number, details, status)
@@ -101,24 +98,26 @@ class OrganizationModel(Model):
         password = data.get("password")
         number = data.get("number")
         details = data.get("details")
+        status = "Goedgekeurd"
 
         query = """
-                    UPDATE organisaties
-                    SET 
-                    organisatie_naam = ?,
-                    organisatie_type = ?, 
-                    website = ?, 
-                    beschrijving = ?, 
-                    contactpersoon = ?, 
-                    email = ?, 
-                    wachtwoord = ?, 
-                    telefoonnummer = ?,
-                    overige_details = ?
-                    WHERE organisatie_id = ?;
-                """
+        UPDATE organisaties
+        SET 
+        organisatie_naam = ?,
+        organisatie_type = ?, 
+        website = ?, 
+        beschrijving = ?, 
+        contactpersoon = ?, 
+        email = ?, 
+        wachtwoord = ?, 
+        telefoonnummer = ?,
+        overige_details = ?,
+        status = ?
+        WHERE organisatie_id = ?;
+        """
         return self.update(query, 
                            name, type, website, description, contact, 
-                           email, hash_plain_text(password), number, details, organization_id)
+                           email, hash_plain_text(password), number, details, status, organization_id)
 
     def delete_organization(self, organization_id):
         query = """

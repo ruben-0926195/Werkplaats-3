@@ -21,7 +21,7 @@ def get_all_organization():
     
     try:
         om = OrganizationModel()
-        result = om.get_all_organization(search_term=search_term, sort_by=sort_by, order=order)
+        result = om.get_all_organization(search_term, sort_by, order)
         if result:
             return {
                 "success": True,

@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, request, jsonify
+from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
@@ -18,7 +18,11 @@ def get_all_research():
     
     try:
         rm = ResearchModel()
-        result = rm.get_all_research(id=id, role=role, search_term=search_term, sort_by=sort_by, order=order)
+        result = rm.get_all_research(id=id,
+                                     role=role,
+                                     search_term=search_term,
+                                     sort_by=sort_by,
+                                     order=order)
         if result:
             return {
                 "success": True,
@@ -40,13 +44,13 @@ def get_research(research_id):
     
     try:
         rm = ResearchModel()
-        result = rm.get_research(research_id=research_id, id=id, role=role)
+        result = rm.get_research(research_id, id, role)
         if result:
             return {
                 "success": True,
                 "data": result,
                 "message": "Onderzoek gevonden"
-        }, 200
+            }, 200
         abort(404, description="Onderzoek niet gevonden")
     except HTTPException as e:
         raise e     
@@ -83,7 +87,31 @@ def create_research():
 
 @api_research.route("/<research_id>", methods=["PUT"])
 def update_research(research_id):
-    pass
+    id = get_jwt_identity()
+    payload = get_jwt()
+    role = payload.get("role")
+    
+    data = request.get_json()
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen onderzoeken wijzigen")
+        
+    try:
+        rm = ResearchModel()
+        rowcount = rm.update_research(data=data,
+                                      research_id=research_id,
+                                      id=id)
+        if rowcount:
+            return {
+                "success": True,
+                "message": "Wijzigingen voor dit onderzoek zijn opgeslagen"
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)
 
 @api_research.route("/<research_id>", methods=["DELETE"])
 def delete_research(research_id):
@@ -96,7 +124,7 @@ def delete_research(research_id):
            
     try:
         rm = ResearchModel()
-        response = rm.delete_research(research_id=research_id, id=id)
+        response = rm.delete_research(research_id, id)
         if response:
             return {
                 "success": True,
