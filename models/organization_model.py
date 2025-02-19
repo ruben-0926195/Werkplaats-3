@@ -29,6 +29,7 @@ class OrganizationModel(Model):
         search_term = kwargs.get("search_term")
         sort_by = kwargs.get("sort_by")
         order = kwargs.get("order")
+        args = None
         
         query = """
         SELECT *

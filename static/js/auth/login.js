@@ -37,7 +37,7 @@
                 document.querySelector('#floatingInput').value = '';
                 document.querySelector('#floatingPassword').value = '';
                 window.location.href = data.redirect;
-            } else if (data.message !== message_401 || data.message !== custom_message_401){
+            } else if (data.message !== message_401 && data.message !== custom_message_401){
                 displayAuthMessage(data.message || 'Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
                 form.classList.remove('was-validated');
             } else {
@@ -47,7 +47,7 @@
             }
         } catch (error) {
             console.error('Error:', error);
-            displayLoginErrorMessage('Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
+            displayAuthMessage('Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
         }
     }
 

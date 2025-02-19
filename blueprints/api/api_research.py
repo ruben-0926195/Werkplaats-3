@@ -60,12 +60,13 @@ def create_research():
     payload = get_jwt()
     role = payload.get("role")
     
+    data = request.get_json()
+    
     if role != "organisatie":
         abort(401, description="U kunt geen onderzoeken aanmaken")
         
     try:
         rm = ResearchModel()
-        data = request.json
         last_row_id = rm.create_research(data=data, id=id)
         if last_row_id:
             return {
