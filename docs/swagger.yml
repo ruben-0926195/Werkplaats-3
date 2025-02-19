@@ -337,7 +337,7 @@ paths:
                 type: "null"
                 example: null
 
-  /api/users/<user_id>:
+  /api/users/{user_id}:
     get:
       tags:
         - "Users"
@@ -546,7 +546,7 @@ paths:
                 type: "null"
                 example: null
 
-  /api/organizations/<organization_id>:
+  /api/organizations/{organization_id}:
     get:
       tags:
         - "Organizations"
@@ -775,7 +775,7 @@ paths:
                 type: "null"
                 example: null
 
-  /api/researches/<research_id>:
+  /api/researches/{research_id}:
     get:
       tags:
         - "Researches"

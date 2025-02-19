@@ -2,9 +2,8 @@ from flask import Blueprint, render_template, request, url_for, abort, make_resp
 from models.user_model import UserModel
 from models.disability_model import DisabilityModel
 from models.organization_model import OrganizationModel
-from models.jwt_model import JWTModel
 from constants import ROLES
-from flask_jwt_extended import create_access_token, get_jwt, set_access_cookies, unset_access_cookies, jwt_required
+from flask_jwt_extended import create_access_token, set_access_cookies, unset_access_cookies, jwt_required
 from werkzeug.exceptions import HTTPException
 
 
@@ -95,25 +94,13 @@ def login():
 @authorization.route("/logout")
 @jwt_required()
 def logout():
-    response = {
+    response = jsonify({
         "success": True,
         "message": "U bent succesvol uitgelogd",
         "redirect": url_for("authorization.login")
-    }
+    })
     
-    try:
-        payload = get_jwt()
-        jti = payload.get("jti")
-        if jti:
-            jwtm = JWTModel()
-            jwtm.add_to_blacklist(jti)
-            unset_access_cookies(jsonify(response))
-    except RuntimeError:
-        pass
-    except Exception as e:
-        print(e)
-        pass
-    
+    unset_access_cookies(response)
     return response, 200 
   
 @authorization.route('/registreren/')
