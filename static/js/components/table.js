@@ -31,6 +31,11 @@ class Table {
         this.searchInput?.addEventListener('input', () => this.handleSearchChange());
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
+            column.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    this.handleSortingChange(column);
+                }
+            });
         });
 
         setInterval(() => {
@@ -80,20 +85,20 @@ class Table {
 
     renderEmptyTable() {
         this.tableBody.innerHTML = `
-        <tr>
+        <tr aria-live="polite">
             <td class="text-center py-5" colspan="${this.colSpan}">
                 <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
-                <p>Geen passende ${this.placeholder} gevonden</p>
+                <p class="no-results-message" role="alert" >Geen passende ${this.placeholder} gevonden</p>
             </td>
         </tr>`;
     }
 
     renderErrorTable() {
         this.tableBody.innerHTML = `
-            <tr>
+            <tr aria-live="polite">
                 <td class="text-center py-5" colspan="${this.colSpan}">
                     <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
-                    <p>Er is iets fout gegaan bij het ophalen van de ${this.placeholder}</p>
+                    <p class="error-message" role="alert" >Er is iets fout gegaan bij het ophalen van de ${this.placeholder}</p>
                 </td>
             </tr>`;
     }
@@ -106,13 +111,13 @@ class Table {
         // reset all columns orders
         this.sortableColumns.forEach(column => {
             column.setAttribute('data-order', 'none');
-            column.removeAttribute('aria-sort');
-            
+            column.setAttribute('aria-sort', 'none');
         });
 
         // set order current column
+        let ariaSort = this.currentOrder === 'asc' ? 'ascending' : 'descending';
+        column.setAttribute('aria-sort', ariaSort);
         column.setAttribute('data-order', this.currentOrder);
-        column.setAttribute('aria-sort', this.currentOrder);
     }
 
     handleSearchChange() {

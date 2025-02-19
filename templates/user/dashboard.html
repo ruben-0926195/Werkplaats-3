@@ -18,13 +18,13 @@
       delay=5000,
       has_search=True,
       has_filters=True,
-      has_pagination=False,
+      has_pagination=True,
       headers=[
         {'key': 'titel', 'label': 'Titel', 'sortable': True},
         {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
         {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
         {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
-        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
+        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': True},
       ],
       actions=[
         {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
