@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, abort, render_template
+from flask import Blueprint, request, abort
 from models.organization_model import OrganizationModel
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity
@@ -8,19 +8,27 @@ api_organization = Blueprint("api_organization", __name__)
 
 
 @api_organization.route("/", methods=["GET"])
-def get_organizations():
+def get_all_organization():
     payload = get_jwt()
     role = payload.get("role")
-    om = OrganizationModel()
+    
+    if role != "admin":
+        abort(401, description="U kunt geen overzicht krijgen van alle organisaties")
+        
+    search_term = request.args.get("zoekterm")
+    sort_by = request.args.get("sorteer_op")
+    order = request.args.get("volgorde", "ASC")
+    
     try:
-        result = om.get_organizations(role=role)
-        if result is None:
-            abort(404, description="Organisaties niet gevonden")
-        return jsonify({
-            "success": True,
-            "data": result,
-            "message": "Organisaties gevonden"
-        }), 200
+        om = OrganizationModel()
+        result = om.get_all_organization(search_term, sort_by, order)
+        if result:
+            return {
+                "success": True,
+                "data": result,
+                "message": "Organisaties gevonden"
+            }, 200
+        abort(404, description="Organisaties niet gevonden") 
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -29,18 +37,26 @@ def get_organizations():
 
 @api_organization.route("/<organization_id>", methods=["GET"])
 def get_organization(organization_id):
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    om = OrganizationModel()
+    
+    if role != "organisatie" and role != "admin":
+        abort(401, description="U kunt geen gegevens van deze organisatie ophalen.")
+        
+    if role == "organisatie" and id != int(organization_id):
+        abort(401, description="U kunt geen gegevens van deze organisatie ophalen.")
+    
     try:
-        result = om.get_organization(organization_id=organization_id, role=role)
-        if result is None:
-            abort(404, description="Organisatie niet gevonden")
-        return jsonify({
-            "success": True,
-            "data": result,
-            "message": "Organisatie gevonden"
-        }), 200
+        om = OrganizationModel()
+        result = om.get_organization(organization_id)
+        if result:
+            return {
+                "success": True,
+                "data": result,
+                "message": "Organisatie gevonden"
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -49,41 +65,47 @@ def get_organization(organization_id):
 
 @api_organization.route("/", methods=["POST"])
 def create_organization():
-    payload = get_jwt()
-    role = payload.get("role")
-    om = OrganizationModel()
+    data = request.get_json()
+    
     try:
-        data = request.json
-        organization_id = om.create_organization(data=data, role=role)
-        new_organization = om.get_organization(organization_id=organization_id, role=role)
-        if new_organization:
-            return jsonify({
+        om = OrganizationModel()
+        last_row_id = om.create_organization(data)
+        if last_row_id:
+            return {
                 "success": True,
-                "data": new_organization,
-                "message": "Organisatie toegevoegd"
-            }), 201
+                "data": last_row_id,
+                "message": "Organisatie succesvol registreerd"
+            }, 201
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:
         print(e)
         abort(500)
 
-
-@api_organization.route("/<organization_id>", methods=["PATCH"])
+@api_organization.route("/<organization_id>", methods=["PUT"])
 def update_organization(organization_id):
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    om = OrganizationModel()
+    
+    data = request.get_json()
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen organisaties wijzigen")
+        
+    if id != int(organization_id):
+        abort(401, description="U kunt geen andere organisaties wijzigen :)")
+        
     try:
-        data = request.json
-        updated = om.update_organization(organization_id=organization_id, data=data, role=role)
-        if not updated:
-            abort(404, description="Organisatie niet gevonden of niet bijgewerkt")
-        return jsonify({
-            "success": True,
-            "data": updated,
-            "message": "Organisatie bijgewerkt"
-        }), 200
+        om = OrganizationModel()
+        rowcount = om.update_organization(organization_id, data)
+        if rowcount:
+            return {
+                "success": True,
+                "message": "Wijzigingen voor uw organisatie zijn opgeslagen"
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -92,17 +114,25 @@ def update_organization(organization_id):
 
 @api_organization.route("/<organization_id>", methods=["DELETE"])
 def delete_organization(organization_id):
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    om = OrganizationModel()
+    
+    if role != "organisatie":
+        abort(401, description="U kunt geen organisaties verwijderen")
+        
+    if id != int(organization_id):
+        abort(401, description="U kunt geen andere organisaties verwijderen :)")
+           
     try:
-        deleted = om.delete_organization(organization_id=organization_id, role=role)
-        if not deleted:
-            abort(404, description="Organisatie niet gevonden of niet verwijderd")
-        return jsonify({
-            "success": True,
-            "message": "Organisatie verwijderd"
-        }), 200
+        om = OrganizationModel()
+        rowcount = om.delete_organization(organization_id)
+        if rowcount:
+            return {
+                "success": True,
+                "message": "Organisatie verwijderd"
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:

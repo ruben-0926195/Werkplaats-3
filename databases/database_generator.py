@@ -22,7 +22,6 @@ class WP2DatabaseGenerator:
         self.create_table_gebruikers()
         self.create_table_gebruiker_onderzoek()
         self.create_table_gebruiker_beperking()
-        self.create_table_jwt_blacklist()
         if self.create_initial_data:
             self.insert_beperkingen()
             self.insert_organisaties()
@@ -46,16 +45,16 @@ class WP2DatabaseGenerator:
         create_statement = """
         CREATE TABLE IF NOT EXISTS organisaties (
             organisatie_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            organisatie_naam TEXT,
-            organisatie_type TEXT,
-            website TEXT,
+            organisatie_naam TEXT UNIQUE NOT NULL,
+            organisatie_type TEXT  NOT NULL,
+            website TEXT UNIQUE,
             beschrijving TEXT,
-            contactpersoon TEXT,
-            email TEXT NOT NULL,
-            wachtwoord BLOB NOT NULL,
+            contactpersoon TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            wachtwoord TEXT NOT NULL,
             telefoonnummer TEXT,
             overige_details TEXT,
-            status TEXT         
+            status TEXT NOT NULL         
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -65,21 +64,21 @@ class WP2DatabaseGenerator:
         create_statement = """
         CREATE TABLE IF NOT EXISTS onderzoeken (
             onderzoek_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            titel TEXT NOT NULL,
-            status TEXT,
+            titel TEXT UNIQUE NOT NULL,
+            status TEXT NOT NULL,
             beschikbaar INTEGER DEFAULT 0,
-            beschrijving TEXT,
-            begindatum TEXT,
-            einddatum TEXT,
-            onderzoek_type TEXT,
-            locatie TEXT,
+            beschrijving TEXT NOT NULL,
+            begindatum TEXT NOT NULL,
+            einddatum TEXT NOT NULL,
+            onderzoek_type TEXT NOT NULL,
+            locatie TEXT NOT NULL,
             met_beloning INTEGER,
             beloning TEXT,
-            leeftijd_doelgroep_van INTEGER,
-            leeftijd_doelgroep_tot INTEGER,
-            beperking TEXT,
+            leeftijd_doelgroep_van INTEGER NOT NULL,
+            leeftijd_doelgroep_tot INTEGER NOT NULL,
+            beperking TEXT NOT NULL,
             organisatie_id INTEGER NOT NULL,
-            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id)
+            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id) ON DELETE CASCADE
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -89,22 +88,22 @@ class WP2DatabaseGenerator:
         create_statement = """
         CREATE TABLE IF NOT EXISTS gebruikers (
             gebruiker_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            voornaam TEXT,
+            voornaam TEXT NOT NULL,
             tussenvoegsel TEXT,
-            achternaam TEXT,
-            geboortedatum TEXT,
+            achternaam TEXT NOT NULL,
+            geboortedatum TEXT NOT NULL,
             geslacht TEXT,
             postcode TEXT,
-            telefoonnummer TEXT,
-            email TEXT NOT NULL,
-            wachtwoord BLOB NOT NULL,
+            telefoonnummer TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            wachtwoord TEXT NOT NULL,
             hulpmiddelen TEXT,
             contact_voorkeur TEXT,
             introductie TEXT,
             onderzoektype_voorkeur TEXT,
             bijzonderheden_beperkingen TEXT,
             bijzonderheden_beschikbaarheid TEXT,
-            status TEXT,
+            status TEXT NOT NULL,
             beheerder INTEGER DEFAULT 0,
             voorwaarden_akkoord INTEGER DEFAULT 0,
             heeft_voogd INTEGER DEFAULT 0,
@@ -122,8 +121,8 @@ class WP2DatabaseGenerator:
             onderzoek_id INTEGER,
             gebruiker_id INTEGER,
             status TEXT,
-            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id),         
-            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id)
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id) ON DELETE CASCADE,         
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -134,22 +133,13 @@ class WP2DatabaseGenerator:
         CREATE TABLE IF NOT EXISTS gebruiker_beperking (
             gebruiker_id INTEGER,
             beperking_id INTEGER,
-            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
-            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id)   
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE,
+            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id) ON DELETE CASCADE  
             );
         """
         self.__execute_transaction_statement(create_statement)
         print("✅ Gebruiker/Beperkingtabel aangemaakt") 
-        
-    def create_table_jwt_blacklist(self):
-        create_statement = """
-        CREATE TABLE IF NOT EXISTS jwt_blacklist (
-            jwt_id TEXT PRIMARY KEY        
-            );
-        """
-        self.__execute_transaction_statement(create_statement)
-        print("✅ jwt_blacklisttabel aangemaakt")
-        
+         
     def insert_beperkingen(self):
         beperkingen = [
             ("Doof", "Auditieve beperkingen"),

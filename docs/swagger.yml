@@ -1,0 +1,1074 @@
+swagger: "2.0"
+info:
+  title: "API-documentatie van groep 1E2"
+  description: >
+    Dit is een REST-API waarin we gebruik maken van JWT voor authenticatie. Alle beschermde routes vereisen een "access_token". Deze wordt gegenereerd bij elke succesvolle inlogpoging.
+  version: "1.0"
+
+tags:
+  - name: "Authentication"
+  - name: "Users"
+  - name: "Organizations"
+  - name: "Researches"
+
+paths:
+  /login:
+    post:
+      tags:
+        - "Authentication"
+      summary: "Authenticeert de inlogpoging van een ervaringsdeskundige, organisatie of admin"
+      description: |
+        # Voorbeeld ervaringsdeskundige:
+        **email**: karlijn@gmail.com
+        **password**: karlijn
+        **rol**: ervaringsdeskundige
+
+        # Voorbeeld organisatie:
+        **email**: contact@onderzoeksbureau.nl
+        **password**: onderzoek123
+        **rol**: organisatie
+
+        # Voorbeeld admin:
+        **email**: veron@gmail.com
+        **password**: veron
+        **rol**: admin
+      parameters:
+        - name: "body"
+          in: "body"
+          description: "E-mail, wachtwoord en rol van de gebruiker"
+          required: true
+          schema:
+            type: "object"
+            required:
+              - email
+              - password
+              - role
+            properties:
+              email:
+                type: "string"
+                example: "karlijn@gmail.com"
+                description: "E-mail van gebruiker."
+              password:
+                type: "string"
+                example: "karlijn"
+                description: "Wachtwoord van gebruiker."
+              role:
+                type: "string"
+                enum: ["ervaringsdeskundige", "organisatie", "admin"]
+                example: "ervaringsdeskundige"
+                description: "Rol van de gebruiker ('ervaringsdeskundige', 'organisatie', 'admin')."
+      responses:
+        200:
+          description: "Login succesvol"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Login succesvol"
+              redirect:
+                type: "string"
+                example: "/gebruiker/"
+              access_token:
+                type: "string"
+                example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTczOTc4MDkyOSwianRpIjoiOWMwYTIwMzctMzVmZi00NjkyLWI4YWYtZTMyMzc3ZjEzODhmIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6Imthcmxpam5AZ21haWwuY29tIiwibmJmIjoxNzM5NzgwOTI5LCJleHAiOjE3Mzk3ODQ1MjksInJvbGUiOiJlcnZhcmluZ3NkZXNrdW5kaWdlIn0.6NCSVrjHe3Izfmpb4DPCsjtDCB7a1uer4eTgXrANx0c"
+        401:
+          description: "Geen toegang - Ongeldige inloggegevens"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Ongeldige inloggegevens"
+              data:
+                type: "null"
+                example: null
+        403:
+          description: "Geen toegang - gebruikersregistratie afgekeurd of nog niet goedgekeurd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Uw registratie is nog niet goedgekeurd door een beheerder."
+              data:
+                type: "null"
+                example: null
+        404:
+          description: "Niet gevonden - onjuiste rol is meegegeven in de request"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Invalide rol geselecteerd"
+              data:
+                type: "null"
+                example: null
+        500:
+          description: "Server Error"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Server Error"
+              data:
+                type: "null"
+                example: null
+
+  /logout:
+    get:
+      tags:
+        - "Authentication"
+      summary: "Verwerkt de uitlogpoging van een ervaringsdeskundige, organisatie of admin"
+      description: "Bij het uitloggen sturen we een response terug die de access_token niet langer geldig maakt en een succesvolle uitlogpoging vaststelt."
+      responses:
+        200:
+          description: "Logout succesvol"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "U bent succesvol uitgelogd"
+              redirect:
+                type: "string"
+                example: "/login"
+        401:
+          description: "Uitloggen niet mogelijk zonder ingelogd te zijn"
+          schema:
+            type: "object"
+            properties:
+              msg:
+                type: "string"
+                example: "Missing JWT in cookies or headers (Missing cookie \"access_token_cookie\"; Missing Authorization Header)"
+      security:
+        - jwt_auth: []
+        
+  /api/users:
+    get:
+      tags:
+        - "Users"
+      summary: "Geeft een lijst van alle gebruikers (ervaringsdeskundigen en admins)"
+      description: "Geeft een lijst van alle gebruikers met betrekking tot de optionele argumenten en rol van degene die de request maakt."
+      parameters:
+        - name: zoekterm
+          in: query
+          type: string
+          required: false
+          description: |
+            Pas de weergave van gebruikers aan op basis van deze invoer.
+            Voorbeeld: man
+        - name: sorteer_op
+          in: query
+          type: string
+          required: false
+          description: |
+            Sorteer de weergave van gebruikers op basis van deze invoer.
+            Voorbeeld: geboortedatum
+        - name: volgorde
+          in: query
+          type: string
+          required: false
+          description: |
+            Op- of aflopend
+            Voorbeeld: oplopend
+      responses:
+        200:
+          description: "Alle gebruikers opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Gebruikers gevonden"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    post:
+      tags:
+        - "Users"
+      summary: "Verwerkt de registratiepoging van een ervaringsdeskundige"
+      description: "Bij een succesvolle registratie worden de gegevens opgeslagen in de database."
+      parameters:
+        - name: "body"
+          in: "body"
+          description: |
+            **Verplichte invoervelden**
+            email, wachtwoord, voornaam, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, contact_voorkeur, heeft_voogd, voorwaarden_akkoord
+            **Optionele invoervelden**
+            beperkingen, hulpmiddelen, onderzoektype_voorkeur, (*indien van toepassing*, naam_voogd, email_voogd, telefoonnummer_voogd) 
+          required: true
+          schema:
+            type: "object"
+            required:
+              - email
+              - wachtwoord
+              - voornaam
+              - achternaam
+              - geboortedatum
+              - geslacht
+              - postcode
+              - telefoonnummer
+              - introductie
+              - contact_voorkeur
+              - heeft_voogd
+              - voorwaarden_akkoord
+            properties: 
+              email:
+                type: "string"
+                example: "bob_yappingtonius@gmail.com"
+                description: "E-mail van de ervaringsdeskundige."
+              wachtwoord:
+                type: "string"
+                example: "bob"
+                description: "Wachtwoord van de ervaringsdeskundige."
+              voornaam:
+                type: "string"
+                example: "Bob"
+                description: "Voornaam van de ervaringsdeskundige."
+              tussenvoegsel:
+                type: "string"
+                example: "de"
+                description: "Tussenvoegsel van de ervaringsdeskundige (optioneel)."
+              achternaam:
+                type: "string"
+                example: "Boziasse"
+                description: "Achternaam van de ervaringsdeskundige."
+              geboortedatum:
+                type: "string"
+                format: "date"
+                example: "1990-05-14"
+                description: "Geboortedatum van de ervaringsdeskundige (YYYY-MM-DD)."
+              geslacht:
+                type: "string"
+                enum: ["Man", "Vrouw"]
+                example: "Man"
+                description: "Geslacht van de ervaringsdeskundige."
+              postcode:
+                type: "string"
+                example: "1234AB"
+                description: "Postcode van de ervaringsdeskundige."
+              telefoonnummer:
+                type: "string"
+                example: "+31612345678"
+                description: "Telefoonnummer van de ervaringsdeskundige."
+              introductie:
+                type: "string"
+                example: "Ik ben Bob en ik ben blind."
+                description: "Korte introductie van de ervaringsdeskundige."
+              hulpmiddelen:
+                type: "string"
+                example: "Bril, NVDA, blindenstok en pip (blindengeleidehond)"
+                description: "Hulpmiddelen die de ervaringsdeskundige gebruikt."
+              beperkingen:
+                type: "array"
+                example: [4, 5]
+                description: "Beperkingen van de ervaringsdeskundige."
+              contact_voorkeur:
+                type: "string"
+                enum: ["Telefonisch", "Email"]
+                example: "Telefonisch"
+                description: "Voorkeur voor contactmethode."
+              onderzoektype_voorkeur:
+                type: "string"
+                enum: ["Fysiek", "Online", "Telefonisch"]
+                example: "Fysiek"
+                description: "Voorkeur voor type onderzoek."
+              heeft_voogd:
+                type: "integer"
+                example: 1
+                description: "Geeft aan of de ervaringsdeskundige een voogd heeft."
+              naam_voogd:
+                type: "string"
+                example: "Jan de Groot"
+                description: "Naam van de voogd (indien van toepassing)."
+              email_voogd:
+                type: "string"
+                example: "jan.degroot@gmail.com"
+                description: "E-mail van de voogd (indien van toepassing)."
+              telefoonnummer_voogd:
+                type: "string"
+                example: "+31687654321"
+                description: "Telefoonnummer van de voogd (indien van toepassing)."
+              voorwaarden_akkoord:
+                type: "integer"
+                example: 1
+                description: "Geeft aan of de ervaringsdeskundige akkoord gaat met de voorwaarden."
+      responses:
+        200:
+          description: "Registratie succesvol verwerkt"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Registratie succesvol"
+              redirect:
+                type: "string"
+                example: "/login"
+        500:
+          description: "Er ging iets mis"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Registratie mislukt"
+              data:
+                type: "null"
+                example: null
+
+  /api/users/{user_id}:
+    get:
+      tags:
+        - "Users"
+      summary: "Geeft alle gegevens van de gebruiker met het opgegeven user_id"
+      description: "Haalt de gegevens op van de gebruiker aan de hand van de user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      responses:
+        200:
+          description: "Gebruikergegevens succesvol opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    put:
+      tags:
+        - "Users"
+      summary: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      description: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "integer"
+      - name: "body"
+        in: "body"
+        description: "Gegevens om aan te passen met de nieuwe waarden"
+        required: true
+        schema:
+          type: "object"
+      responses:
+        200:
+          description: "Gebruikergegevens succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
+    delete:
+      tags:
+        - "Users"
+      summary: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      description: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: "Het unieke ID van de gebruiker"
+        required: true
+        type: "string"
+      responses:
+        200:
+          description: "Gebruiker succesvol verwijderd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de gebruiker met <user_id> zijn succesvol verwijderd"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
+  /api/organizations:
+    get:
+      tags:
+        - "Organizations"
+      summary: "Geeft een lijst van alle organisaties"
+      description: "Geeft een lijst van alle organisaties met betrekking tot de optionele zoekterm en rol van degene die de request maakt."
+      parameters:
+        - name: zoekterm
+          in: query
+          type: string
+          required: false
+          description: |
+            Pas de weergave van organisaties aan op basis van deze invoer.
+            Voorbeeld: Nieuw
+        - name: sorteer_op
+          in: query
+          type: string
+          required: false
+          description: |
+            Sorteer de weergave van organisaties op basis van deze invoer.
+            Voorbeeld: organisatie_id
+        - name: volgorde
+          in: query
+          type: string
+          required: false
+          description: |
+            Op- of aflopend
+            Voorbeeld: aflopend
+      responses:
+        200:
+          description: "Alle organisaties opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Organisaties gevonden"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    post:
+      tags:
+        - "Organizations"
+      summary: " Verwerkt de registratiepoging van een organisatie."
+      description: "Bij een succesvolle registratie worden de gegevens opgeslagen in de database."
+      parameters:
+        - name: "body"
+          in: "body"
+          description: |
+            **Invoervelden**
+            name, type, website, description, contact, email, password, number, details
+          required: true
+          schema:
+            type: "object"
+            required:
+              - name
+              - type
+              - website
+              - description
+              - contact
+              - email
+              - password
+              - number
+              - details
+            properties:
+              name:
+                type: "string"
+                example: "TechNova BV"
+                description: "Wachtwoord van de ervaringsdeskundige."
+              type:
+                type: "string"
+                example: "Commercieel"
+                description: "Type organisatie"
+              website:
+                type: "string"
+                example: "technova.nl"
+                description: "Website organisatie"
+              description:
+                type: "string"
+                example: "Innovatieve IT-oplossingen"
+                description: "Korte beschrijving van de organisatie."
+              contact:
+                type: "string"
+                example: "Bibber de Bobber"
+                description: "Naam van de contactpersoon"
+              email:
+                type: "string"
+                example: "info@technova.nl"
+                description: "E-mail van de organisatie"
+              password:
+                type: "string"
+                example: "technova123"
+                description: "Wachtwoord van de organisatie"
+              number:
+                type: "string"
+                example: "+31612314214"
+                description: "Telefoonnummer van de organisatie"
+              details:
+                type: "string"
+                example: "Maker van SurfaceFound"
+                description: "Overige details van de organisatie"
+      responses:
+        200:
+          description: "Organisatie toegevoegd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Registratie succesvol"
+              data:
+                type: "object"
+                example: "-"
+        500:
+          description: "Er ging iets mis"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Registratie mislukt"
+              data:
+                type: "null"
+                example: null
+
+  /api/organizations/{organization_id}:
+    get:
+      tags:
+        - "Organizations"
+      summary: "Geeft alle gegevens van de organisatie met het opgegeven organization_id"
+      description: "Haalt de gegevens op van de gebruiker aan de hand van de organization_id"   
+      parameters:
+      - name: "organization_id"
+        in: "path"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
+        required: true
+        type: "integer"
+      responses:
+        200:
+          description: "Organisatiegegevens succesvol opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de orgisatie zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    put:
+      tags:
+        - "Organizations"
+      summary: "Past gegevens aan van de gebruiker met het opgegeven organization_id"
+      description: "Past gegevens aan van de gebruiker met het opgegeven organization_id."
+      parameters:
+      - name: "organization_id"
+        in: "path"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
+        required: true
+        type: "integer"
+      - name: "body"
+        in: "body"
+        description: "Gegevens om aan te passen met de nieuwe waarden"
+        required: true
+        schema:
+          type: "object"
+          required:
+              - name
+              - type
+              - website
+              - description
+              - contact
+              - email
+              - password
+              - number
+              - details
+          properties:
+            name:
+              type: "string"
+              example: "DataFocus"
+              description: "Naam van de organisatie."
+            type:
+              type: "string"
+              example: "Commercieel"
+              description: "Type organisatie"
+            website:
+              type: "string"
+              example: "www.datafocus.nl"
+              description: "Website organisatie"
+            description:
+              type: "string"
+              example: "Gespecialiseerd in marktonderzoek en data-analyse."
+              description: "Korte beschrijving van de organisatie."
+            contact:
+              type: "string"
+              example: "Marie de Vries"
+              description: "Naam van de contactpersoon"
+            email:
+              type: "string"
+              example: "contact@datafocus.nl"
+              description: "E-mail van de organisatie"
+            password:
+              type: "string"
+              example: "datafocus123"
+              description: "Wachtwoord van de organisatie"
+            number:
+              type: "string"
+              example: "030-9876543"
+              description: "Telefoonnummer van de organisatie"
+            details:
+              type: "string"
+              example: "Wij werken voor grote bedrijven en overheden."
+              description: "Overige details van de organisatie"
+      responses:
+        200:
+          description: "Organisatiegegevens succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de organisatie zijn succesvol aangepast"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
+    delete:
+      tags:
+        - "Organizations"
+      summary: "Verwijdert alle gegevens van de organisatie met het opgegeven organization_id"
+      description: "Verwijdert alle gegevens van de organisatie met het opgegeven organization_id."
+      parameters:
+      - name: "organization_id"
+        in: "path"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
+        required: true
+        type: "integer"
+      responses:
+        200:
+          description: "Organisatie succesvol verwijderd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van de organisatie zijn succesvol verwijderd"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
+  /api/researches:
+    get:
+      tags:
+        - "Researches"
+      summary: "Geeft een lijst van alle onderzoeken"
+      description: "Geeft een lijst van alle onderzoeken met betrekking tot de optionele zoekterm en rol van degene die een request maakt."
+      parameters:
+        - name: zoekterm
+          in: query
+          type: string
+          required: false
+          description: |
+            Pas de weergave van organisaties aan op basis van deze invoer.
+            Voorbeeld: Nieuw
+        - name: sorteer_op
+          in: query
+          type: string
+          required: false
+          description: |
+            Sorteer de weergave van organisaties op basis van deze invoer.
+            Voorbeeld: beloning
+        - name: volgorde
+          in: query
+          type: string
+          required: false
+          description: |
+            Op- of aflopend
+            Voorbeeld: aflopend
+      responses:
+        200:
+          description: "Alle onderzoeken opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Onderzoeken gevonden"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    post:
+      tags:
+        - "Researches"
+      summary: " Verwerkt de aanmaak van een nieuw onderzoek."
+      description: "Bij een succesvolle aanmaak worden de gegevens opgeslagen in de database."
+      parameters:
+        - name: "body"
+          in: "body"
+          description: |
+            **Invoervelden**
+            title, available, description, start_date, end_date, research_type, location, with_reward, reward, age_group_from, age_group_to, restriction
+          required: true
+          schema:
+            type: "object"
+            required:
+              - title
+              - available
+              - description
+              - start_date
+              - end_date
+              - research_type
+              - location
+              - with_reward
+              - reward
+              - age_group_from
+              - age_group_to
+              - restriction
+            properties:
+              title:
+                type: "string"
+                example: "Toegankelijkheid hoofdgebouw"
+                description: "Inzichten vergaren over hoe toegankelijk het hoofdgebouw van de organisatie is"
+              available:
+                type: "integer"
+                example: 1
+                description: "Beschikbaarheid onderzoek"
+              description:
+                type: "string"
+                example: "Het hoofdgebouw is onlangs gerenoveerd en wij willen weten hoe gebruiksvriendelijk het is voor mensen in een rolstoel."
+                description: "Beschrijving van het onderzoek"
+              start_date:
+                type: "string"
+                example: "2025-04-15"
+                description: "Startdatum onderzoek"
+              end_date:
+                type: "string"
+                example: "2025-07-21"
+                description: "Einddatum onderzoek"
+              research_type:
+                type: "string"
+                example: "Fysiek"
+                enum: ["Fysiek", "Telefonisch", "Online"]
+                description: "Type onderzoek"
+              location:
+                type: "string"
+                example: "sesamstraat 123"
+                description: "Locatie van het onderzoek"
+              with_reward:
+                type: "integer"
+                example: 1
+                enum: [0, 1]
+                description: "Geeft aan of de organisatie een beloning heeft voor deelname"
+              reward:
+                type: "string"
+                example: "Nieuwe Nikes twv 200 euro"
+                description: "Beloning indien van toepassing"
+              age_group_from:
+                type: "integer"
+                example: 18
+                description: "Leeftijd jongste deelnemer onderzoek"
+              age_group_to:
+                type: integer
+                example: 67
+                description: "Leeftijd oudste deelnemer onderzoek"
+              restriction:
+                type: "string"
+                example: "Spierdystrofie"
+                description: "Beperking die betrekking heeft op dit onderzoek"
+      responses:
+        200:
+          description: "Onderzoek aangemaakt"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Onderzoek succesvol aangemaakt"
+              data:
+                type: "object"
+                example: "-"
+        500:
+          description: "Er ging iets mis"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: false
+              redirect:
+                type: "string"
+                example: "/login"
+              message:
+                type: "string"
+                example: "Registratie mislukt"
+              data:
+                type: "null"
+                example: null
+
+  /api/researches/{research_id}:
+    get:
+      tags:
+        - "Researches"
+      summary: "Geeft alle gegevens van het onderzoek met het opgegeven research_id"
+      description: "Geeft alle gegevens van het onderzoek met het opgegeven research_id."
+      parameters:
+      - name: "research_id"
+        in: "path"
+        description: "De unieke ID van het onderzoek"
+        required: true
+        type: "integer"
+      responses:
+        200:
+          description: "Onderzoeksgegevens succesvol opgehaald"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van het onderzoek zijn succesvol opgehaald"
+              data:
+                type: "object"
+                example: "-"
+      security:
+        - jwt_auth: []
+
+    put:
+      tags:
+        - "Researches"
+      summary: "Past gegevens aan van het onderzoek met het opgegeven research_id"
+      description: "Past gegevens aan van het onderzoek met het opgegeven research_id."
+      parameters:
+      - name: "research_id"
+        in: "path"
+        description: |
+          De unieke ID van het onderzoek
+          Voorbeeld: 2
+        required: true
+        type: "integer"
+      - name: "body"
+        in: "body"
+        description: "Gegevens om aan te passen met de nieuwe waarden"
+        required: true
+        schema:
+          type: "object"
+          required:
+            - title
+            - available
+            - description
+            - start_date
+            - end_date
+            - research_type
+            - location
+            - with_reward
+            - reward
+            - age_group_from
+            - age_group_to
+            - restriction
+          properties:
+            title:
+              type: "string"
+              example: "Toegankelijkheid van het OV voor rolstoelgebruikers"
+              description: "Titel van het onderzoek"
+            available:
+              type: "integer"
+              example: 1
+              description: "Beschikbaarheid onderzoek"
+            description:
+              type: "string"
+              example: "Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland."
+              description: "Beschrijving van het onderzoek"
+            start_date:
+              type: "string"
+              example: "2023-05-01"
+              description: "Startdatum onderzoek"
+            end_date:
+              type: "string"
+              example: "2023-11-01"
+              description: "Einddatum onderzoek"
+            research_type:
+              type: "string"
+              example: "Online"
+              enum: ["Fysiek", "Telefonisch", "Online"]
+              description: "Type onderzoek"
+            location:
+              type: "string"
+              example: ""
+              description: "Locatie van het onderzoek"
+            with_reward:
+              type: "integer"
+              example: 0
+              enum: [0, 1]
+              description: "Geeft aan of de organisatie een beloning heeft voor deelname"
+            reward:
+              type: "string"
+              example: ""
+              description: "Beloning indien van toepassing"
+            age_group_from:
+              type: "integer"
+              example: 18
+              description: "Leeftijd jongste deelnemer onderzoek"
+            age_group_to:
+              type: integer
+              example: 67
+              description: "Leeftijd oudste deelnemer onderzoek"
+            restriction:
+              type: "string"
+              example: "Spierdystrofie"
+              description: "Beperking die betrekking heeft op dit onderzoek"
+      responses:
+        200:
+          description: "Onderzoekgegevens succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "De gegevens van dit onderzoek zijn succesvol aangepast"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
+    delete:
+      tags:
+        - "Researches"
+      summary: "Verwijdert het onderzoek met het opgegeven research_id"
+      description: "Verwijdert het onderzoek met het opgegeven research_id."
+      parameters:
+      - name: "research_id"
+        in: "path"
+        description: "De unieke ID van het onderzoek"
+        required: true
+        type: "integer"
+      responses:
+        200:
+          description: "Onderzoek succesvol verwijderd"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Onderzoek succesvol verwijderd"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
+securityDefinitions:
+  jwt_auth:
+    type: apiKey
+    name: Authorization
+    in: header
+    description: |
+      Voer in: Bearer <access_token>
+
+      Voorbeeld: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`

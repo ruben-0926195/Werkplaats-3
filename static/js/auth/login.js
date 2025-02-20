@@ -1,6 +1,7 @@
 (() => {
     const form = document.querySelector('.needs-validation');
     const message_401 = "The server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required."
+    const custom_message_401 = "Ongeldige inloggegevens"
 
     form.addEventListener('submit', event => {
         if (!form.checkValidity()) {
@@ -36,7 +37,7 @@
                 document.querySelector('#floatingInput').value = '';
                 document.querySelector('#floatingPassword').value = '';
                 window.location.href = data.redirect;
-            } else if (data.message !== message_401){
+            } else if (data.message !== message_401 && data.message !== custom_message_401){
                 displayAuthMessage(data.message || 'Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
                 form.classList.remove('was-validated');
             } else {
@@ -46,7 +47,7 @@
             }
         } catch (error) {
             console.error('Error:', error);
-            displayLoginErrorMessage('Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
+            displayAuthMessage('Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
         }
     }
 

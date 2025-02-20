@@ -1,6 +1,5 @@
-html,
-body {
-  overflow-x: hidden;
+.offcanvas {
+  border: 0 !important;
 }
 
 .nav-link:hover {
