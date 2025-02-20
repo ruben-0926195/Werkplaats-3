@@ -114,7 +114,7 @@ def join_research(research_id):
             return jsonify({
                 "success": False,
                 "message": "Gebruiker is al toegevoegd aan onderzoek"
-            }), 400
+            }), 409
     except HTTPException as e:
         raise e
     except Exception as e:

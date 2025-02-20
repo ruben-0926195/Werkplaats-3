@@ -8,24 +8,15 @@ function getCookie(name) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll('tbody').forEach(tbody =>
+        tbody.addEventListener('click', function (event) {
+        const target = event.target;
+        const button = target.closest('.action-btn');
 
-    function init() {
-        addActionListeners();
-        addFilterListeners();
-    }
+        if (!button) return;
 
-    // add event listeners to action buttons in tables
-    function addActionListeners() {
-        document.querySelectorAll('.action-btn').forEach(button =>
-            button.addEventListener('click', ({ target }) =>
-                actionHandler(target, target.dataset.action, target.dataset.id)
-            )
-        );
-    }
-
-    // handle action button clicks
-    function actionHandler(target, action, id) {
-        console.log(`${action} ${id}`);
+        const action = button.getAttribute('data-action');
+        const id = button.getAttribute('data-id');
 
         if (action === 'Informatie') {
             window.location.href = `/api/researches/${id}`;
@@ -35,8 +26,12 @@ document.addEventListener("DOMContentLoaded", function () {
             target.disabled = true;
             handleJoinResearch(id); 
         }
-    }
+    }));
 
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', filterHandler);
+    });
+    
     // handle user research join
     function handleJoinResearch(id) {
         fetch(`/api/researches/${id}/join`, {
@@ -55,19 +50,9 @@ document.addEventListener("DOMContentLoaded", function () {
             });
     }
 
-    // add event listeners to filter forms
-    function addFilterListeners() {
-        document.querySelectorAll('.filter-form').forEach(form =>
-            form.addEventListener('submit', filterHandler)
-        );
-    }
-
-    // handle filter button clicks
+    // handle filter submit
     function filterHandler(filter) {
         filter.preventDefault();
         console.log('TEST', filter);
     }
-
-    // initialize on each table refresh
-    window.addEventListener('table-refresh', init);
 });

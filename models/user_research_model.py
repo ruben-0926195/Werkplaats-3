@@ -9,20 +9,19 @@ class UserResearchModel(Model):
         research_id = kwargs.get("research_id")
         user_email = kwargs.get("user_email")
         role = kwargs.get("role")
-        user_id = um.get_user(user_email=user_email).get("gebruiker_id")
 
-        if role != "ervaringsdeskundige":
-            return None
+        if role == "ervaringsdeskundige":
+            user_id = um.get_user(user_email=user_email).get("gebruiker_id")
+            already_joined = self.user_research_exists(research_id=research_id, user_id=user_id)
 
-        already_joined = self.user_research_exists(research_id=research_id, user_id=user_id)
-        if already_joined:
+            if not already_joined:
+                query = """
+                INSERT INTO gebruiker_onderzoek (onderzoek_id, gebruiker_id, status)
+                VALUES (?, ?, ?)
+                """
+                return self.insert_one(query, research_id, user_id, "Nieuw")
             return False
-        
-        query = """
-        INSERT INTO gebruiker_onderzoek (onderzoek_id, gebruiker_id, status)
-        VALUES (?, ?, ?)
-        """
-        return self.insert_one(query, research_id, user_id, "Nieuw")
+        return None
 
     def user_research_exists(self, research_id, user_id):
         query = """
