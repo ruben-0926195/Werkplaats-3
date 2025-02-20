@@ -21,43 +21,76 @@ class UserModel(Model):
                 return result
         return None
     
-    def create_user(self, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, beperkingen, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord):
-        wachtwoord = hash_plain_text(wachtwoord)
+    def get_all_user(self, **kwargs):
+        pass
+    
+    def get_user(self, **kwargs):
+        pass
+    
+    def create_user(self, data):
+        email = data.get("email")
+        wachtwoord = data.get("wachtwoord")
+        voornaam = data.get("voornaam")
+        tussenvoegsel = data.get("tussenvoegsel") or None
+        achternaam = data.get("achternaam")
+        geboortedatum = data.get("geboortedatum")
+        geslacht = data.get("geslacht")
+        postcode = data.get("postcode")
+        telefoonnummer = data.get("telefoonnummer")
+        introductie = data.get("introductie")
+        hulpmiddelen = data.get("hulpmiddelen")
+        contact_voorkeur = data.get("contact_voorkeur")
+        onderzoektype_voorkeur = data.get("onderzoektype_voorkeur", None)
+        heeft_voogd = data.get("heeft_voogd")
+        naam_voogd = data.get("naam_voogd") if heeft_voogd else None
+        email_voogd = data.get("email_voogd")  if heeft_voogd else None
+        telefoonnummer_voogd = data.get("telefoonnummer_voogd")  if heeft_voogd else None
+        status = "Nieuw"
+        voorwaarden_akkoord = data.get("voorwaarden_akkoord")
 
         query = """
-        INSERT INTO gebruikers (email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
+        INSERT INTO gebruikers
+        (email,
+        wachtwoord,
+        voornaam,
+        tussenvoegsel,
+        achternaam,
+        geboortedatum,
+        geslacht,
+        postcode,
+        telefoonnummer,
+        introductie,
+        hulpmiddelen,
+        contact_voorkeur,
+        onderzoektype_voorkeur,
+        heeft_voogd,
+        naam_voogd,
+        email_voogd,
+        telefoonnummer_voogd,
+        status,
+        voorwaarden_akkoord)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         
-        success, user_id = self.insert_one_return_id(query, email, wachtwoord, voornaam, tussenvoegsel, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd, email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
-        if not success:
-            return False
-        
-        # link user to beperkingen
-        query = """
-        INSERT INTO gebruiker_beperking (gebruiker_id, beperking_id)
-        VALUES (?, ?)
-        """
-        for beperking in beperkingen:
-            resp = self.insert_one(query, user_id, beperking)
-            if not resp:
-                return False
-        return True
-
-    def get_user(self, **kwargs):
-        user_email = kwargs.get("user_email")
-        query = """
-                SELECT *
-                FROM gebruikers
-                WHERE email = ?
-                """
-        return self.fetch_one(query, user_email)
-    
-    def get_all_user(self, **kwargs):
-        pass
+        return self.insert_one(query,
+                                email, hash_plain_text(wachtwoord), voornaam, tussenvoegsel, achternaam,
+                                geboortedatum, geslacht, postcode, telefoonnummer, introductie,
+                                hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd,
+                                email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
     
     def update_user(self, **kwargs):
         pass
     
     def delete_user(self, **kwargs):
         pass
+
+    def add_user_disabilities(self, user_id, beperkingen):
+        query = """
+        INSERT INTO gebruiker_beperking
+        (gebruiker_id,
+        beperking_id)
+        VALUES (?, ?)
+        """
+        
+        gebruiker_beperkingen = [(user_id, beperking_id) for beperking_id in beperkingen]
+        return self.insert_many(query, gebruiker_beperkingen)
