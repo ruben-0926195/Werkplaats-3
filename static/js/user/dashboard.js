@@ -1,6 +1,12 @@
 // TODO:
 // - link buttons to right page or actions or modal? TBD
 
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
 document.addEventListener("DOMContentLoaded", function () {
 
     function init() {
@@ -24,6 +30,29 @@ document.addEventListener("DOMContentLoaded", function () {
         if (action === 'Informatie') {
             window.location.href = `/api/researches/${id}`;
         }
+
+        if (action === 'Inschrijven') {
+            handleJoinResearch(id);
+        }
+    }
+
+    // handle user research join
+    function handleJoinResearch(id) {
+        console.log('test22');
+        fetch(`/api/researches/${id}/join`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                'X-CSRF-TOKEN': getCookie('csrf_access_token')
+            },
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log("Success:", data);
+            })
+            .catch(error => {
+                console.error("Fetch error:", error);
+            });
     }
 
     // add event listeners to filter forms

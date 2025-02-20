@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, request, jsonify
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
+from models.user_research_model import UserResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
@@ -88,6 +89,26 @@ def delete_research(research_id):
             return jsonify({
                 "success": True,
                 "message": "Onderzoek verwijderd"
+            }), 201
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)
+
+@api_research.route("/<research_id>/join/", methods=["POST"])
+def join_research(research_id):
+    payload = get_jwt()
+    user_email = payload.get("sub")
+    role = payload.get("role")
+    urm = UserResearchModel()
+
+    try:
+        response = urm.create_user_research(research_id=research_id, user_email=user_email, role=role)
+        if response:
+            return jsonify({
+                "success": True,
+                "message": "Gebruiker op onderzoek aangemeld"
             }), 201
     except HTTPException as e:
         raise e
