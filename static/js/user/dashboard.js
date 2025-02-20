@@ -1,88 +1,44 @@
+// TODO:
+// - link buttons to right page or actions or modal? TBD
+
 document.addEventListener("DOMContentLoaded", function () {
-    const tableBody = document.querySelector('#onderzoeken-table tbody');
-    const searchInput = document.querySelector('.search-input');
-    let currentColumn = '';
-    let currentOrder = '';
-    let searchValue = '';
 
-    function fetchData(sortColumn = '', sortOrder = 'asc', search = '') {
-        fetch(`/api/researches/?sorteer_op=${sortColumn}&volgorde=${sortOrder}&zoekterm=${search}`)
-            .then(response => response.json())
-            .then(data => {
-                if (!data.data || data.data.length === 0)
-                    renderEmptyTable();
-                else
-                    renderTableRows(data.data);
-            })
-            .catch(error => {
-                console.error('Error fetching data:', error);
-                renderErrorRow();
-            });
+    function init() {
+        addActionListeners();
+        addFilterListeners();
     }
 
-    function renderTableRows(rows) {
-        tableBody.innerHTML = rows.map(row => `
-            <tr>
-                <td>${row.titel}</td>
-                <td>${row.begindatum}</td>
-                <td>${row.einddatum}</td>
-                <td>${row.beloning}</td>
-                <td>${row.onderzoek_type}</td>
-            </tr>
-        `).join('');
+    // add event listeners to action buttons in tables
+    function addActionListeners() {
+        document.querySelectorAll('.action-btn').forEach(button =>
+            button.addEventListener('click', ({ target }) =>
+                actionHandler(target.dataset.action, target.dataset.id)
+            )
+        );
     }
 
-    function renderEmptyTable() {
-        tableBody.innerHTML = `
-            <tr>
-                <td class="text-center py-5" colspan="6">
-                    <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
-                    <p>Geen passende onderzoeken gevonden</p>
-                </td>
-            </tr>`;
+    // handle action button clicks
+    function actionHandler(action, id) {
+        console.log(`${action} ${id}`);
+
+        if (action === 'Informatie') {
+            window.location.href = `/api/researches/${id}`;
+        }
     }
 
-    function renderErrorRow() {
-        tableBody.innerHTML = `
-            <tr>
-                <td class="text-center py-5" colspan="6">
-                    <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
-                    <p>Er is iets fout gegaan bij het ophalen van de onderzoeken</p>
-                </td>
-            </tr>`;
+    // add event listeners to filter forms
+    function addFilterListeners() {
+        document.querySelectorAll('.filter-form').forEach(form =>
+            form.addEventListener('submit', filterHandler)
+        );
     }
 
-    function handleSortingChange(column) {
-        currentColumn = column.dataset.column;
-        currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
-        fetchData(currentColumn, currentOrder);
-        handleSortingArrow(column, currentOrder);
+    // handle filter button clicks
+    function filterHandler(filter) {
+        filter.preventDefault();
+        console.log('TEST', filter);
     }
 
-    function handleSortingArrow(column, order) {
-        // reset all columns
-        document.querySelectorAll('.sortable').forEach(column => {
-            column.dataset.order = 'none';
-            column.removeAttribute('aria-sort');
-        });
-
-        column.dataset.order = order;
-        column.setAttribute('aria-sort', order);
-    }
-
-    document.querySelectorAll('.sortable').forEach(column => {
-        column.addEventListener('click', () => handleSortingChange(column));
-    });
- 
-
-    // Search functionality
-    if (searchInput) {
-        searchInput.addEventListener('input', event => {
-            searchValue = event.target.value;
-            fetchData(currentColumn, currentOrder, searchValue);
-        });
-    }
-
-    fetchData();
-    setInterval(() => fetchData(currentColumn, currentOrder, searchValue), 5000);
+    // initialize on each table refresh
+    window.addEventListener('table-refresh', init);
 });

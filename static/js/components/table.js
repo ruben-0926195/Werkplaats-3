@@ -1,16 +1,10 @@
 // TODO:
-// - Table class
-// - dynamic table data
-// - dynamic sorting
-// - dynamic search
 // - dynamic filters
 // - dynamic table pagination
-// - dynamic table row actions
-// - dynamic view click row event
 
 class Table {
     constructor(tableSection) {
-        this.tableSection = tableSection;
+        // this.tableSection = tableSection;
         this.table = tableSection.querySelector('table');
         this.tableHeader = tableSection.querySelector('thead');
         this.tableBody = tableSection.querySelector('tbody');
@@ -19,23 +13,29 @@ class Table {
 
         this.apiEndpoint = tableSection.dataset.endpoint;
         this.params = tableSection.dataset.params;
+        this.placeholder = tableSection.dataset.placeholder;
         this.actions = JSON.parse(tableSection.dataset.actions || '[]');
         this.columnKeys = this.getColumnKeys();
         this.colSpan = this.columnKeys.length + (this.actions.length || 0);
 
-        this.searchValue = this.searchInput.value || '';
+        this.searchValue = this?.searchInput?.value || '';
         this.currentColumn = '';
         this.currentOrder = '';
-        this.delay = 5000;
-
+        this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
+        
         this.init();
     }
 
     init() {
         this.fetchData();
-        this?.searchInput.addEventListener('input', () => this.handleSearchChange());
+        this.searchInput?.addEventListener('input', () => this.handleSearchChange());
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
+            column.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    this.handleSortingChange(column);
+                }
+            });
         });
 
         setInterval(() => {
@@ -47,10 +47,12 @@ class Table {
         fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}${this.params}`)
             .then(response => response.json())
             .then(data => {
-                if (!data.data || data.data.length === 0)
+                if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
-                else
+                } else {
                     this.renderTableRows(data.data);
+                    window.dispatchEvent(new Event('table-refresh'));
+                }
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
@@ -60,12 +62,9 @@ class Table {
 
     renderTableRows(rows) {
         this.tableBody.innerHTML = rows.map(row => {
-            console.log('row', row);
             return `
             <tr>
-                ${this.columnKeys.map(column =>
-                    `<td>${row[column]}</td>`).join('')
-                }
+                ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
                 ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
             </tr>
         `;
@@ -76,8 +75,9 @@ class Table {
         return this.actions.map(action => `
             <button 
                 class="btn ${action.class} action-btn" 
+                role="${action.role}"
                 data-action="${action.label}" 
-                data-id="${row[action.id_name]}">
+                data-id="${row[action.key]}">
                 <i class="${action.icon}"></i> ${action.label}
             </button>
         `).join('');
@@ -85,20 +85,20 @@ class Table {
 
     renderEmptyTable() {
         this.tableBody.innerHTML = `
-        <tr>
+        <tr aria-live="polite">
             <td class="text-center py-5" colspan="${this.colSpan}">
                 <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
-                <p>Geen passende onderzoeken gevonden</p>
+                <p class="no-results-message" role="alert" >Geen passende ${this.placeholder} gevonden</p>
             </td>
         </tr>`;
     }
 
     renderErrorTable() {
         this.tableBody.innerHTML = `
-            <tr>
+            <tr aria-live="polite">
                 <td class="text-center py-5" colspan="${this.colSpan}">
                     <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
-                    <p>Er is iets fout gegaan bij het ophalen van de onderzoeken</p>
+                    <p class="error-message" role="alert" >Er is iets fout gegaan bij het ophalen van de ${this.placeholder}</p>
                 </td>
             </tr>`;
     }
@@ -111,13 +111,13 @@ class Table {
         // reset all columns orders
         this.sortableColumns.forEach(column => {
             column.setAttribute('data-order', 'none');
-            column.removeAttribute('aria-sort');
-            
+            column.setAttribute('aria-sort', 'none');
         });
 
         // set order current column
+        let ariaSort = this.currentOrder === 'asc' ? 'ascending' : 'descending';
+        column.setAttribute('aria-sort', ariaSort);
         column.setAttribute('data-order', this.currentOrder);
-        column.setAttribute('aria-sort', this.currentOrder);
     }
 
     handleSearchChange() {

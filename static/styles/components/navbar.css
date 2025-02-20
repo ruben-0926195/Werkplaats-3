@@ -10,3 +10,7 @@
   color: var(--primary) !important;
   font-weight: bold;
 }
+
+#navbar li:nth-last-child(1) button {
+    margin-right: 0 !important;
+}
