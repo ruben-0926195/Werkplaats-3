@@ -140,23 +140,28 @@ def delete_research(research_id):
 
 @api_research.route("/<research_id>/join", methods=["POST"])
 def join_research(research_id):
+    id = get_jwt_identity()
     payload = get_jwt()
-    user_email = payload.get("sub")
     role = payload.get("role")
-    urm = UserResearchModel()
+
+    if role != "ervaringsdeskundige":
+        abort(401, description="U kunt niet deelnemen aan onderzoeken")
 
     try:
-        response = urm.create_user_research(research_id=research_id, user_email=user_email, role=role)
+        urm = UserResearchModel()
+        response = urm.create_user_research(id, research_id)
         if response:
-            return jsonify({
+            if response == "already_joined":
+                return {
+                    "success": False,
+                    "message": "U bent al aangemeld voor dit onderzoek"
+                }, 200
+
+            return {
                 "success": True,
-                "message": "Gebruiker op onderzoek aangemeld"
-            }), 201
-        if response is False:
-            return jsonify({
-                "success": False,
-                "message": "Gebruiker is al toegevoegd aan onderzoek"
-            }), 409
+                "message": "Aangemeld voor onderzoek"
+            }, 201
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
     except Exception as e:
