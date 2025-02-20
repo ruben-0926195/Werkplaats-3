@@ -96,7 +96,7 @@ def delete_research(research_id):
         print(e)
         abort(500)
 
-@api_research.route("/<research_id>/join/", methods=["POST"])
+@api_research.route("/<research_id>/join", methods=["POST"])
 def join_research(research_id):
     payload = get_jwt()
     user_email = payload.get("sub")
@@ -110,6 +110,11 @@ def join_research(research_id):
                 "success": True,
                 "message": "Gebruiker op onderzoek aangemeld"
             }), 201
+        if response is False:
+            return jsonify({
+                "success": False,
+                "message": "Gebruiker is al toegevoegd aan onderzoek"
+            }), 400
     except HTTPException as e:
         raise e
     except Exception as e:

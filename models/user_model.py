@@ -43,9 +43,15 @@ class UserModel(Model):
             if not resp:
                 return False
         return True
-    
+
     def get_user(self, **kwargs):
-        pass
+        user_email = kwargs.get("user_email")
+        query = """
+                SELECT *
+                FROM gebruikers
+                WHERE email = ?
+                """
+        return self.fetch_one(query, user_email)
     
     def get_all_user(self, **kwargs):
         pass

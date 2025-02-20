@@ -18,13 +18,13 @@ document.addEventListener("DOMContentLoaded", function () {
     function addActionListeners() {
         document.querySelectorAll('.action-btn').forEach(button =>
             button.addEventListener('click', ({ target }) =>
-                actionHandler(target.dataset.action, target.dataset.id)
+                actionHandler(target, target.dataset.action, target.dataset.id)
             )
         );
     }
 
     // handle action button clicks
-    function actionHandler(action, id) {
+    function actionHandler(target, action, id) {
         console.log(`${action} ${id}`);
 
         if (action === 'Informatie') {
@@ -32,13 +32,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (action === 'Inschrijven') {
-            handleJoinResearch(id);
+            target.disabled = true;
+            handleJoinResearch(id); 
         }
     }
 
     // handle user research join
     function handleJoinResearch(id) {
-        console.log('test22');
         fetch(`/api/researches/${id}/join`, {
             method: "POST",
             headers: {
