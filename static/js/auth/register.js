@@ -7,7 +7,7 @@
         const form = document.getElementById('register-form');
 
         form.addEventListener('submit', event => {
-            if (event.key === "Enter" && event.target.type !== "submit") {
+            if (event.key === 'Enter' && event.target.type !== 'submit') {
                 event.preventDefault();
                 return;
             }
@@ -56,10 +56,10 @@
             };
 
             try {
-                const response = await fetch('/registreren/', {
+                const response = await fetch('/api/users/', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({data}),
+                    body: JSON.stringify(data),
                 });
 
                 const result = await response.json();
@@ -75,24 +75,24 @@
         }
 
         // handle guardian
-        const birthdateInput = document.getElementById("birthdate");
-        const guardianField = document.getElementById("guardian");
-        const guardianCheckbox = document.getElementById("has_guardian");
+        const birthdateInput = document.getElementById('birthdate');
+        const guardianField = document.getElementById('guardian');
+        const guardianCheckbox = document.getElementById('has_guardian');
 
         function toggleGuardianField(show) {
-            guardianField.style.display = show ? "block" : "none";
+            guardianField.style.display = show ? 'block' : 'none';
 
             // input fields in guardianField are required when shown
-            const guardianInputs = guardianField.querySelectorAll("input");
+            const guardianInputs = guardianField.querySelectorAll('input');
             guardianInputs.forEach(input => {
                 input.required = show;
-                input.setAttribute("aria-required", show);
+                input.setAttribute('aria-required', show);
             });
         }
 
         toggleGuardianField(guardianCheckbox.checked);
 
-        birthdateInput.addEventListener("change", function () {
+        birthdateInput.addEventListener('change', function () {
             const birthdateValue = new Date(birthdateInput.value);
             const age = new Date().getFullYear() - birthdateValue.getFullYear();
             if (age < 18) {
@@ -104,7 +104,7 @@
             }
         });
 
-        guardianCheckbox.addEventListener("change", function () {
+        guardianCheckbox.addEventListener('change', function () {
             toggleGuardianField(guardianCheckbox.checked);
         });
     }

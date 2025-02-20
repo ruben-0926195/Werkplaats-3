@@ -1,6 +1,5 @@
-html,
-body {
-  overflow-x: hidden;
+.offcanvas {
+  border: 0 !important;
 }
 
 .nav-link:hover {
@@ -10,4 +9,8 @@ body {
 .nav-link.active {
   color: var(--primary) !important;
   font-weight: bold;
+}
+
+#navbar li:nth-last-child(1) button {
+    margin-right: 0 !important;
 }

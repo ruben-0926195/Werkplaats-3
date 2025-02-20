@@ -1,59 +1,22 @@
 from models.model import Model
-from models import organization_model
-from models.organization_model import OrganizationModel
 
 
 class ResearchModel(Model):
         
-    def get_research(self, **kwargs):
-        research_id = kwargs.get("research_id")
-        user_email = kwargs.get("user_email")
-        role = kwargs.get("role")
-        
-        if role == "admin":
-            query = """
-            SELECT *
-            FROM onderzoeken
-            WHERE onderzoek_id = ?;
-            """
-            return self.fetch_one(query, research_id)
-        
-        if role == "organisatie":
-            query = """
-            SELECT oz.*
-            FROM onderzoeken AS oz
-            INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
-            WHERE oz.onderzoek_id = ?
-            AND org.email = ?;
-            """
-            return self.fetch_one(query, research_id, user_email)
-                    
-        if role == "ervaringsdeskundige":
-            query = """
-            SELECT oz.*
-            FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
-            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
-            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
-            WHERE g.email = ?
-            AND oz.status = 'Goedgekeurd'
-            AND oz.beschikbaar = 1
-            AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
-            AND bp.beperking_naam = oz.beperking
-            AND oz.onderzoek_id = ?
-            """
-            return self.fetch_one(query, user_email, research_id)
-
     def get_all_research(self, **kwargs):
-        user_email = kwargs.get("user_email")
+        id = kwargs.get("id")
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
+        sort_by = kwargs.get("sort_by")
+        order = kwargs.get("order")
+        args = None
         
         if role == "admin":
             query = """
             SELECT oz.*
             FROM onderzoeken oz
             """
+            
             if search_term:
                 query += """
                 WHERE (
@@ -71,7 +34,13 @@ class ResearchModel(Model):
                 )
                 """
                 args = [f"%{search_term}%"] * 11
+                
+            if sort_by:
+                query += f"ORDER BY oz.{sort_by} {order}"
+                
+            if args:
                 return self.fetch_all(query, *args)
+            
             return self.fetch_all(query)
         
         if role == "organisatie":
@@ -79,9 +48,10 @@ class ResearchModel(Model):
             SELECT oz.*
             FROM onderzoeken AS oz
             INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
-            WHERE org.email = ?
+            WHERE org.organisatie_id = ?
             """
-            args = [user_email]
+
+            args = [id]
             if search_term:
                 query += """
                 AND (
@@ -99,8 +69,11 @@ class ResearchModel(Model):
                 )
                 """
                 args.extend([f"%{search_term}%"] * 11)
-                return self.fetch_all(query, *args)
-            return self.fetch_all(query, user_email)
+                
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
+                
+            return self.fetch_all(query, *args)
         
         if role == "ervaringsdeskundige":
             query = """
@@ -109,13 +82,14 @@ class ResearchModel(Model):
             INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
-            WHERE g.email = ?
+            WHERE g.gebruiker_id = ?
             AND oz.status = 'Goedgekeurd'
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking 
             """
-            args = [user_email]
+            
+            args = [id]
             if search_term:
                 query += """
                 AND (
@@ -129,17 +103,52 @@ class ResearchModel(Model):
                 )
                 """
                 args.extend([f"%{search_term}%"] * 7)
-                return self.fetch_all(query, *args)
-            return self.fetch_all(query, user_email)
+            
+            if sort_by:
+                query += f"ORDER BY {sort_by} {order}"
+                
+            return self.fetch_all(query, *args)
 
+    def get_research(self, research_id, id, role):
+        if role == "admin":
+            query = """
+            SELECT *
+            FROM onderzoeken
+            WHERE onderzoek_id = ?;
+            """
+            return self.fetch_one(query, research_id)
+        
+        if role == "organisatie":
+            query = """
+            SELECT oz.*
+            FROM onderzoeken AS oz
+            INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
+            WHERE oz.onderzoek_id = ?
+            AND org.organisatie_id = ?;
+            """
+            return self.fetch_one(query, research_id, id)
+                    
+        if role == "ervaringsdeskundige":
+            query = """
+            SELECT oz.*
+            FROM onderzoeken AS oz
+            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
+            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
+            WHERE g.gebruiker_id = ?
+            AND oz.status = 'Goedgekeurd'
+            AND oz.beschikbaar = 1
+            AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
+            AND bp.beperking_naam = oz.beperking
+            AND oz.onderzoek_id = ?
+            """
+            return self.fetch_one(query, id, research_id)
+        
     def create_research(self, **kwargs):
-        user_email = kwargs.get("user_email")
-        role = kwargs.get("role")
-
         data = kwargs.get('data', {})
+        id = kwargs.get('id')
 
         title = data.get('title')
-        status = data.get('status')
         available = data.get('available', 0)
         description = data.get('description')
         start_date = data.get('start_date')
@@ -151,38 +160,79 @@ class ResearchModel(Model):
         age_group_from = data.get('age_group_from')
         age_group_to = data.get('age_group_to')
         restriction = data.get('restriction')
+        status = "Nieuw"
 
-        if role == "organisatie":
-            om = OrganizationModel()
-            organization_id = om.get_organization_id_by_email(user_email=user_email)
-            query = """
-                INSERT INTO onderzoeken
-                (titel, 
-                status, 
-                beschikbaar, 
-                beschrijving, 
-                begindatum, 
-                einddatum, 
-                onderzoek_type, 
-                locatie, 
-                met_beloning, 
-                beloning, 
-                leeftijd_doelgroep_van, 
-                leeftijd_doelgroep_tot, 
-                beperking, 
-                organisatie_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """
-            return self.insert_one(query, title, status, available, description, start_date, end_date,
-                                   research_type, location, with_reward, reward, age_group_from,
-                                   age_group_to, restriction, organization_id)
-        return None
+        query = """
+        INSERT INTO onderzoeken
+        (titel, 
+        status, 
+        beschikbaar, 
+        beschrijving, 
+        begindatum, 
+        einddatum, 
+        onderzoek_type, 
+        locatie, 
+        met_beloning, 
+        beloning, 
+        leeftijd_doelgroep_van, 
+        leeftijd_doelgroep_tot, 
+        beperking, 
+        organisatie_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        """
+        return self.insert_one(query,
+                                title, status, available, description, start_date,
+                                end_date, research_type, location, with_reward,
+                                reward, age_group_from, age_group_to, restriction, id)
 
-    def delete_research(self, **kwargs):
-        research_id = kwargs.get("research_id")
-        role = kwargs.get("role")
+    def update_research(self, **kwargs):
+        data = kwargs.get('data', {})
+        research_id = kwargs.get('research_id')
+        id = kwargs.get('id')
 
-        if role == "organisatie" and research_id:
-            query = """DELETE FROM onderzoeken WHERE onderzoek_id = ?"""
-            return self.delete(query, research_id)
-        return None
+        title = data.get('title')
+        available = data.get('available', 0)
+        description = data.get('description')
+        start_date = data.get('start_date')
+        end_date = data.get('end_date')
+        research_type = data.get('research_type')
+        location = data.get('location')
+        with_reward = data.get('with_reward')
+        reward = data.get('reward')
+        age_group_from = data.get('age_group_from')
+        age_group_to = data.get('age_group_to')
+        restriction = data.get('restriction')
+        status = "Nieuw"
+
+        query = """
+        UPDATE onderzoeken
+        SET
+        titel = ?, 
+        status = ?, 
+        beschikbaar = ?, 
+        beschrijving = ?, 
+        begindatum = ?, 
+        einddatum = ?, 
+        onderzoek_type = ?, 
+        locatie = ?, 
+        met_beloning = ?, 
+        beloning = ?, 
+        leeftijd_doelgroep_van = ?, 
+        leeftijd_doelgroep_tot = ?, 
+        beperking = ?,
+        status = ?
+        WHERE onderzoek_id = ?
+        AND organisatie_id = ?;
+        """
+        return self.update(query,
+                           title, status, available, description, start_date, end_date,
+                           research_type, location, with_reward, reward, age_group_from,
+                           age_group_to, restriction, status, research_id, id)
+    
+    def delete_research(self, research_id, id):
+        query = """
+        DELETE FROM onderzoeken 
+        WHERE onderzoek_id = ?
+        AND organisatie_id = ?
+        """
+        return self.delete(query, research_id, id)

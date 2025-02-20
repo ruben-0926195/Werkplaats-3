@@ -1,7 +1,56 @@
+{% from "components/table.html" import table %}
 {% extends "base.html" %}
-{% block additional_css %}<link rel="stylesheet" href="/static/styles/user/dashboard.css">{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/user/dashboard.css">
+<link rel="stylesheet" href="/static/styles/components/table.css">
+{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    {% include "components/navbar.html" %}
-    <h1>Ervaringsdeskundige Dashboard</h1>
+  <main>
+     {% include "components/navbar.html" %}
+
+    {{ table(
+      title="Onderzoeken",
+      id="onderzoeken",
+      placeholder="onderzoeken",
+      endpoint="researches",
+      params="",
+      delay=5000,
+      has_search=True,
+      has_filters=True,
+      has_pagination=True,
+      headers=[
+        {'key': 'titel', 'label': 'Titel', 'sortable': True},
+        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
+        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+        {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
+        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': True},
+      ],
+      actions=[
+        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
+        {'key': 'onderzoek_id', 'label': 'Inschrijven', 'icon': 'fa-solid fa-user-plus', 'class': 'btn-light text-nowrap', 'role': 'button'}
+      ],
+    ) }}
+
+    {{ table(
+      title="Inschrijvingen",
+      id="inschrijvingen",
+      placeholder="inschrijvingen",
+      endpoint="researches",
+      params="",
+      delay=5000,
+      has_search=True,
+      has_filters=True,
+      has_pagination=True,
+      headers=[
+        {'key': 'titel', 'label': 'Titel', 'sortable': True},
+        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
+        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
+        {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
+      ],
+    ) }}
+  </main>
+
+  <script src="/static/js/components/table.js"></script>
+  <script src="/static/js/user/dashboard.js"></script>
 {% endblock %}
