@@ -14,7 +14,7 @@ def get_all_research():
     
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
-    order = request.args.get("volgorde")
+    order = request.args.get("volgorde", "ASC")
     
     try:
         rm = ResearchModel()

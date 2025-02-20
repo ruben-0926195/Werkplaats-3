@@ -36,7 +36,7 @@ class ResearchModel(Model):
                 args = [f"%{search_term}%"] * 11
                 
             if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
+                query += f"ORDER BY oz.{sort_by} {order}"
                 
             if args:
                 return self.fetch_all(query, *args)
@@ -219,9 +219,10 @@ class ResearchModel(Model):
         beloning = ?, 
         leeftijd_doelgroep_van = ?, 
         leeftijd_doelgroep_tot = ?, 
-        beperking = ?
+        beperking = ?,
+        status = ?
         WHERE onderzoek_id = ?
-        AND organizatie_id = ?;
+        AND organisatie_id = ?;
         """
         return self.update(query,
                            title, status, available, description, start_date, end_date,

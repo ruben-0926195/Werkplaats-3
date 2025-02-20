@@ -10,6 +10,7 @@ class Model:
         try:
             self.__conn = sqlite3.connect(self.__database_file)
             self.__conn.row_factory = sqlite3.Row
+            self.__conn.execute("PRAGMA foreign_keys = ON;")  
             return self.__conn
         except sqlite3.Error as e:
             print(f"Failed to open database connection: {e}")

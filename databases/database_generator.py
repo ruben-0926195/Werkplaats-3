@@ -78,7 +78,7 @@ class WP2DatabaseGenerator:
             leeftijd_doelgroep_tot INTEGER NOT NULL,
             beperking TEXT NOT NULL,
             organisatie_id INTEGER NOT NULL,
-            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id)
+            FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id) ON DELETE CASCADE
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -121,8 +121,8 @@ class WP2DatabaseGenerator:
             onderzoek_id INTEGER,
             gebruiker_id INTEGER,
             status TEXT,
-            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id),         
-            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id)
+            FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id) ON DELETE CASCADE,         
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE
             );
         """
         self.__execute_transaction_statement(create_statement)
@@ -133,8 +133,8 @@ class WP2DatabaseGenerator:
         CREATE TABLE IF NOT EXISTS gebruiker_beperking (
             gebruiker_id INTEGER,
             beperking_id INTEGER,
-            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id),
-            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id)   
+            FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE,
+            FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id) ON DELETE CASCADE  
             );
         """
         self.__execute_transaction_statement(create_statement)

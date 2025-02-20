@@ -2,9 +2,7 @@ swagger: "2.0"
 info:
   title: "API-documentatie van groep 1E2"
   description: >
-    Dit is een REST-API waarin we gebruik maken van JWT voor authenticatie. 
-    Alle beschermde routes vereisen een "access_token". Deze wordt gegenereerd 
-    bij een succesvolle inlogpoging.
+    Dit is een REST-API waarin we gebruik maken van JWT voor authenticatie. Alle beschermde routes vereisen een "access_token". Deze wordt gegenereerd bij elke succesvolle inlogpoging.
   version: "1.0"
 
 tags:
@@ -151,7 +149,7 @@ paths:
       tags:
         - "Authentication"
       summary: "Verwerkt de uitlogpoging van een ervaringsdeskundige, organisatie of admin"
-      description: "Bij het uitloggen wordt de JWT-ID van de de JWT opgeslagen in de database, sturen we een response terug die een succesvolle uitlogpoging vaststelt en verwijderen we de cookie met de access JWT."
+      description: "Bij het uitloggen sturen we een response terug die de access_token niet langer geldig maakt en een succesvolle uitlogpoging vaststelt."
       responses:
         200:
           description: "Logout succesvol"
@@ -167,6 +165,14 @@ paths:
               redirect:
                 type: "string"
                 example: "/login"
+        401:
+          description: "Uitloggen niet mogelijk zonder ingelogd te zijn"
+          schema:
+            type: "object"
+            properties:
+              msg:
+                type: "string"
+                example: "Missing JWT in cookies or headers (Missing cookie \"access_token_cookie\"; Missing Authorization Header)"
       security:
         - jwt_auth: []
         
@@ -175,7 +181,29 @@ paths:
       tags:
         - "Users"
       summary: "Geeft een lijst van alle gebruikers (ervaringsdeskundigen en admins)"
-      description: "Geeft een lijst van alle gebruikers met betrekking tot de optionele zoekterm en rol van degene die een request maakt"
+      description: "Geeft een lijst van alle gebruikers met betrekking tot de optionele argumenten en rol van degene die de request maakt."
+      parameters:
+        - name: zoekterm
+          in: query
+          type: string
+          required: false
+          description: |
+            Pas de weergave van gebruikers aan op basis van deze invoer.
+            Voorbeeld: man
+        - name: sorteer_op
+          in: query
+          type: string
+          required: false
+          description: |
+            Sorteer de weergave van gebruikers op basis van deze invoer.
+            Voorbeeld: geboortedatum
+        - name: volgorde
+          in: query
+          type: string
+          required: false
+          description: |
+            Op- of aflopend
+            Voorbeeld: oplopend
       responses:
         200:
           description: "Alle gebruikers opgehaald"
@@ -197,7 +225,7 @@ paths:
     post:
       tags:
         - "Users"
-      summary: "Verwerkt de registratiepoging van een ervaringsdeskundige."
+      summary: "Verwerkt de registratiepoging van een ervaringsdeskundige"
       description: "Bij een succesvolle registratie worden de gegevens opgeslagen in de database."
       parameters:
         - name: "body"
@@ -318,7 +346,7 @@ paths:
                 example: "Registratie succesvol"
               redirect:
                 type: "string"
-                example: "/gebruiker/"
+                example: "/login"
         500:
           description: "Er ging iets mis"
           schema:
@@ -377,7 +405,7 @@ paths:
         in: "path"
         description: "Het unieke ID van de gebruiker"
         required: true
-        type: "string"
+        type: "integer"
       - name: "body"
         in: "body"
         description: "Gegevens om aan te passen met de nieuwe waarden"
@@ -397,8 +425,8 @@ paths:
                 type: "string"
                 example: "De gegevens van de gebruiker zijn succesvol opgehaald"
               data:
-                type: "object"
-                example: "-"
+                type: "integer"
+                example: 2
       security:
         - jwt_auth: []
 
@@ -425,6 +453,9 @@ paths:
               message:
                 type: "string"
                 example: "De gegevens van de gebruiker met <user_id> zijn succesvol verwijderd"
+              data:
+                type: "integer"
+                example: 2
       security:
         - jwt_auth: []
 
@@ -433,7 +464,29 @@ paths:
       tags:
         - "Organizations"
       summary: "Geeft een lijst van alle organisaties"
-      description: "Geeft een lijst van alle organisaties met betrekking tot de optionele zoekterm en rol van degene die een request maakt"
+      description: "Geeft een lijst van alle organisaties met betrekking tot de optionele zoekterm en rol van degene die de request maakt."
+      parameters:
+        - name: zoekterm
+          in: query
+          type: string
+          required: false
+          description: |
+            Pas de weergave van organisaties aan op basis van deze invoer.
+            Voorbeeld: Nieuw
+        - name: sorteer_op
+          in: query
+          type: string
+          required: false
+          description: |
+            Sorteer de weergave van organisaties op basis van deze invoer.
+            Voorbeeld: organisatie_id
+        - name: volgorde
+          in: query
+          type: string
+          required: false
+          description: |
+            Op- of aflopend
+            Voorbeeld: aflopend
       responses:
         200:
           description: "Alle organisaties opgehaald"
@@ -550,17 +603,19 @@ paths:
     get:
       tags:
         - "Organizations"
-      summary: "Geeft alle gegevens van de organisatie met het opgegeven user_id"
-      description: "Haalt de gegevens op van de gebruiker aan de hand van de user_id"
+      summary: "Geeft alle gegevens van de organisatie met het opgegeven organization_id"
+      description: "Haalt de gegevens op van de gebruiker aan de hand van de organization_id"   
       parameters:
-      - name: "user_id"
+      - name: "organization_id"
         in: "path"
-        description: "Het unieke ID van de gebruiker"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
         required: true
-        type: "string"
+        type: "integer"
       responses:
         200:
-          description: "Gebruikergegevens succesvol opgehaald"
+          description: "Organisatiegegevens succesvol opgehaald"
           schema:
             type: "object"
             properties:
@@ -569,7 +624,7 @@ paths:
                 example: true
               message:
                 type: "string"
-                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+                example: "De gegevens van de orgisatie zijn succesvol opgehaald"
               data:
                 type: "object"
                 example: "-"
@@ -579,23 +634,72 @@ paths:
     put:
       tags:
         - "Organizations"
-      summary: "Past gegevens aan van de gebruiker met het opgegeven user_id"
-      description: "Past gegevens aan van de gebruiker met het opgegeven user_id"
+      summary: "Past gegevens aan van de gebruiker met het opgegeven organization_id"
+      description: "Past gegevens aan van de gebruiker met het opgegeven organization_id."
       parameters:
-      - name: "user_id"
+      - name: "organization_id"
         in: "path"
-        description: "Het unieke ID van de gebruiker"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
         required: true
-        type: "string"
+        type: "integer"
       - name: "body"
         in: "body"
         description: "Gegevens om aan te passen met de nieuwe waarden"
         required: true
         schema:
           type: "object"
+          required:
+              - name
+              - type
+              - website
+              - description
+              - contact
+              - email
+              - password
+              - number
+              - details
+          properties:
+            name:
+              type: "string"
+              example: "DataFocus"
+              description: "Naam van de organisatie."
+            type:
+              type: "string"
+              example: "Commercieel"
+              description: "Type organisatie"
+            website:
+              type: "string"
+              example: "www.datafocus.nl"
+              description: "Website organisatie"
+            description:
+              type: "string"
+              example: "Gespecialiseerd in marktonderzoek en data-analyse."
+              description: "Korte beschrijving van de organisatie."
+            contact:
+              type: "string"
+              example: "Marie de Vries"
+              description: "Naam van de contactpersoon"
+            email:
+              type: "string"
+              example: "contact@datafocus.nl"
+              description: "E-mail van de organisatie"
+            password:
+              type: "string"
+              example: "datafocus123"
+              description: "Wachtwoord van de organisatie"
+            number:
+              type: "string"
+              example: "030-9876543"
+              description: "Telefoonnummer van de organisatie"
+            details:
+              type: "string"
+              example: "Wij werken voor grote bedrijven en overheden."
+              description: "Overige details van de organisatie"
       responses:
         200:
-          description: "Gebruikergegevens succesvol aangepast"
+          description: "Organisatiegegevens succesvol aangepast"
           schema:
             type: "object"
             properties:
@@ -604,27 +708,29 @@ paths:
                 example: true
               message:
                 type: "string"
-                example: "De gegevens van de gebruiker zijn succesvol opgehaald"
+                example: "De gegevens van de organisatie zijn succesvol aangepast"
               data:
-                type: "object"
-                example: "-"
+                type: "integer"
+                example: 2
       security:
         - jwt_auth: []
 
     delete:
       tags:
         - "Organizations"
-      summary: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
-      description: "Verwijdert alle gegevens van de gebruiker met het opgegeven user_id"
+      summary: "Verwijdert alle gegevens van de organisatie met het opgegeven organization_id"
+      description: "Verwijdert alle gegevens van de organisatie met het opgegeven organization_id."
       parameters:
-      - name: "user_id"
+      - name: "organization_id"
         in: "path"
-        description: "Het unieke ID van de gebruiker"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
         required: true
-        type: "string"
+        type: "integer"
       responses:
         200:
-          description: "Gebruiker succesvol verwijderd"
+          description: "Organisatie succesvol verwijderd"
           schema:
             type: "object"
             properties:
@@ -633,7 +739,10 @@ paths:
                 example: true
               message:
                 type: "string"
-                example: "De gegevens van de gebruiker met <user_id> zijn succesvol verwijderd"
+                example: "De gegevens van de organisatie zijn succesvol verwijderd"
+              data:
+                type: "integer"
+                example: 2
       security:
         - jwt_auth: []
 
@@ -642,7 +751,29 @@ paths:
       tags:
         - "Researches"
       summary: "Geeft een lijst van alle onderzoeken"
-      description: "Geeft een lijst van alle onderzoeken met betrekking tot de optionele zoekterm en rol van degene die een request maakt"
+      description: "Geeft een lijst van alle onderzoeken met betrekking tot de optionele zoekterm en rol van degene die een request maakt."
+      parameters:
+        - name: zoekterm
+          in: query
+          type: string
+          required: false
+          description: |
+            Pas de weergave van organisaties aan op basis van deze invoer.
+            Voorbeeld: Nieuw
+        - name: sorteer_op
+          in: query
+          type: string
+          required: false
+          description: |
+            Sorteer de weergave van organisaties op basis van deze invoer.
+            Voorbeeld: beloning
+        - name: volgorde
+          in: query
+          type: string
+          required: false
+          description: |
+            Op- of aflopend
+            Voorbeeld: aflopend
       responses:
         200:
           description: "Alle onderzoeken opgehaald"
@@ -675,73 +806,70 @@ paths:
           required: true
           schema:
             type: "object"
+            required:
+              - title
+              - available
+              - description
+              - start_date
+              - end_date
+              - research_type
+              - location
+              - with_reward
+              - reward
+              - age_group_from
+              - age_group_to
+              - restriction
             properties:
-              data:
-                type: "object"
-                required:
-                  - title
-                  - available
-                  - description
-                  - start_date
-                  - end_date
-                  - research_type
-                  - location
-                  - with_reward
-                  - reward
-                  - age_group_from
-                  - age_group_to
-                  - restriction
-                properties:
-                  title:
-                    type: "string"
-                    example: "Toegankelijkheid hoofdgebouw"
-                    description: "Inzichten vergaren over hoe toegankelijk het hoofdgebouw van de organisatie is"
-                  available:
-                    type: "integer"
-                    example: "1"
-                    description: "Beschikbaarheid onderzoek"
-                  description:
-                    type: "string"
-                    example: "Het hoofdgebouw is onlangs gerenoveerd en wij willen weten hoe gebruiksvriendelijk het is voor mensen in een rolstoel."
-                    description: "Beschrijving van het onderzoek"
-                  start_date:
-                    type: "string"
-                    example: "2025-04-15"
-                    description: "Startdatum onderzoek"
-                  end_date:
-                    type: "string"
-                    example: "2025-07-21"
-                    description: "Einddatum onderzoek"
-                  research_type:
-                    type: "string"
-                    example: "Fysiek"
-                    enum: ["Fysiek", "Telefonisch", "Online"]
-                    description: "Type onderzoek"
-                  location:
-                    type: "string"
-                    example: "sesamstraat 123"
-                    description: "Locatie van het onderzoek"
-                  with_reward:
-                    type: "integer"
-                    example: "1"
-                    enum: ["0", "1"]
-                    description: "Geeft aan of de organisatie een beloning heeft voor deelname"
-                  reward:
-                    type: "string"
-                    example: "Nieuwe Nikes twv 200 euro"
-                    description: "Beloning indien van toepassing"
-                  age_group_from:
-                    type: "integer"
-                    example: "18"
-                    description: "Leeftijd jongste deelnemer onderzoek"
-                  age_group_to:
-                    type: "integer"
-                    example: "67"
-                    description: "Leeftijd oudste deelnemer onderzoek"
-                  restriction:
-                    type: "string"
-                    example: "Spierdystrofie"
-                    description: "Beperking die betrekking heeft op dit onderzoek"
+              title:
+                type: "string"
+                example: "Toegankelijkheid hoofdgebouw"
+                description: "Inzichten vergaren over hoe toegankelijk het hoofdgebouw van de organisatie is"
+              available:
+                type: "integer"
+                example: 1
+                description: "Beschikbaarheid onderzoek"
+              description:
+                type: "string"
+                example: "Het hoofdgebouw is onlangs gerenoveerd en wij willen weten hoe gebruiksvriendelijk het is voor mensen in een rolstoel."
+                description: "Beschrijving van het onderzoek"
+              start_date:
+                type: "string"
+                example: "2025-04-15"
+                description: "Startdatum onderzoek"
+              end_date:
+                type: "string"
+                example: "2025-07-21"
+                description: "Einddatum onderzoek"
+              research_type:
+                type: "string"
+                example: "Fysiek"
+                enum: ["Fysiek", "Telefonisch", "Online"]
+                description: "Type onderzoek"
+              location:
+                type: "string"
+                example: "sesamstraat 123"
+                description: "Locatie van het onderzoek"
+              with_reward:
+                type: "integer"
+                example: 1
+                enum: [0, 1]
+                description: "Geeft aan of de organisatie een beloning heeft voor deelname"
+              reward:
+                type: "string"
+                example: "Nieuwe Nikes twv 200 euro"
+                description: "Beloning indien van toepassing"
+              age_group_from:
+                type: "integer"
+                example: 18
+                description: "Leeftijd jongste deelnemer onderzoek"
+              age_group_to:
+                type: integer
+                example: 67
+                description: "Leeftijd oudste deelnemer onderzoek"
+              restriction:
+                type: "string"
+                example: "Spierdystrofie"
+                description: "Beperking die betrekking heeft op dit onderzoek"
       responses:
         200:
           description: "Onderzoek aangemaakt"
@@ -780,13 +908,13 @@ paths:
       tags:
         - "Researches"
       summary: "Geeft alle gegevens van het onderzoek met het opgegeven research_id"
-      description: "Geeft alle gegevens van het onderzoek met het opgegeven research_id"
+      description: "Geeft alle gegevens van het onderzoek met het opgegeven research_id."
       parameters:
       - name: "research_id"
         in: "path"
-        description: "Het unieke ID van het onderzoek"
+        description: "De unieke ID van het onderzoek"
         required: true
-        type: "string"
+        type: "integer"
       responses:
         200:
           description: "Onderzoeksgegevens succesvol opgehaald"
@@ -809,19 +937,85 @@ paths:
       tags:
         - "Researches"
       summary: "Past gegevens aan van het onderzoek met het opgegeven research_id"
-      description: "Past gegevens aan van het onderzoek met het opgegeven research_id"
+      description: "Past gegevens aan van het onderzoek met het opgegeven research_id."
       parameters:
       - name: "research_id"
         in: "path"
-        description: "De unieke ID van het onderzoek"
+        description: |
+          De unieke ID van het onderzoek
+          Voorbeeld: 2
         required: true
-        type: "string"
+        type: "integer"
       - name: "body"
         in: "body"
         description: "Gegevens om aan te passen met de nieuwe waarden"
         required: true
         schema:
           type: "object"
+          required:
+            - title
+            - available
+            - description
+            - start_date
+            - end_date
+            - research_type
+            - location
+            - with_reward
+            - reward
+            - age_group_from
+            - age_group_to
+            - restriction
+          properties:
+            title:
+              type: "string"
+              example: "Toegankelijkheid van het OV voor rolstoelgebruikers"
+              description: "Titel van het onderzoek"
+            available:
+              type: "integer"
+              example: 1
+              description: "Beschikbaarheid onderzoek"
+            description:
+              type: "string"
+              example: "Een studie naar de ervaringen van rolstoelgebruikers met het openbaar vervoer in Nederland."
+              description: "Beschrijving van het onderzoek"
+            start_date:
+              type: "string"
+              example: "2023-05-01"
+              description: "Startdatum onderzoek"
+            end_date:
+              type: "string"
+              example: "2023-11-01"
+              description: "Einddatum onderzoek"
+            research_type:
+              type: "string"
+              example: "Online"
+              enum: ["Fysiek", "Telefonisch", "Online"]
+              description: "Type onderzoek"
+            location:
+              type: "string"
+              example: ""
+              description: "Locatie van het onderzoek"
+            with_reward:
+              type: "integer"
+              example: 0
+              enum: [0, 1]
+              description: "Geeft aan of de organisatie een beloning heeft voor deelname"
+            reward:
+              type: "string"
+              example: ""
+              description: "Beloning indien van toepassing"
+            age_group_from:
+              type: "integer"
+              example: 18
+              description: "Leeftijd jongste deelnemer onderzoek"
+            age_group_to:
+              type: integer
+              example: 67
+              description: "Leeftijd oudste deelnemer onderzoek"
+            restriction:
+              type: "string"
+              example: "Spierdystrofie"
+              description: "Beperking die betrekking heeft op dit onderzoek"
       responses:
         200:
           description: "Onderzoekgegevens succesvol aangepast"
@@ -835,8 +1029,8 @@ paths:
                 type: "string"
                 example: "De gegevens van dit onderzoek zijn succesvol aangepast"
               data:
-                type: "object"
-                example: "<research_id>"
+                type: "integer"
+                example: 2
       security:
         - jwt_auth: []
 
@@ -844,13 +1038,13 @@ paths:
       tags:
         - "Researches"
       summary: "Verwijdert het onderzoek met het opgegeven research_id"
-      description: "Verwijdert het onderzoek met het opgegeven research_id"
+      description: "Verwijdert het onderzoek met het opgegeven research_id."
       parameters:
       - name: "research_id"
         in: "path"
-        description: "Het unieke ID van het onderzoek"
+        description: "De unieke ID van het onderzoek"
         required: true
-        type: "string"
+        type: "integer"
       responses:
         200:
           description: "Onderzoek succesvol verwijderd"
@@ -865,7 +1059,7 @@ paths:
                 example: "Onderzoek succesvol verwijderd"
               data:
                 type: "integer"
-                example: "<research_id>"
+                example: 2
       security:
         - jwt_auth: []
 

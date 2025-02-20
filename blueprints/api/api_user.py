@@ -1,6 +1,6 @@
 from flask import Blueprint
 from models.user_model import UserModel
-from flask import request, abort
+from flask import request, abort, url_for
 
 
 api_user = Blueprint("api_user", __name__)
@@ -25,7 +25,8 @@ def create_user():
             if resp:
                 return {
                     "success": True,
-                    "message": "Registratie succesvol"
+                    "message": "Registratie succesvol",
+                    "redirect": url_for("authorization.login")
                 }, 200
         abort(500, description="Registratie mislukt")
     except Exception as e:

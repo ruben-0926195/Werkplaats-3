@@ -17,7 +17,7 @@ def get_all_organization():
         
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
-    order = request.args.get("volgorde")
+    order = request.args.get("volgorde", "ASC")
     
     try:
         om = OrganizationModel()
@@ -41,10 +41,10 @@ def get_organization(organization_id):
     payload = get_jwt()
     role = payload.get("role")
     
-    if role != "organisatie" or role != "admin":
+    if role != "organisatie" and role != "admin":
         abort(401, description="U kunt geen gegevens van deze organisatie ophalen.")
         
-    if role == "organisatie" and id != organization_id:
+    if role == "organisatie" and id != int(organization_id):
         abort(401, description="U kunt geen gegevens van deze organisatie ophalen.")
     
     try:
@@ -94,7 +94,7 @@ def update_organization(organization_id):
     if role != "organisatie":
         abort(401, description="U kunt geen organisaties wijzigen")
         
-    if id != organization_id:
+    if id != int(organization_id):
         abort(401, description="U kunt geen andere organisaties wijzigen :)")
         
     try:
@@ -121,7 +121,7 @@ def delete_organization(organization_id):
     if role != "organisatie":
         abort(401, description="U kunt geen organisaties verwijderen")
         
-    if id != organization_id:
+    if id != int(organization_id):
         abort(401, description="U kunt geen andere organisaties verwijderen :)")
            
     try:
