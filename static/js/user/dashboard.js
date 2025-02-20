@@ -27,10 +27,6 @@ document.addEventListener("DOMContentLoaded", function () {
             handleJoinResearch(id); 
         }
     }));
-
-    document.querySelectorAll('.filter-btn').forEach(button => {
-        button.addEventListener('click', filterHandler);
-    });
     
     // handle user research join
     function handleJoinResearch(id) {
@@ -55,4 +51,8 @@ document.addEventListener("DOMContentLoaded", function () {
         filter.preventDefault();
         console.log('TEST', filter);
     }
+
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', filterHandler);
+    });
 });
