@@ -16,6 +16,7 @@ def get_all_research():
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
+    hide_joined = request.args.get("verberg_aangemeld", "false").lower() == "true"
     
     try:
         rm = ResearchModel()
@@ -23,7 +24,8 @@ def get_all_research():
                                      role=role,
                                      search_term=search_term,
                                      sort_by=sort_by,
-                                     order=order)
+                                     order=order,
+                                     hide_joined=hide_joined)
         if result:
             return {
                 "success": True,

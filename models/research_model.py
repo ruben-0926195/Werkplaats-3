@@ -9,6 +9,7 @@ class ResearchModel(Model):
         search_term = kwargs.get("search_term")
         sort_by = kwargs.get("sort_by")
         order = kwargs.get("order")
+        hide_joined = kwargs.get("hide_joined")
         args = None
         
         if role == "admin":
@@ -74,7 +75,7 @@ class ResearchModel(Model):
                 query += f"ORDER BY {sort_by} {order}"
                 
             return self.fetch_all(query, *args)
-        
+
         if role == "ervaringsdeskundige":
             query = """
             SELECT oz.*
@@ -82,14 +83,20 @@ class ResearchModel(Model):
             INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
+            LEFT JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id AND go.gebruiker_id = ?
             WHERE g.gebruiker_id = ?
             AND oz.status = 'Goedgekeurd'
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
-            AND bp.beperking_naam = oz.beperking 
+            AND bp.beperking_naam = oz.beperking
             """
-            
-            args = [id]
+
+            args = [id, id]
+
+            if hide_joined == True:
+                print('hide_joined5', type(hide_joined))
+                query += " AND go.onderzoek_id IS NULL"
+
             if search_term:
                 query += """
                 AND (
@@ -103,10 +110,10 @@ class ResearchModel(Model):
                 )
                 """
                 args.extend([f"%{search_term}%"] * 7)
-            
+
             if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
-                
+                query += f" ORDER BY {sort_by} {order}"
+
             return self.fetch_all(query, *args)
 
     def get_research(self, research_id, id, role):
