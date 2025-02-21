@@ -14,8 +14,13 @@ class ResearchModel(Model):
         
         if role == "admin":
             query = """
-            SELECT oz.*
-            FROM onderzoeken oz
+           SELECT 
+                   oz.*,
+                   g.gebruiker_id, 
+                   g.voornaam || ' ' || COALESCE(g.tussenvoegsel || '', '') || ' ' || g.achternaam AS gebruiker_naam
+               FROM onderzoeken oz
+               LEFT JOIN gebruiker_onderzoek go ON oz.onderzoek_id = go.onderzoek_id
+               LEFT JOIN gebruikers g ON go.gebruiker_id = g.gebruiker_id
             """
             
             if search_term:

@@ -1,6 +1,7 @@
 from models.model import Model
 from utils import verify_plain_text, hash_plain_text
 
+
 class UserModel(Model):
 
     def check_user_login(self, email, password, role):
@@ -20,13 +21,26 @@ class UserModel(Model):
             if verify_plain_text(password, result["wachtwoord"]):
                 return result
         return None
-    
-    def get_all_user(self, **kwargs):
-        pass
-    
+
     def get_user(self, **kwargs):
-        pass
-    
+        user_id = kwargs.get("user_id")
+        role = kwargs.get("role")
+
+        if role == "admin":
+            query = "SELECT * FROM gebruikers WHERE gebruiker_id = ?;"
+            return self.fetch_one(query, user_id)
+        return None
+
+    def get_all_user(self, **kwargs):
+        role = kwargs.get("role")
+
+        if role == "admin":
+            query = """
+              SELECT * FROM gebruikers;
+            """
+            result = self.fetch_all(query)
+            return result
+
     def create_user(self, data):
         email = data.get("email")
         wachtwoord = data.get("wachtwoord")

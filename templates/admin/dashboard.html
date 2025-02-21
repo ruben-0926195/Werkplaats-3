@@ -1,7 +1,213 @@
 {% extends "base.html" %}
-{% block additional_css %}<link rel="stylesheet" href="/static/styles/admin/dashboard.css">{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/admin/dashboard.css">
+{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    {% include "components/navbar.html" %} 
+    {% include "components/navbar.html" %}
     <h1>Admin Dashboard</h1>
+
+    <div class="wrapper">
+        <!-- Menu Toggle Button -->
+        <button class="menu-toggle">☰ Menu</button>
+        <br>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <button class="menu-item" onclick="switchTable('table1', this)">Overzicht nieuw geregistreerd</button>
+            <button class="menu-item" onclick="switchTable('table2', this)">Overzicht onderzoeken</button>
+            <button class="menu-item" onclick="switchTable('table3', this)">Overzicht onderzoeksaanvraag</button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="table-container">
+                <!-- Table 1: Gebruikers Overzicht -->
+                <table id="table1">
+                    <thead>
+                        <tr>
+                            <th>Titel Ervaringsdeskundige</th>
+                            <th>E-mail</th>
+                            <th>Status</th>
+                            <th>Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamisch ingevuld door JS -->
+                    </tbody>
+                </table>
+
+                <!-- Table 2: Onderzoeken Overzicht -->
+                <table id="table2" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Titel Ervaringsdeskundige</th>
+                            <th>Onderzoek</th>
+                            <th>Onderzoekstype</th>
+                            <th>Status</th>
+                            <th>Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamisch ingevuld door JS -->
+                    </tbody>
+                </table>
+
+                <!-- Table 3: Onderzoeksaanvragen (optioneel) -->
+                <table id="table3" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Titel</th>
+                            <th>Registratiedatum</th>
+                            <th>Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamisch ingevuld door JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+// === Cookie handling === //
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+// === Fetch helper met authenticatie === //
+async function fetchWithAuth(url, options = {}) {
+    try {
+        options.headers = {
+            ...options.headers,
+            'Authorization': `Bearer ${getCookie('access_token')}`,
+            'X-CSRF-TOKEN': getCookie('csrf_access_token'),
+            'Content-Type': 'application/json'
+        };
+
+        const response = await fetch(url, options);
+        if (!response.ok) {
+            console.error("HTTP error:", response.status);
+            return null;
+        }
+        return response.json();
+    } catch (error) {
+        console.error("Fetch error:", error);
+        return null;
+    }
+}
+
+// === Init Dashboard === //
+document.addEventListener("DOMContentLoaded", function () {
+    fetchUsersAndRender();
+    fetchResearchAndRender();
+});
+
+// === Gebruikers ophalen en renderen === //
+async function fetchUsersAndRender() {
+    const data = await fetchWithAuth("/api/users/");
+    if (data && data.data) {
+        renderTable1(data.data);
+    } else {
+        document.querySelector("#table1 tbody").innerHTML = "<tr><td colspan='4'>Geen gebruikers gevonden</td></tr>";
+    }
+}
+
+async function fetchResearchAndRender() {
+    const userData = await fetchWithAuth("/api/users/");
+    const researchData = await fetchWithAuth("/api/researches/");
+    if (!userData || !researchData) return;
+
+    const users = userData.data || [];
+    const researches = researchData.data || [];
+    const userMap = Object.fromEntries(users.map(user => [user.gebruiker_id, `${user.voornaam} ${user.tussenvoegsel || ''} ${user.achternaam}`]));
+
+    const tbody = document.querySelector("#table2 tbody");
+    tbody.innerHTML = researches
+        .filter(res => res.status.toLowerCase() === "nieuw")
+        .map(res => `<tr><td>${userMap[res.gebruiker_id] || 'Geen gekoppelde gebruiker'}</td><td>${res.titel}</td><td>${res.onderzoek_type}</td><td>${res.status}</td></tr>`)
+        .join('') || "<tr><td colspan='5'>Geen nieuwe onderzoeken</td></tr>";
+}
+
+// === Render functies voor tabellen === //
+function renderTable1(users) {
+    const tbody = document.querySelector("#table1 tbody");
+    tbody.innerHTML = "";
+
+    const filteredUsers = users.filter(user => user.status.toLowerCase() === "nieuw");
+
+    if (filteredUsers.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='4'>Geen nieuwe gebruikers gevonden</td></tr>";
+        return;
+    }
+
+    filteredUsers.forEach(user => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${user.voornaam} ${user.tussenvoegsel || ""} ${user.achternaam}</td>
+            <td>${user.email}</td>
+            <td>${user.status}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function renderTable2(researches) {
+    const tbody = document.querySelector("#table2 tbody");
+    tbody.innerHTML = "";
+
+    const filteredResearches = researches.filter(research => research.status.toLowerCase() === "nieuw");
+
+    if (filteredResearches.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='5'>Geen nieuwe onderzoeken gevonden</td></tr>";
+        return;
+    }
+
+    filteredResearches.forEach(research => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${research.gebruiker}</td>
+            <td>${research.titel}</td>
+            <td>${research.onderzoek_type}</td>
+            <td>${research.status}</td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// === Sorteren van tabellen === //
+function setupTableSorting() {
+    document.querySelectorAll(".sortable").forEach(header => {
+        header.addEventListener("click", function () {
+            const table = header.closest("table");
+            const rows = Array.from(table.querySelectorAll("tbody tr"));
+            const index = Array.from(header.parentElement.children).indexOf(header);
+            const ascending = header.classList.toggle("asc");
+
+            rows.sort((rowA, rowB) => {
+                const cellA = rowA.children[index].textContent.trim();
+                const cellB = rowB.children[index].textContent.trim();
+                return ascending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+            });
+
+            rows.forEach(row => table.querySelector("tbody").appendChild(row));
+        });
+    });
+}
+
+// === Tabel weergave wisselen === //
+function switchTable(tableId, btn) {
+    document.getElementById('table1').style.display = 'none';
+    document.getElementById('table2').style.display = 'none';
+    document.getElementById('table3').style.display = 'none';
+    document.getElementById(tableId).style.display = 'table';
+
+    document.querySelectorAll(".menu-item").forEach(button => button.classList.remove("active"));
+    btn.classList.add("active");
+}
+
+    </script>
 {% endblock %}
