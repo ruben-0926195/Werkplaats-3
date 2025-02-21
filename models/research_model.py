@@ -93,8 +93,7 @@ class ResearchModel(Model):
 
             args = [id, id]
 
-            if hide_joined == True:
-                print('hide_joined5', type(hide_joined))
+            if hide_joined:
                 query += " AND go.onderzoek_id IS NULL"
 
             if search_term:
