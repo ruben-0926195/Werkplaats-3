@@ -1,5 +1,5 @@
 {% macro table(title, id, placeholder, endpoint, params, headers, delay=5000, has_search=True, has_filters=False, has_pagination=False, actions={}) %}
-<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint|string }}" data-params="{{ params|tojson }}" data-placeholder="{{ placeholder|string }}" data-delay="{{ delay|int }}" data-actions='{{actions|tojson}}'>
+<section aria-label="{{ title }}" class="container table-section my-4" data-endpoint="{{ endpoint|string }}" data-params="{{ params|string }}" data-placeholder="{{ placeholder|string }}" data-delay="{{ delay|int }}" data-actions='{{actions|tojson}}'>
   <div class="block d-flex flex-column gap-2">
     <h2 class="fs-3 fw-bold">{{ title }}</h2>
 
@@ -25,7 +25,7 @@
                 <span class="visually-hidden">Bezig met inladen van filters</span>
               </div>
             </fieldset>
-            <button class="btn btn-sm btn-secondary fw-bold w-100" aria-label="Pas filters toe" aria-role="button">Filtreer</button>
+            <button class="btn btn-sm btn-secondary filter-btn fw-bold w-100" aria-label="Pas filters toe" aria-role="button">Filtreer</button>
           </form>
         </div>
       </div>

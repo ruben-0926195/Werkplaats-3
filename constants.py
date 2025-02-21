@@ -34,6 +34,7 @@ PROTECTED_API_ROUTES = {
     "api_organization.delete_organization",
     "api_research.get_all_research",
     "api_research.get_research",
+    "api_research.join_research",
     "api_research.create_research",
     "api_research.update_research",
     "api_research.delete_research"
