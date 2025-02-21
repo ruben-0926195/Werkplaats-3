@@ -14,35 +14,31 @@ class ResearchModel(Model):
         
         if role == "admin":
             query = """
-           SELECT 
-                   oz.*,
-                   g.gebruiker_id, 
-                   g.voornaam || ' ' || COALESCE(g.tussenvoegsel || '', '') || ' ' || g.achternaam AS gebruiker_naam
-               FROM onderzoeken oz
-               LEFT JOIN gebruiker_onderzoek go ON oz.onderzoek_id = go.onderzoek_id
-               LEFT JOIN gebruikers g ON go.gebruiker_id = g.gebruiker_id
+            SELECT *
+            FROM onderzoeken
+            WHERE status = Nieuw
             """
             
             if search_term:
                 query += """
-                WHERE (
-                    LOWER(oz.onderzoek_id) LIKE LOWER(?)
-                    OR LOWER(oz.titel) LIKE LOWER(?)
-                    OR LOWER(oz.status) LIKE LOWER(?)
-                    OR LOWER(oz.begindatum) LIKE LOWER(?)
-                    OR LOWER(oz.einddatum) LIKE LOWER(?)
-                    OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(oz.locatie) LIKE LOWER(?)
-                    OR LOWER(oz.beloning) LIKE LOWER(?)
-                    OR LOWER(oz.leeftijd_doelgroep_van) LIKE LOWER(?)
-                    OR LOWER(oz.leeftijd_doelgroep_tot) LIKE LOWER(?)
-                    OR LOWER(oz.beperking) LIKE LOWER(?)
+                AND (
+                    LOWER(onderzoek_id) LIKE LOWER(?)
+                    OR LOWER(titel) LIKE LOWER(?)
+                    OR LOWER(status) LIKE LOWER(?)
+                    OR LOWER(begindatum) LIKE LOWER(?)
+                    OR LOWER(einddatum) LIKE LOWER(?)
+                    OR LOWER(onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(locatie) LIKE LOWER(?)
+                    OR LOWER(beloning) LIKE LOWER(?)
+                    OR LOWER(leeftijd_doelgroep_van) LIKE LOWER(?)
+                    OR LOWER(leeftijd_doelgroep_tot) LIKE LOWER(?)
+                    OR LOWER(beperking) LIKE LOWER(?)
                 )
                 """
                 args = [f"%{search_term}%"] * 11
                 
             if sort_by:
-                query += f"ORDER BY oz.{sort_by} {order}"
+                query += f"ORDER BY {sort_by} {order}"
                 
             if args:
                 return self.fetch_all(query, *args)

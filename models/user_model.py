@@ -22,24 +22,47 @@ class UserModel(Model):
                 return result
         return None
 
-    def get_user(self, **kwargs):
-        user_id = kwargs.get("user_id")
-        role = kwargs.get("role")
+    def get_all_user(self, search_term, sort_by, order):
+        args = None
 
-        if role == "admin":
-            query = "SELECT * FROM gebruikers WHERE gebruiker_id = ?;"
-            return self.fetch_one(query, user_id)
-        return None
-
-    def get_all_user(self, **kwargs):
-        role = kwargs.get("role")
-
-        if role == "admin":
-            query = """
-              SELECT * FROM gebruikers;
+        query = """
+        SELECT *
+        FROM gebruikers
+        WHERE status = Nieuw
+        """
+        
+        if search_term:
+            query += """
+            AND (
+                LOWER(gebruiker_id) LIKE LOWER(?)
+                OR LOWER(voornaam) LIKE LOWER(?)
+                OR LOWER(achternaam) LIKE LOWER(?)
+                OR LOWER(geboortedatum) LIKE LOWER(?)
+                OR LOWER(geslacht) LIKE LOWER(?)
+                OR LOWER(postcode) LIKE LOWER(?)
+                OR LOWER(hulpmiddelen) LIKE LOWER(?)
+                OR LOWER(contact_voorkeur) LIKE LOWER(?)
+                OR LOWER(onderzoektype_voorkeur) LIKE LOWER(?)
+                OR LOWER(status) LIKE LOWER(?)
+            )
             """
-            result = self.fetch_all(query)
-            return result
+            args = [f"%{search_term}%"] * 11
+            
+        if sort_by:
+            query += f"ORDER BY oz.{sort_by} {order}"
+            
+        if args:
+            return self.fetch_all(query, *args)
+        
+        return self.fetch_all(query)
+        
+    def get_user(self, user_id):
+        query = """
+        SELECT *
+        FROM gebruikers
+        WHERE gebruiker_id = ?;
+        """
+        return self.fetch_one(query, user_id)
 
     def create_user(self, data):
         email = data.get("email")

@@ -23,11 +23,12 @@ class OrganizationModel(Model):
         query = """
         SELECT *
         FROM organisaties
+        WHERE status = Nieuw
         """
         
         if search_term:
             query += """
-            WHERE (
+            AND (
                 LOWER(organisatie_id) LIKE LOWER(?)
                 OR LOWER(organisatie_naam) LIKE LOWER(?)
                 OR LOWER(organisatie_type) LIKE LOWER(?)

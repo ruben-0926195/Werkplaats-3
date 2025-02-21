@@ -8,54 +8,59 @@ api_user = Blueprint("api_user", __name__)
 
 @api_user.route("/", methods=["GET"])
 def get_all_user():
-    user_email = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
+    
+    if role != "admin":
+        abort(401, description="U kunt geen overzicht krijgen van alle gebruikers")
+        
     search_term = request.args.get("zoekterm")
-    um = UserModel()
-
-
+    sort_by = request.args.get("sorteer_op")
+    order = request.args.get("volgorde", "ASC")
 
     try:
-        result = um.get_all_user(user_email=user_email, role=role, search_term=search_term)
-
-
-        if result is None or len(result) == 0:
-            abort(404, description="Gebruikers niet gevonden")
-
-        return {
-            "success": True,
-            "data": result,
-            "message": "Gebruikers gevonden"
-        }, 200
+        um = UserModel()
+        result = um.get_all_user(search_term, sort_by, order)
+        if result:
+            return {
+                "success": True,
+                "data": result,
+                "message": "Gebruikers gevonden"
+            }, 200
+        abort(404, description="Gebruikers niet gevonden")
     except HTTPException as e:
         raise e
     except Exception as e:
         print(e)
         abort(500)
-
 
 @api_user.route("/<user_id>", methods=["GET"])
 def get_user(user_id):
+    id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    um = UserModel()
-
+ 
+    if role == "ervaringsdeskundige" and id != int(user_id):
+        abort(401, description="U kunt geen gegevens van een andere gebruiker ophalen.")
+        
+    if role == "organisatie":
+        abort(401, description="U kunt geen gegevens van een gebruiker ophalen.")
+        
     try:
-        result = um.get_user(user_id=user_id, role=role)
-        if result is None:
-            abort(404, description="Gebruiker niet gevonden")
-        return {
-            "success": True,
-            "data": result,
-            "message": "Gebruiker gevonden"
-        }, 200
+        um = UserModel()
+        result = um.get_user(user_id)
+        if result:
+            return {
+                "success": True,
+                "data": result,
+                "message": "Gebruiker gevonden"
+            }, 200
+        abort(404, description="Gebruiker niet gevonden")
     except HTTPException as e:
         raise e
     except Exception as e:
         print(e)
         abort(500)
-
 
 @api_user.route("/", methods=["POST"])
 def create_user():
