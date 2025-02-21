@@ -28,6 +28,29 @@ async function fetchWithAuth(url, options = {}) {
 document.addEventListener("DOMContentLoaded", function () {
     fetchUsersAndRender();
     fetchResearchAndRender();
+
+    const savedTable = localStorage.getItem("activeTable") || "table1";
+
+    // Hide all tables at first
+    document.querySelectorAll(".table-container table").forEach(table => {
+        table.style.display = 'none';
+    });
+
+    // Show only the saved table
+    const activeTable = document.getElementById(savedTable);
+    if (activeTable) {
+        activeTable.style.display = 'table';
+    }
+
+    // Remove active class from all sidebar buttons
+    document.querySelectorAll(".menu-item").forEach(button => button.classList.remove("active"));
+
+    // Set the active class to the correct button
+    document.querySelectorAll(".menu-item").forEach(button => {
+        if (button.textContent.includes(getButtonText(savedTable))) {
+            button.classList.add("active");
+        }
+    });
 });
 
 async function fetchUsersAndRender() {
@@ -54,7 +77,6 @@ async function fetchResearchAndRender() {
         .map(res => `<tr><td>${userMap[res.gebruiker_id] || 'Geen gekoppelde gebruiker'}</td><td>${res.titel}</td><td>${res.onderzoek_type}</td><td>${res.status}</td></tr>`)
         .join('') || "<tr><td colspan='5'>Geen nieuwe onderzoeken</td></tr>";
 }
-
 
 function renderTable1(users) {
     const tbody = document.querySelector("#table1 tbody");
@@ -101,7 +123,6 @@ function renderTable2(researches) {
     });
 }
 
-
 function setupTableSorting() {
     document.querySelectorAll(".sortable").forEach(header => {
         header.addEventListener("click", function () {
@@ -121,32 +142,24 @@ function setupTableSorting() {
     });
 }
 
-
 function switchTable(tableId, btn) {
-    document.getElementById('table1').style.display = 'none';
-    document.getElementById('table2').style.display = 'none';
-    document.getElementById('table3').style.display = 'none';
+    // Hide all tables
+    document.querySelectorAll(".table-container table").forEach(table => {
+        table.style.display = 'none';
+    });
+
+    // Show the selected table
     document.getElementById(tableId).style.display = 'table';
 
+    // Remove active class from all sidebar buttons
     document.querySelectorAll(".menu-item").forEach(button => button.classList.remove("active"));
+
+    // Add active class to clicked button
     btn.classList.add("active");
 
+    // Save the active table in localStorage
     localStorage.setItem("activeTable", tableId);
 }
-
-
-document.addEventListener("DOMContentLoaded", function () {
-    const savedTable = localStorage.getItem("activeTable") || "table1";
-    document.getElementById(savedTable).style.display = 'table';
-
-    const buttons = document.querySelectorAll(".menu-item");
-    buttons.forEach(button => {
-        if (button.textContent.includes(getButtonText(savedTable))) {
-            button.classList.add("active");
-        }
-    });
-});
-
 
 function getButtonText(tableId) {
     const mapping = {
@@ -156,4 +169,3 @@ function getButtonText(tableId) {
     };
     return mapping[tableId];
 }
-
