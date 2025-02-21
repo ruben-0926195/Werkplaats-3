@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
         })
             .then(response => response.json())
             .then(data => {
-                const row = target?.parentElement?.parentElement;
+                const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
                     alert('U bent succesvol ingeschreven voor dit onderzoek');
