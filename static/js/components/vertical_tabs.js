@@ -17,6 +17,6 @@ function activateTab(tab) {
     });
 
     const index = [...tabs].indexOf(tab);
-    sections[index].add('active');
+    sections[index].classList.add('active');
     tab.classList.add('active');
 }

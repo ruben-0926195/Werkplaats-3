@@ -8,15 +8,15 @@
   <section aria-label="Profiel overzicht" class="container table-section my-4">
     <div class="block">
       <h2 class="fs-3 fw-bold mb-0">Profiel</h2>
-      <div class="tabs-wrapper d-flex pt-3">
-        <aside class="tabs-aside me-5">
-          <div class="tab active">Persoonlijke Gegevens</div>
-          <div class="tab">Contact Gegevens</div>
-          <div class="tab">Voorkeuren</div>
-          <div class="tab">Voogd Gegevens</div>
+      <div class="tabs-wrapper d-flex flex-wrap pt-3">
+        <aside class="d-flex flex-column flex-grow-1 flex-sm-grow-0 gap-2 me-md-5 mb-4" role="tablist" aria-orientation="vertical">
+          <div role="tab" aria-selected="true" tabindex="0" aria-controls="personal-info" class="tab active">Persoonlijke Gegevens</div>
+          <div role="tab" aria-selected="false" tabindex="0" aria-controls="contact-info" class="tab">Contact Gegevens</div>
+          <div role="tab" aria-selected="false" tabindex="0" aria-controls="preferences" class="tab">Voorkeuren</div>
+          <div role="tab" aria-selected="false" tabindex="0" aria-controls="guardian-info" class="tab">Voogd Gegevens</div>
         </aside>
         <main class="profile-details p-3">
-          <div class="tab-content active">
+          <div id="personal-info" class="tab-content active" role="tabpanel">
             <p><strong>Naam</strong> John Doe</p>
             <p><strong>Geboortedatum</strong></p>
             <p><strong>Geslacht</strong></p>
@@ -24,17 +24,17 @@
             <p><strong>Hulpmiddelen</strong></p>
             <p><strong>Introductie</strong></p>
           </div>
-          <div class="tab-content">
+          <div id="contact-info" class="tab-content" role="tabpanel">
             <p><strong>Postcode</strong></p>
             <p><strong>Telefoonnummer</strong></p>
             <p><strong>Email</strong></p>
           </div>
-          <div class="tab-content">
+          <div id="preferences" class="tab-content" role="tabpanel">
             <p><strong>Contact voorkeur</strong></p>
             <p><strong>Onderzoektype voorkeur</strong></p>
             <p><strong>Beschikbaarheid</strong></p>
           </div>
-          <div class="tab-content">
+          <div id="guardian-info" class="tab-content" role="tabpanel">
             <p><strong>Naam Voogd</strong></p>
             <p><strong>Email Voogd</strong></p>
             <p><strong>Telefoonnummer Voogd</strong></p>

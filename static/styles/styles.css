@@ -6,6 +6,7 @@ body {
   font-family: "Mulish", serif;
   color: var(--text-primary);
   background: var(--background);
+  transition: all .2s linear;
 }
 
 .container,
