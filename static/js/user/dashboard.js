@@ -7,7 +7,7 @@ function getCookie(name) {
     if (parts.length === 2) return parts.pop().split(';').shift();
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('tbody').forEach(tbody =>
         tbody.addEventListener('click', function (event) {
         const target = event.target;
@@ -24,25 +24,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (action === 'Inschrijven') {
             target.disabled = true;
-            handleJoinResearch(id); 
+            handleJoinResearch(target, id); 
         }
     }));
     
     // handle user research join
-    function handleJoinResearch(id) {
+    function handleJoinResearch(target, id) {
         fetch(`/api/researches/${id}/join`, {
-            method: "POST",
+            method: 'POST',
             headers: {
-                "Content-Type": "application/json",
+                'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': getCookie('csrf_access_token')
             },
         })
             .then(response => response.json())
             .then(data => {
-                console.log("Success:", data);
+                const row = target?.parentElement?.parentElement;
+                if (data.success && row) {
+                    row.remove();
+                    alert('U bent succesvol ingeschreven voor dit onderzoek');
+                }
             })
             .catch(error => {
-                console.error("Fetch error:", error);
+                console.error('Fetch error:', error);
             });
     }
 
