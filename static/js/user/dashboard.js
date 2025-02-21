@@ -1,44 +1,62 @@
 // TODO:
 // - link buttons to right page or actions or modal? TBD
 
-document.addEventListener("DOMContentLoaded", function () {
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
 
-    function init() {
-        addActionListeners();
-        addFilterListeners();
-    }
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('tbody').forEach(tbody =>
+        tbody.addEventListener('click', function (event) {
+        const target = event.target;
+        const button = target.closest('.action-btn');
 
-    // add event listeners to action buttons in tables
-    function addActionListeners() {
-        document.querySelectorAll('.action-btn').forEach(button =>
-            button.addEventListener('click', ({ target }) =>
-                actionHandler(target.dataset.action, target.dataset.id)
-            )
-        );
-    }
+        if (!button) return;
 
-    // handle action button clicks
-    function actionHandler(action, id) {
-        console.log(`${action} ${id}`);
+        const action = button.getAttribute('data-action');
+        const id = button.getAttribute('data-id');
 
         if (action === 'Informatie') {
             window.location.href = `/api/researches/${id}`;
         }
+
+        if (action === 'Inschrijven') {
+            target.disabled = true;
+            handleJoinResearch(target, id); 
+        }
+    }));
+    
+    // handle user research join
+    function handleJoinResearch(target, id) {
+        fetch(`/api/researches/${id}/join`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': getCookie('csrf_access_token')
+            },
+        })
+            .then(response => response.json())
+            .then(data => {
+                const row = target.closest('tr');
+                if (data.success && row) {
+                    row.remove();
+                    alert('U bent succesvol ingeschreven voor dit onderzoek');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+            });
     }
 
-    // add event listeners to filter forms
-    function addFilterListeners() {
-        document.querySelectorAll('.filter-form').forEach(form =>
-            form.addEventListener('submit', filterHandler)
-        );
-    }
-
-    // handle filter button clicks
+    // handle filter submit
     function filterHandler(filter) {
         filter.preventDefault();
         console.log('TEST', filter);
     }
 
-    // initialize on each table refresh
-    window.addEventListener('table-refresh', init);
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', filterHandler);
+    });
 });

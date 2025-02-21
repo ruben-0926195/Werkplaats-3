@@ -8,11 +8,54 @@ api_user = Blueprint("api_user", __name__)
 
 @api_user.route("/", methods=["GET"])
 def get_all_user():
-    pass
-        
+    user_email = get_jwt_identity()
+    payload = get_jwt()
+    role = payload.get("role")
+    search_term = request.args.get("zoekterm")
+    um = UserModel()
+
+
+
+    try:
+        result = um.get_all_user(user_email=user_email, role=role, search_term=search_term)
+
+
+        if result is None or len(result) == 0:
+            abort(404, description="Gebruikers niet gevonden")
+
+        return {
+            "success": True,
+            "data": result,
+            "message": "Gebruikers gevonden"
+        }, 200
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)
+
+
 @api_user.route("/<user_id>", methods=["GET"])
 def get_user(user_id):
-    pass
+    payload = get_jwt()
+    role = payload.get("role")
+    um = UserModel()
+
+    try:
+        result = um.get_user(user_id=user_id, role=role)
+        if result is None:
+            abort(404, description="Gebruiker niet gevonden")
+        return {
+            "success": True,
+            "data": result,
+            "message": "Gebruiker gevonden"
+        }, 200
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)
+
 
 @api_user.route("/", methods=["POST"])
 def create_user():
