@@ -202,7 +202,7 @@ class ResearchModel(Model):
         age_group_from = data.get('age_group_from')
         age_group_to = data.get('age_group_to')
         restriction = data.get('restriction')
-        status = "Nieuw"
+        status = "Gesloten" if data.get("status") == "Gesloten" else "Goedgekeurd"
 
         query = """
         UPDATE onderzoeken
@@ -228,6 +228,17 @@ class ResearchModel(Model):
                            title, status, available, description, start_date, end_date,
                            research_type, location, with_reward, reward, age_group_from,
                            age_group_to, restriction, status, research_id, id)
+    
+    def update_research_status(self, data, research_id):
+        status = data.get("status", "Nieuw")
+        
+        query = """
+        UPDATE onderzoeken
+        SET 
+        status = ?
+        WHERE onderzoek_id = ?;
+        """
+        return self.update(query, status, research_id)
     
     def delete_research(self, research_id, id):
         query = """

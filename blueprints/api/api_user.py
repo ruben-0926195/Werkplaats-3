@@ -1,6 +1,7 @@
-from flask import Blueprint
+from flask import Blueprint, abort, request, url_for
+from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
-from flask import request, abort, url_for
+from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
 api_user = Blueprint("api_user", __name__)
@@ -16,6 +17,9 @@ def get_user(user_id):
 @api_user.route("/", methods=["POST"])
 def create_user():
     data = request.get_json()
+    if not data.get("voorwaarden"):
+        abort(500, description="Registratie mislukt")
+        
     beperkingen = data.get("beperkingen")
     try:
         um = UserModel()
@@ -29,12 +33,49 @@ def create_user():
                     "redirect": url_for("authorization.login")
                 }, 200
         abort(500, description="Registratie mislukt")
+    except HTTPException as e:
+        raise e 
     except Exception as e:
         abort(500, description=f"Registratie mislukt, ${e}")
 
 @api_user.route("/<user_id>", methods=["PUT"])
 def update_user(user_id):
-    pass
+    id = get_jwt_identity()
+    payload = get_jwt()
+    role = payload.get("role")
+    
+    if role == "ervaringsdeskundige" and id != int(user_id):
+        abort(401, description="U kunt de gegevens van andere gebruikers niet wijzigen :)")
+    elif role == "organisatie":
+        abort(401, description="U kunt de gegevens van een ervaringsdeskundige niet wijzigen")
+        
+    data = request.get_json()
+    beperkingen = data.get("beperkingen")
+    try:
+        um = UserModel()
+        rowcount = 0
+        if role == "admin":
+            rowcount = um.update_user_status(user_id, data)
+            if rowcount:
+                return {
+                    "success": True,
+                    "message": "Wijzigingen zijn succesvol opgeslagen"
+                }, 200
+        else:
+            rowcount = um.update_user(user_id, data)
+        if rowcount:
+            resp = um.update_user_disabilities(user_id, beperkingen)
+            if resp:
+                return {
+                    "success": True,
+                    "message": "Wijzigingen zijn succesvol opgeslagen",
+                    "redirect": url_for("user.profile")
+                }, 200
+        abort(500, description="Iets ging mis tijdens het wijzigen van uw gegevens")
+    except HTTPException as e:
+        raise e 
+    except Exception as e:
+        abort(500, description=f"Iets ging mis tijdens het wijzigen van uw gegevens, ${e}")
 
 @api_user.route("/<user_id>", methods=["DELETE"])
 def delete_user(user_id):

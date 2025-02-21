@@ -46,7 +46,7 @@ class UserModel(Model):
         email_voogd = data.get("email_voogd")  if heeft_voogd else None
         telefoonnummer_voogd = data.get("telefoonnummer_voogd")  if heeft_voogd else None
         status = "Nieuw"
-        voorwaarden_akkoord = data.get("voorwaarden_akkoord")
+        voorwaarden_akkoord = 1
 
         query = """
         INSERT INTO gebruikers
@@ -78,19 +78,113 @@ class UserModel(Model):
                                 hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd,
                                 email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord)
     
-    def update_user(self, **kwargs):
-        pass
+    def update_user(self, user_id, data):
+        email = data.get("email")
+        wachtwoord = data.get("wachtwoord")
+        voornaam = data.get("voornaam")
+        tussenvoegsel = data.get("tussenvoegsel") or None
+        achternaam = data.get("achternaam")
+        geboortedatum = data.get("geboortedatum")
+        geslacht = data.get("geslacht")
+        postcode = data.get("postcode")
+        telefoonnummer = data.get("telefoonnummer")
+        introductie = data.get("introductie")
+        hulpmiddelen = data.get("hulpmiddelen")
+        contact_voorkeur = data.get("contact_voorkeur")
+        onderzoektype_voorkeur = data.get("onderzoektype_voorkeur", None)
+        heeft_voogd = data.get("heeft_voogd")
+        naam_voogd = data.get("naam_voogd") if heeft_voogd else None
+        email_voogd = data.get("email_voogd")  if heeft_voogd else None
+        telefoonnummer_voogd = data.get("telefoonnummer_voogd")  if heeft_voogd else None
+        status = "Goedgekeurd"
+        voorwaarden_akkoord = 1
+
+        query = """
+        UPDATE gebruikers
+        SET
+        email = ?,
+        wachtwoord = ?,
+        voornaam = ?,
+        tussenvoegsel = ?,
+        achternaam = ?,
+        geboortedatum = ?,
+        geslacht = ?,
+        postcode = ?,
+        telefoonnummer = ?,
+        introductie = ?,
+        hulpmiddelen = ?,
+        contact_voorkeur = ?,
+        onderzoektype_voorkeur = ?,
+        heeft_voogd = ?,
+        naam_voogd = ?,
+        email_voogd = ?,
+        telefoonnummer_voogd = ?,
+        status = ?,
+        voorwaarden_akkoord = ?
+        WHERE gebruiker_id = ?;
+        """
+        
+        return self.update(query,
+                                email, hash_plain_text(wachtwoord), voornaam, tussenvoegsel, achternaam,
+                                geboortedatum, geslacht, postcode, telefoonnummer, introductie,
+                                hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd,
+                                email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord, user_id)
+    
+    def update_user_status(self, user_id, data):
+        status = data.get("status", "Nieuw")
+        
+        query = """
+        UPDATE gebruikers
+        SET 
+        status = ?
+        WHERE gebruiker_id = ?;
+        """
+        return self.update(query, status, user_id)
     
     def delete_user(self, **kwargs):
         pass
 
-    def add_user_disabilities(self, user_id, beperkingen):
+    def add_user_disabilities(self, user_id, beperkingen: list[int]):
         query = """
         INSERT INTO gebruiker_beperking
         (gebruiker_id,
         beperking_id)
         VALUES (?, ?)
         """
-        
         gebruiker_beperkingen = [(user_id, beperking_id) for beperking_id in beperkingen]
         return self.insert_many(query, gebruiker_beperkingen)
+    
+    def remove_user_disabilities(self, user_id, beperkingen: list[int]):
+        query = """
+        DELETE FROM gebruiker_beperking
+        WHERE gebruiker_id = ?
+        AND beperking_id = ?;
+        """
+        oude_beperkingen = [(user_id, beperking_id) for beperking_id in beperkingen]
+        return self.insert_many(query, oude_beperkingen)
+    
+    def update_user_disabilities(self, user_id, beperkingen: list[int]|list):
+        huidige_beperkingen = self.get_user_disabilities(user_id)
+        beperkingen = set(beperkingen)
+        success = True
+        
+        nieuwe_beperkingen = [beperking for beperking in beperkingen if beperking not in huidige_beperkingen]
+        oude_beperkingen = [beperking for beperking in huidige_beperkingen if beperking not in beperkingen]
+        
+        if nieuwe_beperkingen:
+            if not self.add_user_disabilities(user_id, nieuwe_beperkingen):
+                success = False
+        
+        if oude_beperkingen:
+            if not self.remove_user_disabilities(user_id, oude_beperkingen):
+                success = False
+            
+        return 1 if success else 0
+
+    def get_user_disabilities(self, user_id) -> list[int]|list:
+        query = """
+        SELECT beperking_id
+        FROM gebruiker_beperking
+        WHERE gebruiker_id = ?
+        """
+        return [row["beperking_id"] for row in self.fetch_all(query, user_id)]

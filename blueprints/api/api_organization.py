@@ -91,15 +91,18 @@ def update_organization(organization_id):
     
     data = request.get_json()
     
-    if role != "organisatie":
-        abort(401, description="U kunt geen organisaties wijzigen")
-        
-    if id != int(organization_id):
+    if role == "organisatie" and id != int(organization_id):
         abort(401, description="U kunt geen andere organisaties wijzigen :)")
+    elif role == "ervaringsdeskundige":
+        abort(401, description="U kunt geen organisatie wijzigen")
         
     try:
         om = OrganizationModel()
-        rowcount = om.update_organization(organization_id, data)
+        rowcount = 0
+        if role == "admin":
+            rowcount = om.update_organization_status(organization_id, data)
+        else:
+            rowcount = om.update_organization(organization_id, data)
         if rowcount:
             return {
                 "success": True,

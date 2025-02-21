@@ -53,21 +53,21 @@ class Model:
             self.__conn = None
         
 # Create
-    def insert_one(self, query: str, *args) -> int|None:
+    def insert_one(self, query: str, *args) -> int:
         cursor = self.__query_one(query, *args)
         if cursor:
             last_row_id = cursor.lastrowid
             self.__close_db_connection()
             return last_row_id
-        return None
+        return 0
     
-    def insert_many(self, query: str, *args) -> int|None:
+    def insert_many(self, query: str, *args) -> int:
         cursor = self.__query_many(query, *args)
         if cursor:
             rowcount = cursor.rowcount
             self.__close_db_connection()
             return rowcount
-        return None
+        return 0
     
 # Read   
     def fetch_one(self, query: str, *args) -> dict|None:
@@ -87,19 +87,19 @@ class Model:
         return []
 
 # Update
-    def update(self, query: str, *args) -> int|None:
+    def update(self, query: str, *args) -> int:
         cursor = self.__query_one(query, *args)
         if cursor:
             rowcount = cursor.rowcount
             self.__close_db_connection()
             return rowcount
-        return None
+        return 0
 
 # Delete
-    def delete(self, query: str, *args) -> int|None:
+    def delete(self, query: str, *args) -> int:
         cursor = self.__query_one(query, *args)
         if cursor:
             rowcount = cursor.rowcount
             self.__close_db_connection()
             return rowcount
-        return None
+        return 0

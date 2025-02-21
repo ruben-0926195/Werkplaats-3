@@ -408,10 +408,108 @@ paths:
         type: "integer"
       - name: "body"
         in: "body"
-        description: "Gegevens om aan te passen met de nieuwe waarden"
+        description: |
+          **Verplichte invoervelden**
+          email, wachtwoord, voornaam, achternaam, geboortedatum, geslacht, postcode, telefoonnummer, introductie, contact_voorkeur, heeft_voogd, voorwaarden_akkoord
+          **Optionele invoervelden**
+          beperkingen, hulpmiddelen, onderzoektype_voorkeur, (*indien van toepassing*, naam_voogd, email_voogd, telefoonnummer_voogd) 
         required: true
         schema:
           type: "object"
+          required:
+            - email
+            - wachtwoord
+            - voornaam
+            - achternaam
+            - geboortedatum
+            - geslacht
+            - postcode
+            - telefoonnummer
+            - introductie
+            - contact_voorkeur
+            - heeft_voogd
+            - voorwaarden_akkoord
+          properties: 
+            email:
+              type: "string"
+              example: "bob_yappingtoniusyappington@gmail.com"
+              description: "E-mail van de ervaringsdeskundige."
+            wachtwoord:
+              type: "string"
+              example: "bobby"
+              description: "Wachtwoord van de ervaringsdeskundige."
+            voornaam:
+              type: "string"
+              example: "Bob"
+              description: "Voornaam van de ervaringsdeskundige."
+            tussenvoegsel:
+              type: "string"
+              example: "de"
+              description: "Tussenvoegsel van de ervaringsdeskundige (optioneel)."
+            achternaam:
+              type: "string"
+              example: "Boziasse"
+              description: "Achternaam van de ervaringsdeskundige."
+            geboortedatum:
+              type: "string"
+              format: "date"
+              example: "1990-05-14"
+              description: "Geboortedatum van de ervaringsdeskundige (YYYY-MM-DD)."
+            geslacht:
+              type: "string"
+              enum: ["Man", "Vrouw"]
+              example: "Vrouw"
+              description: "Geslacht van de ervaringsdeskundige."
+            postcode:
+              type: "string"
+              example: "1234AB"
+              description: "Postcode van de ervaringsdeskundige."
+            telefoonnummer:
+              type: "string"
+              example: "+31612345769"
+              description: "Telefoonnummer van de ervaringsdeskundige."
+            introductie:
+              type: "string"
+              example: "Ik ben Bob en ik ben volkomen blind en heb artritus."
+              description: "Korte introductie van de ervaringsdeskundige."
+            hulpmiddelen:
+              type: "string"
+              example: "NVDA, blindenstok en pip (blindengeleidehond)"
+              description: "Hulpmiddelen die de ervaringsdeskundige gebruikt."
+            beperkingen:
+              type: "array"
+              example: [4, 9]
+              description: "Beperkingen van de ervaringsdeskundige."
+            contact_voorkeur:
+              type: "string"
+              enum: ["Telefonisch", "Email"]
+              example: "Telefonisch"
+              description: "Voorkeur voor contactmethode."
+            onderzoektype_voorkeur:
+              type: "string"
+              enum: ["Fysiek", "Online", "Telefonisch"]
+              example: "Fysiek"
+              description: "Voorkeur voor type onderzoek."
+            heeft_voogd:
+              type: "integer"
+              example: 1
+              description: "Geeft aan of de ervaringsdeskundige een voogd heeft."
+            naam_voogd:
+              type: "string"
+              example: "Jan de Groot"
+              description: "Naam van de voogd (indien van toepassing)."
+            email_voogd:
+              type: "string"
+              example: "jan.degroot@gmail.com"
+              description: "E-mail van de voogd (indien van toepassing)."
+            telefoonnummer_voogd:
+              type: "string"
+              example: "+31687654321"
+              description: "Telefoonnummer van de voogd (indien van toepassing)."
+            voorwaarden_akkoord:
+              type: "integer"
+              example: 1
+              description: "Geeft aan of de ervaringsdeskundige akkoord gaat met de voorwaarden."
       responses:
         200:
           description: "Gebruikergegevens succesvol aangepast"
@@ -898,10 +996,12 @@ paths:
                 example: "/login"
               message:
                 type: "string"
-                example: "Registratie mislukt"
+                example: "Er ging iets mis"
               data:
                 type: "null"
                 example: null
+      security:
+        - jwt_auth: []
 
   /api/researches/{research_id}:
     get:

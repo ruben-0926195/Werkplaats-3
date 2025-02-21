@@ -119,6 +119,18 @@ class OrganizationModel(Model):
                            name, type, website, description, contact, 
                            email, hash_plain_text(password), number, details, status, organization_id)
 
+    def update_organization_status(self, organization_id, data):
+        status = data.get("status", "Nieuw")
+        
+        query = """
+        UPDATE organisaties
+        SET 
+        status = ?
+        WHERE organisatie_id = ?;
+        """
+        return self.update(query, status, organization_id)
+        
+        
     def delete_organization(self, organization_id):
         query = """
         DELETE FROM organisaties
