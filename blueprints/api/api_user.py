@@ -31,7 +31,7 @@ def create_user():
                     "success": True,
                     "message": "Registratie succesvol",
                     "redirect": url_for("authorization.login")
-                }, 200
+                }, 201
         abort(500, description="Registratie mislukt")
     except HTTPException as e:
         raise e 
@@ -79,4 +79,28 @@ def update_user(user_id):
 
 @api_user.route("/<user_id>", methods=["DELETE"])
 def delete_user(user_id):
-    pass
+    id = get_jwt_identity()
+    payload = get_jwt()
+    role = payload.get("role")
+    
+    if role != "ervaringsdeskundige":
+        abort(401, description="U kunt geen gebruikers verwijderen")
+           
+    if id != int(user_id):
+        abort(401, description="U kunt geen andere gebruikers verwijderen :)")
+        
+    try:
+        rm = UserModel()
+        response = rm.delete_user(user_id)
+        if response:
+            return {
+                "success": True,
+                "message": "Uw gegevens zijn verwijderd",
+                "redirect": url_for("authorization.login")
+            }, 200
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)

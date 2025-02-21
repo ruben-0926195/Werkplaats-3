@@ -141,8 +141,12 @@ class UserModel(Model):
         """
         return self.update(query, status, user_id)
     
-    def delete_user(self, **kwargs):
-        pass
+    def delete_user(self, user_id):
+        query = """
+        DELETE FROM gebruikers
+        WHERE gebruiker_id = ?
+        """
+        return self.delete(query, user_id)
 
     def add_user_disabilities(self, user_id, beperkingen: list[int]):
         query = """

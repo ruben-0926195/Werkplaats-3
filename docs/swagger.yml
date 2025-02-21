@@ -550,10 +550,10 @@ paths:
                 example: true
               message:
                 type: "string"
-                example: "De gegevens van de gebruiker met <user_id> zijn succesvol verwijderd"
-              data:
-                type: "integer"
-                example: 2
+                example: "Uw gegevens zijn verwijderd"
+              redirect:
+                type: "string"
+                example: "/login"
       security:
         - jwt_auth: []
 

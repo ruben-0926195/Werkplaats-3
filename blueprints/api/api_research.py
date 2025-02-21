@@ -133,7 +133,7 @@ def delete_research(research_id):
             return {
                 "success": True,
                 "message": "Onderzoek verwijderd"
-            }, 201
+            }, 200
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
