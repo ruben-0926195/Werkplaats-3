@@ -8,15 +8,15 @@
   <section aria-label="Profiel overzicht" class="container table-section my-4">
     <div class="block">
       <h2 class="fs-3 fw-bold mb-0">Profiel</h2>
-      <div class="d-flex pt-3">
-        <aside class="tabs-wrapper me-5">
+      <div class="tabs-wrapper d-flex pt-3">
+        <aside class="tabs-aside me-5">
           <div class="tab active">Persoonlijke Gegevens</div>
           <div class="tab">Contact Gegevens</div>
           <div class="tab">Voorkeuren</div>
           <div class="tab">Voogd Gegevens</div>
         </aside>
         <main class="profile-details p-3">
-          <div class="profile-category">
+          <div class="tab-content active">
             <p><strong>Naam</strong> John Doe</p>
             <p><strong>Geboortedatum</strong></p>
             <p><strong>Geslacht</strong></p>
@@ -24,17 +24,17 @@
             <p><strong>Hulpmiddelen</strong></p>
             <p><strong>Introductie</strong></p>
           </div>
-          <div class="profile-category" style="display: none;">
+          <div class="tab-content">
             <p><strong>Postcode</strong></p>
             <p><strong>Telefoonnummer</strong></p>
             <p><strong>Email</strong></p>
           </div>
-          <div class="profile-category" style="display: none;">
+          <div class="tab-content">
             <p><strong>Contact voorkeur</strong></p>
             <p><strong>Onderzoektype voorkeur</strong></p>
             <p><strong>Beschikbaarheid</strong></p>
           </div>
-          <div class="profile-category" style="display: none;">
+          <div class="tab-content">
             <p><strong>Naam Voogd</strong></p>
             <p><strong>Email Voogd</strong></p>
             <p><strong>Telefoonnummer Voogd</strong></p>
@@ -43,4 +43,5 @@
       </div>
     </div>
   </section>
+  <script src="/static/js/components/vertical_tabs.js"></script>
 {% endblock %}

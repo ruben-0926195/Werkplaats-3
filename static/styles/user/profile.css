@@ -1,8 +1,9 @@
 .tabs-wrapper {
-  width: 248px;
-  
+  aside {
+    width: 248px;
+  }
   .tab {
-    padding: 10px 15px;
+    padding: 10px 14px;
     border-radius: var(--border-radius);
     cursor: pointer;
   }
@@ -14,5 +15,13 @@
   .tab.active {
     background-color: var(--text-dark-blue);
     color: var(--text-white);
+  }
+
+  .tab-content:not(.active) {
+    display: none;
+  }
+
+  .tab-content.tab.active {
+    display: block;
   }
 }
