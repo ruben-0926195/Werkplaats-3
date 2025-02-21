@@ -14,6 +14,7 @@
 
   --border-width: 0.1rem;
   --border-radius: 3rem;
+  --border-radius-card: .3rem;
 
   --bs-box-shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
   --bs-box-shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.081);

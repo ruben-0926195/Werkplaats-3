@@ -5,11 +5,18 @@ tabs.forEach(tab => {
     tab.addEventListener('click', () => {
         activateTab(tab);
     });
+
+    tab.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            activateTab(tab);
+        }
+    });
 });
 
 function activateTab(tab) {
     tabs.forEach(tab => {
         tab.classList.remove('active');
+        tab.attributes['aria-selected'].value = 'false';
     });
 
     sections.forEach(section => {
@@ -19,4 +26,5 @@ function activateTab(tab) {
     const index = [...tabs].indexOf(tab);
     sections[index].classList.add('active');
     tab.classList.add('active');
+    tab.attributes['aria-selected'].value = 'true';
 }

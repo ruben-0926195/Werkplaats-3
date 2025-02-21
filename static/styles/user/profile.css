@@ -28,4 +28,9 @@
   .tab-content.tab.active {
     display: block;
   }
+  
+  .profile-details {
+    border-radius: var(--border-radius-card);
+    background-color: var(--background);
+  }
 }
