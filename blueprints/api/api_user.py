@@ -38,7 +38,7 @@ def create_user():
     except Exception as e:
         abort(500, description=f"Registratie mislukt, ${e}")
 
-@api_user.route("/<user_id>", methods=["PUT"])
+@api_user.route("/<user_id>", methods=["PUT", "PATCH"])
 def update_user(user_id):
     id = get_jwt_identity()
     payload = get_jwt()

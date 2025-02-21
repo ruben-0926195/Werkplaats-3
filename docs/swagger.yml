@@ -528,6 +528,48 @@ paths:
       security:
         - jwt_auth: []
 
+    patch:
+      tags:
+        - "Users"
+      summary: "Gebruik om alleen de status van de ervaringsdeskundige met het opgegeven user_id aan te passen"
+      description: "Gebruik om alleen de status van de ervaringsdeskundige met het opgegeven user_id aan te passen"
+      parameters:
+      - name: "user_id"
+        in: "path"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
+        required: true
+        type: "integer"
+      - name: "body"
+        in: "body"
+        description: "Om alleen de status van de ervaringsdeskundige aan te passen"
+        required: true
+        schema:
+          type: "object"
+          required:
+              - status
+          properties:
+            status:
+              type: "string"
+              example: "Goedgekeurd"
+              description: "Status van de ervaringsdeskundige"
+      responses:
+        200:
+          description: "Status van de ervaringsdeskundige succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Wijzigingen zijn succesvol verwerkt"
+              data:
+                type: "integer"
+                example: 2
+
     delete:
       tags:
         - "Users"
@@ -813,6 +855,50 @@ paths:
       security:
         - jwt_auth: []
 
+    patch:
+      tags:
+        - "Organizations"
+      summary: "Gebruik om alleen de status van de organisatie met het opgegeven organization_id aan te passen"
+      description: "Gebruik om alleen de status van de organisatie met het opgegeven organization_id aan te passen"
+      parameters:
+      - name: "organization_id"
+        in: "path"
+        description: |
+          De unieke ID van de organisatie
+          Voorbeeld: 2
+        required: true
+        type: "integer"
+      - name: "body"
+        in: "body"
+        description: "status"
+        required: true
+        schema:
+          type: "object"
+          required:
+              - status
+          properties:
+            status:
+              type: "string"
+              example: "Goedgekeurd"
+              description: "Status van de organisatie"
+      responses:
+        200:
+          description: "Status van de organisatie succesvol aangepast"
+          schema:
+            type: "object"
+            properties:
+              success:
+                type: "boolean"
+                example: true
+              message:
+                type: "string"
+                example: "Wijzigingen zijn succesvol verwerkt"
+              data:
+                type: "integer"
+                example: 2
+      security:
+        - jwt_auth: []
+
     delete:
       tags:
         - "Organizations"
@@ -1033,7 +1119,7 @@ paths:
       security:
         - jwt_auth: []
 
-    put:
+    patch:
       tags:
         - "Researches"
       summary: "Past gegevens aan van het onderzoek met het opgegeven research_id"
@@ -1058,13 +1144,8 @@ paths:
             - description
             - start_date
             - end_date
-            - research_type
-            - location
             - with_reward
             - reward
-            - age_group_from
-            - age_group_to
-            - restriction
           properties:
             title:
               type: "string"
@@ -1086,15 +1167,6 @@ paths:
               type: "string"
               example: "2023-11-01"
               description: "Einddatum onderzoek"
-            research_type:
-              type: "string"
-              example: "Online"
-              enum: ["Fysiek", "Telefonisch", "Online"]
-              description: "Type onderzoek"
-            location:
-              type: "string"
-              example: ""
-              description: "Locatie van het onderzoek"
             with_reward:
               type: "integer"
               example: 0
@@ -1104,18 +1176,6 @@ paths:
               type: "string"
               example: ""
               description: "Beloning indien van toepassing"
-            age_group_from:
-              type: "integer"
-              example: 18
-              description: "Leeftijd jongste deelnemer onderzoek"
-            age_group_to:
-              type: integer
-              example: 67
-              description: "Leeftijd oudste deelnemer onderzoek"
-            restriction:
-              type: "string"
-              example: "Spierdystrofie"
-              description: "Beperking die betrekking heeft op dit onderzoek"
       responses:
         200:
           description: "Onderzoekgegevens succesvol aangepast"

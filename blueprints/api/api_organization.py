@@ -83,7 +83,7 @@ def create_organization():
         print(e)
         abort(500)
 
-@api_organization.route("/<organization_id>", methods=["PUT"])
+@api_organization.route("/<organization_id>", methods=["PUT", "PATCH"])
 def update_organization(organization_id):
     id = get_jwt_identity()
     payload = get_jwt()

@@ -185,50 +185,44 @@ class ResearchModel(Model):
                                 end_date, research_type, location, with_reward,
                                 reward, age_group_from, age_group_to, restriction, id)
 
-    def update_research(self, **kwargs):
-        data = kwargs.get('data', {})
-        research_id = kwargs.get('research_id')
-        id = kwargs.get('id')
-
+    def update_research(self, data, research_id, id):
         title = data.get('title')
         available = data.get('available', 0)
         description = data.get('description')
         start_date = data.get('start_date')
         end_date = data.get('end_date')
-        research_type = data.get('research_type')
-        location = data.get('location')
         with_reward = data.get('with_reward')
         reward = data.get('reward')
-        age_group_from = data.get('age_group_from')
-        age_group_to = data.get('age_group_to')
-        restriction = data.get('restriction')
-        status = "Gesloten" if data.get("status") == "Gesloten" else "Goedgekeurd"
+        current_status = self.get_current_research_status(research_id)
+        status = "Gesloten" if data.get("status") == "Gesloten" else current_status["status"]
 
         query = """
         UPDATE onderzoeken
         SET
         titel = ?, 
-        status = ?, 
+        status = ?,
         beschikbaar = ?, 
         beschrijving = ?, 
         begindatum = ?, 
-        einddatum = ?, 
-        onderzoek_type = ?, 
-        locatie = ?, 
+        einddatum = ?,
         met_beloning = ?, 
         beloning = ?, 
-        leeftijd_doelgroep_van = ?, 
-        leeftijd_doelgroep_tot = ?, 
-        beperking = ?,
         status = ?
         WHERE onderzoek_id = ?
         AND organisatie_id = ?;
         """
         return self.update(query,
                            title, status, available, description, start_date, end_date,
-                           research_type, location, with_reward, reward, age_group_from,
-                           age_group_to, restriction, status, research_id, id)
+                           with_reward, reward, status, research_id, id)
     
+    def get_current_research_status(self, research_id):
+        query = """
+        SELECT status
+        FROM onderzoeken
+        WHERE onderzoek_id = ?
+        """
+        return self.fetch_one(query, research_id)
+        
     def update_research_status(self, data, research_id):
         status = data.get("status", "Nieuw")
         
