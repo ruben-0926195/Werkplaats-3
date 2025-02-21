@@ -1,9 +1,11 @@
+// Retrieves a cookie value by name
 function getCookie(name) {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
     if (parts.length === 2) return parts.pop().split(';').shift();
 }
 
+// Performs a fetch request with authentication headers
 async function fetchWithAuth(url, options = {}) {
     try {
         options.headers = {
@@ -25,27 +27,25 @@ async function fetchWithAuth(url, options = {}) {
     }
 }
 
+// Initializes the page on DOM content loaded
+// Sets the active table from localStorage and updates menu buttons
 document.addEventListener("DOMContentLoaded", function () {
     fetchUsersAndRender();
     fetchResearchAndRender();
 
     const savedTable = localStorage.getItem("activeTable") || "table1";
 
-    // Hide all tables at first
     document.querySelectorAll(".table-container table").forEach(table => {
         table.style.display = 'none';
     });
 
-    // Show only the saved table
     const activeTable = document.getElementById(savedTable);
     if (activeTable) {
         activeTable.style.display = 'table';
     }
 
-    // Remove active class from all sidebar buttons
     document.querySelectorAll(".menu-item").forEach(button => button.classList.remove("active"));
 
-    // Set the active class to the correct button
     document.querySelectorAll(".menu-item").forEach(button => {
         if (button.textContent.includes(getButtonText(savedTable))) {
             button.classList.add("active");
@@ -53,6 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+// Fetches users and renders them in the first table
 async function fetchUsersAndRender() {
     const data = await fetchWithAuth("/api/users/");
     if (data && data.data) {
@@ -62,6 +63,7 @@ async function fetchUsersAndRender() {
     }
 }
 
+// Fetches research data and renders it in the second table
 async function fetchResearchAndRender() {
     const userData = await fetchWithAuth("/api/users/");
     const researchData = await fetchWithAuth("/api/researches/");
@@ -78,6 +80,7 @@ async function fetchResearchAndRender() {
         .join('') || "<tr><td colspan='5'>Geen nieuwe onderzoeken</td></tr>";
 }
 
+// Renders user data in the first table
 function renderTable1(users) {
     const tbody = document.querySelector("#table1 tbody");
     tbody.innerHTML = "";
@@ -100,6 +103,7 @@ function renderTable1(users) {
     });
 }
 
+// Renders research data in the second table
 function renderTable2(researches) {
     const tbody = document.querySelector("#table2 tbody");
     tbody.innerHTML = "";
@@ -123,44 +127,18 @@ function renderTable2(researches) {
     });
 }
 
-function setupTableSorting() {
-    document.querySelectorAll(".sortable").forEach(header => {
-        header.addEventListener("click", function () {
-            const table = header.closest("table");
-            const rows = Array.from(table.querySelectorAll("tbody tr"));
-            const index = Array.from(header.parentElement.children).indexOf(header);
-            const ascending = header.classList.toggle("asc");
-
-            rows.sort((rowA, rowB) => {
-                const cellA = rowA.children[index].textContent.trim();
-                const cellB = rowB.children[index].textContent.trim();
-                return ascending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
-            });
-
-            rows.forEach(row => table.querySelector("tbody").appendChild(row));
-        });
-    });
-}
-
+// Switches between tables based on user selection
 function switchTable(tableId, btn) {
-    // Hide all tables
     document.querySelectorAll(".table-container table").forEach(table => {
         table.style.display = 'none';
     });
-
-    // Show the selected table
     document.getElementById(tableId).style.display = 'table';
-
-    // Remove active class from all sidebar buttons
     document.querySelectorAll(".menu-item").forEach(button => button.classList.remove("active"));
-
-    // Add active class to clicked button
     btn.classList.add("active");
-
-    // Save the active table in localStorage
     localStorage.setItem("activeTable", tableId);
 }
 
+// Retrieves the display name for a table based on its ID
 function getButtonText(tableId) {
     const mapping = {
         "table1": "Overzicht nieuw geregistreerd",
