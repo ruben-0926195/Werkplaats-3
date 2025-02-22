@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block additional_css %}
   <link rel="stylesheet" href="/static/styles/user/profile.css">
+  <link rel="stylesheet" href="/static/styles/components/vertical_tabs.css">
 {% endblock %}
 {% block title %}Profiel{% endblock %}
 {% block body %}
@@ -20,7 +21,7 @@
           <div id="tab-3" class="tab" role="tab" aria-selected="false" aria-controls="preferences" tabindex="0">Voorkeuren</div>
           <div id="tab-4" class="tab" role="tab" aria-selected="false" aria-controls="guardian-info" tabindex="0">Voogd Gegevens</div>
         </aside>
-        <main class="profile-details d-flex flex-grow-1 p-4" aria-live="assertive">
+        <main class="details d-flex flex-grow-1 p-4" aria-live="assertive">
           <div id="personal-info" class="tab-content active" role="tabpanel" aria-labelledby="tab-1" aria-live="polite">
             <p><strong>Naam</strong><br>John Doe</p>
             <p><strong>Geboortedatum</strong><br>01-01-1991</p>
