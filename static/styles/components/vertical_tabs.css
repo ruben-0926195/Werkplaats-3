@@ -20,6 +20,10 @@
       background-color: var(--text-dark-blue);
       color: var(--text-white);
     }
+
+    .tab-content {
+      width: 100%;
+    }
   
     .tab-content:not(.active) {
       display: none;

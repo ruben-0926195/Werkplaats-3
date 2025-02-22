@@ -6,7 +6,7 @@
 {% block title %}Profiel{% endblock %}
 {% block body %}
   {% include "components/navbar.html" %}
-  <section aria-label="Profiel overzicht" class="profile-container container table-section my-4" data-user-id="{{ user_id }}">
+  <section aria-label="Profiel overzicht" class="profile-container container table-section my-4" data-user-id="{{ user_id }}" data-delay="60000">
     <div class="block d-flex flex-column gap-4">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h2 class="fs-3 fw-bold mb-0">Profiel</h2>
@@ -23,28 +23,20 @@
         </aside>
         <main class="details d-flex flex-grow-1 p-4" aria-live="assertive">
           <div id="personal-info" class="tab-content active" role="tabpanel" aria-labelledby="tab-1" aria-live="polite">
-            <p><strong>Naam</strong><br></p>
-            <p><strong>Geboortedatum</strong><br></p>
-            <p><strong>Geslacht</strong><br></p>
-            <p><strong>Beperkingen</strong><br></p>
-            <p><strong>Bijzonderheden beperkingen</strong><br></p>
-            <p><strong>Hulpmiddelen</strong><br></p>
-            <p><strong>Introductie</strong><br></p>
+            <div class="d-flex align-items-center justify-content-center h-100">
+              <div class="spinner-border text-primary" role="status" aria-live="polite">
+                <span class="visually-hidden">Bezig met inladen van gegevens</span>
+              </div>
+            </div>
           </div>
           <div id="contact-info" class="tab-content" role="tabpanel" aria-labelledby="tab-2">
-            <p><strong>Postcode</strong><br></p>
-            <p><strong>Telefoonnummer</strong><br></p>
-            <p><strong>Email</strong><br></p>
+
           </div>
           <div id="preferences" class="tab-content" role="tabpanel" aria-labelledby="tab-3">
-            <p><strong>Contact voorkeur</strong><br></p>
-            <p><strong>Onderzoektype voorkeur</strong><br></p>
-            <p><strong>Beschikbaarheid</strong><br></p>
+
           </div>
           <div id="guardian-info" class="tab-content" role="tabpanel" aria-labelledby="tab-4">
-            <p><strong>Naam Voogd</strong><br></p>
-            <p><strong>Email Voogd</strong><br></p>
-            <p><strong>Telefoonnummer Voogd</strong><br></p>
+            
           </div>
         </main>
       </div>
