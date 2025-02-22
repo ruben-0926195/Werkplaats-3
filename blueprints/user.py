@@ -1,6 +1,5 @@
 from flask import Blueprint, render_template
 from flask_jwt_extended import get_jwt_identity
-from models.user_model import UserModel
 
 
 user = Blueprint("user",
