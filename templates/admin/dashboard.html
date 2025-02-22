@@ -1,7 +1,76 @@
 {% extends "base.html" %}
-{% block additional_css %}<link rel="stylesheet" href="/static/styles/admin/dashboard.css">{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="/static/styles/admin/dashboard.css">
+{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    {% include "components/navbar.html" %} 
-    <h1>Admin Dashboard</h1>
+    {% include "components/navbar.html" %}
+
+
+
+    <div class="wrapper">
+        <!-- Menu Toggle Button -->
+        <button class="menu-toggle">☰ Menu</button>
+        <br>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <button class="menu-item" onclick="switchTable('table1', this)">Overzicht nieuw geregistreerd</button>
+            <button class="menu-item" onclick="switchTable('table2', this)">Overzicht onderzoeken</button>
+            <button class="menu-item" onclick="switchTable('table3', this)">Overzicht onderzoeksaanvraag</button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="table-container">
+
+                <table id="table1">
+                    <thead>
+                        <tr>
+                            <th>Titel Ervaringsdeskundige</th>
+                            <th>E-mail</th>
+                            <th>Status</th>
+                            <th>Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+
+                <table id="table2" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Titel Ervaringsdeskundige</th>
+                            <th>Onderzoek</th>
+                            <th>Onderzoekstype</th>
+                            <th>Status</th>
+                            <th>Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+
+                <!-- Table 3:wip sprint 3 -->
+                <table id="table3" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Titel</th>
+                            <th>Registratiedatum</th>
+                            <th>Actie</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+
+        <script src="/static/js/admin/dashboard.js"></script>
+
 {% endblock %}
