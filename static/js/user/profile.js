@@ -47,7 +47,9 @@ class UserProfile {
             "Naam": `${user.voornaam} ${user.tussenvoegsel || ''} ${user.achternaam}`,
             "Geboortedatum": user.geboortedatum,
             "Geslacht": user.geslacht,
-            "Beperkingen": user.beperkingen,
+            "Beperkingen": Array.isArray(user.beperkingen) && user.beperkingen.length > 0
+            ? user.beperkingen.join(', ')
+            : 'Geen opgegeven',
             "Bijzonderheden Beperkingen": user.bijzonderheden_beperkingen || 'Geen opgegeven',
             "Hulpmiddelen": user.hulpmiddelen || 'Geen opgegeven',
             "Introductie": user.introductie || 'Geen opgegeven'
