@@ -28,8 +28,7 @@ class UserProfile {
                     window.location.href = data.redirect;
 
                 if (data.success && data.data)
-                    this.renderErrorData();
-                    // this.renderUserData(data.data);
+                    this.renderUserData(data.data);
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
