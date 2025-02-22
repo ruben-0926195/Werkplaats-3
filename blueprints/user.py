@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template
+from flask_jwt_extended import get_jwt_identity
 
 
 user = Blueprint("user",
@@ -11,4 +12,5 @@ def dashboard():
 
 @user.route('/profiel')
 def profile():
-    return render_template("user/profile.html")
+    user_id = get_jwt_identity()
+    return render_template("user/profile.html", user_id=user_id)

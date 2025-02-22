@@ -206,7 +206,7 @@ class UserModel(Model):
         return self.insert_many(query, oude_beperkingen)
     
     def update_user_disabilities(self, user_id, beperkingen: list[int]|list):
-        huidige_beperkingen = self.get_user_disabilities(user_id)
+        huidige_beperkingen = self.get_user_disabilities_as_id(user_id)
         beperkingen = set(beperkingen)
         success = True
         
@@ -223,13 +223,23 @@ class UserModel(Model):
             
         return 1 if success else 0
 
-    def get_user_disabilities(self, user_id) -> list[int]|list:
+    def get_user_disabilities_as_id(self, user_id) -> list[int]|list:
         query = """
         SELECT beperking_id
         FROM gebruiker_beperking
         WHERE gebruiker_id = ?
         """
         return [row["beperking_id"] for row in self.fetch_all(query, user_id)]
+    
+    def get_user_disabilities_as_name(self, user_id) -> list[str]|list:
+        query = """
+        SELECT b.beperking_naam
+        FROM beperkingen AS b
+        INNER JOIN gebruiker_beperking AS gb ON gb.beperking_id = b.beperking_id
+        INNER JOIN gebruikers AS g ON g.gebruiker_id = gb.gebruiker_id
+        WHERE g.gebruiker_id = ?
+        """
+        return [row["beperking_naam"] for row in self.fetch_all(query, user_id)]
     
     def get_current_password(self, user_id):
         query = """

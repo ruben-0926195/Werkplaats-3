@@ -9,7 +9,7 @@
 }
 
 tr {
-  border-radius: 0.3rem;
+  border-radius: var(--border-radius-card);
   overflow: clip;
 }
 

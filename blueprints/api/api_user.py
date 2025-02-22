@@ -50,6 +50,8 @@ def get_user(user_id):
         um = UserModel()
         result = um.get_user(user_id)
         if result:
+            disabilities = um.get_user_disabilities_as_name(user_id)
+            result["beperkingen"] = disabilities
             return {
                 "success": True,
                 "data": result,
