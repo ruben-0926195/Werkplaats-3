@@ -21,7 +21,7 @@ class ResearchModel(Model):
             
             if search_term:
                 query += """
-                AND (
+                 AND (
                     LOWER(onderzoek_id) LIKE LOWER(?)
                     OR LOWER(titel) LIKE LOWER(?)
                     OR LOWER(status) LIKE LOWER(?)
@@ -38,7 +38,7 @@ class ResearchModel(Model):
                 args = [f"%{search_term}%"] * 11
                 
             if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
+                query += f" ORDER BY {sort_by} {order}"
                 
             if args:
                 return self.fetch_all(query, *args)
@@ -56,7 +56,7 @@ class ResearchModel(Model):
             args = [id]
             if search_term:
                 query += """
-                AND (
+                 AND (
                     LOWER(oz.onderzoek_id) LIKE LOWER(?)
                     OR LOWER(oz.titel) LIKE LOWER(?)
                     OR LOWER(oz.status) LIKE LOWER(?)
@@ -73,7 +73,7 @@ class ResearchModel(Model):
                 args.extend([f"%{search_term}%"] * 11)
                 
             if sort_by:
-                query += f"ORDER BY {sort_by} {order}"
+                query += f" ORDER BY {sort_by} {order}"
                 
             return self.fetch_all(query, *args)
 
@@ -99,7 +99,7 @@ class ResearchModel(Model):
 
             if search_term:
                 query += """
-                AND (
+                 AND (
                     LOWER(oz.titel) LIKE LOWER(?)
                     OR LOWER(oz.begindatum) LIKE LOWER(?)
                     OR LOWER(oz.einddatum) LIKE LOWER(?)
@@ -200,8 +200,8 @@ class ResearchModel(Model):
         end_date = data.get('end_date')
         with_reward = data.get('with_reward')
         reward = data.get('reward')
-        current_status = self.get_current_research_status(research_id)
-        status = "Gesloten" if data.get("status") == "Gesloten" else current_status["status"]
+        current_status = self.get_current_research_status(research_id)["status"]
+        status = "Gesloten" if data.get("status") == "Gesloten" else current_status
 
         query = """
         UPDATE onderzoeken

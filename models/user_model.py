@@ -33,7 +33,7 @@ class UserModel(Model):
         
         if search_term:
             query += """
-            AND (
+             AND (
                 LOWER(gebruiker_id) LIKE LOWER(?)
                 OR LOWER(voornaam) LIKE LOWER(?)
                 OR LOWER(achternaam) LIKE LOWER(?)
@@ -49,7 +49,7 @@ class UserModel(Model):
             args = [f"%{search_term}%"] * 11
             
         if sort_by:
-            query += f"ORDER BY oz.{sort_by} {order}"
+            query += f" ORDER BY {sort_by} {order}"
             
         if args:
             return self.fetch_all(query, *args)
@@ -117,7 +117,8 @@ class UserModel(Model):
     
     def update_user(self, user_id, data):
         email = data.get("email")
-        wachtwoord = data.get("wachtwoord")
+        huidig_wachtwoord = self.get_current_password(user_id)["wachtwoord"]
+        wachtwoord = data.get("wachtwoord") or huidig_wachtwoord
         voornaam = data.get("voornaam")
         tussenvoegsel = data.get("tussenvoegsel") or None
         achternaam = data.get("achternaam")
@@ -162,7 +163,7 @@ class UserModel(Model):
         """
         
         return self.update(query,
-                                email, hash_plain_text(wachtwoord), voornaam, tussenvoegsel, achternaam,
+                                email, hash_plain_text(wachtwoord) if huidig_wachtwoord != wachtwoord else wachtwoord, voornaam, tussenvoegsel, achternaam,
                                 geboortedatum, geslacht, postcode, telefoonnummer, introductie,
                                 hulpmiddelen, contact_voorkeur, onderzoektype_voorkeur, heeft_voogd, naam_voogd,
                                 email_voogd, telefoonnummer_voogd, status, voorwaarden_akkoord, user_id)
@@ -229,3 +230,11 @@ class UserModel(Model):
         WHERE gebruiker_id = ?
         """
         return [row["beperking_id"] for row in self.fetch_all(query, user_id)]
+    
+    def get_current_password(self, user_id):
+        query = """
+        SELECT wachtwoord
+        FROM gebruikers
+        WHERE gebruiker_id = ?
+        """
+        return self.fetch_one(query, user_id)

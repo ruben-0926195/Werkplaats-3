@@ -96,7 +96,8 @@ class OrganizationModel(Model):
         description = data.get("description")
         contact = data.get("contact")
         email = data.get("email")
-        password = data.get("password")
+        current_password = self.get_current_password(organization_id)["wachtwoord"]
+        password = data.get("password") or current_password
         number = data.get("number")
         details = data.get("details")
         status = "Goedgekeurd"
@@ -118,7 +119,7 @@ class OrganizationModel(Model):
         """
         return self.update(query, 
                            name, type, website, description, contact, 
-                           email, hash_plain_text(password), number, details, status, organization_id)
+                           email, hash_plain_text(password) if current_password != password else password, number, details, status, organization_id)
 
     def update_organization_status(self, organization_id, data):
         status = data.get("status", "Nieuw")
@@ -138,3 +139,11 @@ class OrganizationModel(Model):
         WHERE organisatie_id = ?;
         """
         return self.delete(query, organization_id)
+    
+    def get_current_password(self, organization_id):
+        query = """
+        SELECT wachtwoord
+        FROM organisaties
+        WHERE organisatie_id = ?
+        """
+        return self.fetch_one(query, organization_id)
