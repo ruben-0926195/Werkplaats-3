@@ -37,7 +37,9 @@ class UserProfile {
     }
 
     renderErrorData() {
-    
+        sections.forEach(section => {
+            section.innerHTML = '<p>Er is iets misgegaan bij het ophalen van de gegevens</p>';
+        });
     }
 
     renderUserData(user) {
@@ -63,7 +65,7 @@ class UserProfile {
             "Beschikbaarheid": user.bijzonderheden_beschikbaarheid
         });
 
-        this.sections.guardian.innerHTML = user.heeft_voogd ? this.generateSectionContent({
+        this.sections.guardian.innerHTML = user.heeft_voogd ? this.createTabContent({
             "Naam Voogd": user.naam_voogd || 'Geen opgegeven',
             "Email Voogd": user.email_voogd || 'Geen opgegeven',
             "Telefoonnummer Voogd": user.telefoonnummer_voogd || 'Geen opgegeven'
