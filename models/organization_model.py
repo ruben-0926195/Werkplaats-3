@@ -23,11 +23,12 @@ class OrganizationModel(Model):
         query = """
         SELECT *
         FROM organisaties
+        WHERE status = Nieuw
         """
         
         if search_term:
             query += """
-            WHERE (
+            AND (
                 LOWER(organisatie_id) LIKE LOWER(?)
                 OR LOWER(organisatie_naam) LIKE LOWER(?)
                 OR LOWER(organisatie_type) LIKE LOWER(?)
@@ -95,7 +96,8 @@ class OrganizationModel(Model):
         description = data.get("description")
         contact = data.get("contact")
         email = data.get("email")
-        password = data.get("password")
+        current_password = self.get_current_password(organization_id)["wachtwoord"]
+        password = data.get("password") or current_password
         number = data.get("number")
         details = data.get("details")
         status = "Goedgekeurd"
@@ -117,11 +119,31 @@ class OrganizationModel(Model):
         """
         return self.update(query, 
                            name, type, website, description, contact, 
-                           email, hash_plain_text(password), number, details, status, organization_id)
+                           email, hash_plain_text(password) if current_password != password else password, number, details, status, organization_id)
 
+    def update_organization_status(self, organization_id, data):
+        status = data.get("status", "Nieuw")
+        
+        query = """
+        UPDATE organisaties
+        SET 
+        status = ?
+        WHERE organisatie_id = ?;
+        """
+        return self.update(query, status, organization_id)
+        
+        
     def delete_organization(self, organization_id):
         query = """
         DELETE FROM organisaties
         WHERE organisatie_id = ?;
         """
         return self.delete(query, organization_id)
+    
+    def get_current_password(self, organization_id):
+        query = """
+        SELECT wachtwoord
+        FROM organisaties
+        WHERE organisatie_id = ?
+        """
+        return self.fetch_one(query, organization_id)
