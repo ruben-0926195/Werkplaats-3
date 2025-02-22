@@ -88,7 +88,7 @@ def create_research():
         print(e)
         abort(500)
 
-@api_research.route("/<research_id>", methods=["PUT"])
+@api_research.route("/<research_id>", methods=["PATCH"])
 def update_research(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
@@ -96,14 +96,16 @@ def update_research(research_id):
     
     data = request.get_json()
     
-    if role != "organisatie":
+    if role == "ervaringsdeskundige":
         abort(401, description="U kunt geen onderzoeken wijzigen")
-        
+   
     try:
         rm = ResearchModel()
-        rowcount = rm.update_research(data=data,
-                                      research_id=research_id,
-                                      id=id)
+        rowcount = 0
+        if role == "admin":
+            rowcount = rm.update_research_status(data, research_id)
+        else:
+            rowcount = rm.update_research(data, research_id, id)
         if rowcount:
             return {
                 "success": True,
@@ -132,7 +134,7 @@ def delete_research(research_id):
             return {
                 "success": True,
                 "message": "Onderzoek verwijderd"
-            }, 201
+            }, 200
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
