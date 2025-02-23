@@ -6,13 +6,15 @@
 {% block title %}Dashboard{% endblock %}
 {% block body %}
     <main>
-        {#    <!-- {% include "components/navbar.html" %} -->#}
+     {% include "components/navbar.html" %}
 
         {{ table(
       title="Onderzoeken",
-      type="onderzoeken",
+      id="onderzoeken",
+      placeholder="onderzoeken",
       endpoint="researches",
-      params="",
+      params="&verberg_aangemeld=true",
+      delay=5000,
       has_search=True,
       has_filters=True,
       has_pagination=True,
@@ -21,16 +23,15 @@
         {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
         {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
         {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
-        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': False},
-        {'key': 'beperking', 'label': 'Beperking', 'sortable': False},
-        {'key': 'status', 'label': 'Status', 'sortable': False},
+        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': True},
       ],
       actions=[
-        {'id_name': 'onderzoek_id', 'label': 'Bewerken', 'icon': 'fa-solid fa-edit', 'class': 'btn-light text-nowrap update-btn'},
-        {'id_name': 'onderzoek_id', 'label': 'Verwijderen', 'icon': 'fa-solid fa-trash', 'class': 'btn-light text-nowrap delete-btn'}
+        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
+        {'key': 'onderzoek_id', 'label': 'Verwijderen', 'icon': 'fa-solid fa-trash', 'class': 'btn-light text-nowrap delete-btn', 'role': 'button'}
       ]) }}
     </main>
-
+{# {'id_name': 'onderzoek_id', 'label': 'Bewerken', 'icon': 'fa-solid fa-edit', 'class': 'btn-light text-nowrap update-btn'},#}
+{#    {'id_name': 'onderzoek_id', 'label': 'Verwijderen', 'icon': 'fa-solid fa-trash', 'class': 'btn-light text-nowrap delete-btn'},#}
     {% include "components/footer.html" %}
 
 

@@ -10,8 +10,10 @@ class ResearchModel(Model):
         sort_by = kwargs.get("sort_by")
         order = kwargs.get("order")
         hide_joined = kwargs.get("hide_joined")
+        offset = kwargs.get("offset", 0)
+        limit = kwargs.get("limit", 10)
         args = None
-        
+
         if role == "admin":
             query = """
             SELECT *
@@ -39,7 +41,9 @@ class ResearchModel(Model):
                 
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
-                
+
+            query += f" LIMIT {limit} OFFSET {offset}"
+
             if args:
                 return self.fetch_all(query, *args)
             
@@ -71,10 +75,12 @@ class ResearchModel(Model):
                 )
                 """
                 args.extend([f"%{search_term}%"] * 11)
-                
+
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
-                
+
+            query += f" LIMIT {limit} OFFSET {offset}"
+
             return self.fetch_all(query, *args)
 
         if role == "ervaringsdeskundige":
@@ -114,7 +120,109 @@ class ResearchModel(Model):
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
 
+            query += f" LIMIT {limit} OFFSET {offset}"
+
             return self.fetch_all(query, *args)
+
+    def get_all_research_count(self, **kwargs):
+        id = kwargs.get("id")
+        role = kwargs.get("role")
+        search_term = kwargs.get("search_term")
+        hide_joined = kwargs.get("hide_joined")
+
+        query = None
+        args = None
+
+        if role == "admin":
+            query = """
+            SELECT COUNT(*) as total
+            FROM onderzoeken
+            WHERE status = 'Nieuw'
+            """
+
+            if search_term:
+                query += """
+                AND (
+                    LOWER(onderzoek_id) LIKE LOWER(?)
+                    OR LOWER(titel) LIKE LOWER(?)
+                    OR LOWER(status) LIKE LOWER(?)
+                    OR LOWER(begindatum) LIKE LOWER(?)
+                    OR LOWER(einddatum) LIKE LOWER(?)
+                    OR LOWER(onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(locatie) LIKE LOWER(?)
+                    OR LOWER(beloning) LIKE LOWER(?)
+                    OR LOWER(leeftijd_doelgroep_van) LIKE LOWER(?)
+                    OR LOWER(leeftijd_doelgroep_tot) LIKE LOWER(?)
+                    OR LOWER(beperking) LIKE LOWER(?)
+                )
+                """
+                args = [f"%{search_term}%"] * 11
+
+        elif role == "organisatie":
+            query = """
+            SELECT COUNT(*) as total
+            FROM onderzoeken AS oz
+            INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
+            WHERE org.organisatie_id = ?
+            """
+            args = [id]
+
+            if search_term:
+                query += """
+                AND (
+                    LOWER(oz.onderzoek_id) LIKE LOWER(?)
+                    OR LOWER(oz.titel) LIKE LOWER(?)
+                    OR LOWER(oz.status) LIKE LOWER(?)
+                    OR LOWER(oz.begindatum) LIKE LOWER(?)
+                    OR LOWER(oz.einddatum) LIKE LOWER(?)
+                    OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(oz.locatie) LIKE LOWER(?)
+                    OR LOWER(oz.beloning) LIKE LOWER(?)
+                    OR LOWER(oz.leeftijd_doelgroep_van) LIKE LOWER(?)
+                    OR LOWER(oz.leeftijd_doelgroep_tot) LIKE LOWER(?)
+                    OR LOWER(oz.beperking) LIKE LOWER(?)
+                )
+                """
+                args.extend([f"%{search_term}%"] * 11)
+
+        elif role == "ervaringsdeskundige":
+            query = """
+            SELECT COUNT(*) as total
+            FROM onderzoeken AS oz
+            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
+            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
+            LEFT JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id AND go.gebruiker_id = ?
+            WHERE g.gebruiker_id = ?
+            AND oz.status = 'Goedgekeurd'
+            AND oz.beschikbaar = 1
+            AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
+            AND bp.beperking_naam = oz.beperking
+            """
+            args = [id, id]
+
+            if hide_joined:
+                query += " AND go.onderzoek_id IS NULL"
+
+            if search_term:
+                query += """
+                AND (
+                    LOWER(oz.titel) LIKE LOWER(?)
+                    OR LOWER(oz.begindatum) LIKE LOWER(?)
+                    OR LOWER(oz.einddatum) LIKE LOWER(?)
+                    OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
+                    OR LOWER(oz.locatie) LIKE LOWER(?)
+                    OR LOWER(oz.beloning) LIKE LOWER(?)
+                    OR LOWER(oz.beperking) LIKE LOWER(?)
+                )
+                """
+                args.extend([f"%{search_term}%"] * 7)
+
+        if query:
+            result = self.fetch_one(query, *args)
+            if result:
+                return result['total']
+        return 0
 
     def get_research(self, research_id, id, role):
         if role == "admin":

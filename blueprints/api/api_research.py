@@ -17,7 +17,11 @@ def get_all_research():
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
     hide_joined = request.args.get("verberg_aangemeld", "false").lower() == "true"
-    
+
+    page = int(request.args.get("pagina", 1))
+    records = int(request.args.get("aantal", 10))
+    offset = (page - 1) * records
+
     try:
         rm = ResearchModel()
         result = rm.get_all_research(id=id,
@@ -25,12 +29,24 @@ def get_all_research():
                                      search_term=search_term,
                                      sort_by=sort_by,
                                      order=order,
-                                     hide_joined=hide_joined)
+                                     hide_joined=hide_joined,
+                                     offset=offset,
+                                     limit=records)
+
+        total_records = rm.get_all_research_count(id=id,
+                                           role=role,
+                                           search_term=search_term,
+                                           hide_joined=hide_joined)
+
+        total_pages = (total_records // records) + (1 if total_records % records > 0 else 0)
+
         if result:
             return {
                 "success": True,
                 "data": result,
-                "message": "Onderzoeken gevonden"
+                "message": "Onderzoeken gevonden",
+                "current_page": page,
+                "total_pages": total_pages
             }, 200
         abort(404, description="Onderzoeken niet gevonden")
     except HTTPException as e:

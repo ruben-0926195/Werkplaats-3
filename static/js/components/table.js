@@ -22,6 +22,10 @@ class Table {
         this.currentColumn = '';
         this.currentOrder = '';
         this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
+
+        this.page = 1;
+        this.records = 10;
+        this.totalPages = 1;
         
         this.init();
     }
@@ -38,19 +42,25 @@ class Table {
             });
         });
 
+        this.addPaginationControls();
+
         setInterval(() => {
             this.fetchData();
         }, this.delay);
     }
 
     fetchData() {
-        fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}${this.params}`)
+        const searchTermEncoded = encodeURIComponent(this.searchValue);
+        const url = `/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${searchTermEncoded}&pagina=${this.page}&aantal=${this.records}${this.params || ''}`;
+
+        fetch(url)
             .then(response => response.json())
             .then(data => {
                 if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
                 } else {
                     this.renderTableRows(data.data);
+                    this.updatePagination(data.total_pages, data.current_page);
                     window.dispatchEvent(new Event('table-refresh'));
                 }
             })
@@ -127,6 +137,39 @@ class Table {
 
     getColumnKeys() {
         return Array.from(this.tableHeader.querySelectorAll('[data-column]')).map(column => column.dataset.column);
+    }
+
+    addPaginationControls() {
+        const prevButton = document.querySelector('.prev-page');
+        const nextButton = document.querySelector('.next-page');
+
+        nextButton.addEventListener('click', () => {
+            if (this.page < this.totalPages) {
+                this.page++;
+                this.fetchData();
+            }
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (this.page > 1) {
+                this.page--;
+                this.fetchData();
+            }
+        });
+    }
+
+    updatePagination(totalPages, currentPage) {
+        this.totalPages = totalPages;
+        this.page = currentPage;
+
+        document.getElementById('current-page').textContent = this.page;
+        document.getElementById('total-pages').textContent = this.totalPages;
+
+        const prevButton = document.querySelector('.prev-page');
+        const nextButton = document.querySelector('.next-page');
+
+        prevButton.disabled = this.page <= 1;
+        nextButton.disabled = this.page >= this.totalPages;
     }
 }
 
