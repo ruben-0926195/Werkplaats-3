@@ -25,9 +25,7 @@ class UserProfile {
         fetch(`/api/users/${this.userId}`)
             .then(response => response.json())
             .then(data => {
-                if (data.redirect)
-                    window.location.href = data.redirect;
-                else if (data.success && data.data)
+                if (data.success && data.data)
                     this.renderUserData(data.data);
                 else
                     this.renderErrorData();
@@ -49,9 +47,9 @@ class UserProfile {
         setFieldValue('first-name', user.voornaam);
         setFieldValue('middle-name', user.tussenvoegsel);
         setFieldValue('last-name', user.achternaam);
-        setFieldValue('birthdate', user.geboortedatum, 'date');
-        setFieldValue('geslacht', user.geslacht, 'radio');
-        this.setDisabilities(user.beperkingen);
+        setFieldValue('birthdate', user.geboortedatum);
+        setFieldValue('gender', user.geslacht, 'radio');
+        setFieldValue('disabilities', user.beperkingen, 'select');
         setFieldValue('disability-details', user.bijzonderheden);
         setFieldValue('tools', user.hulpmiddelen);
         setFieldValue('introduction', user.introductie);
@@ -60,54 +58,20 @@ class UserProfile {
         setFieldValue('tel', user.telefoonnummer);
         setFieldValue('email', user.email);
 
-        // WIP contact voorkeur radio
-        this.setResearchPreferences(user.onderzoektype_voorkeur);
+        setFieldValue('contact_preference', user.contact_voorkeur, 'radio')
+        setFieldValue('research_preference', user.onderzoektype_voorkeur, 'checkbox');
         setFieldValue('availability', user.bijzonderheden_beschikbaarheid);
 
-        // guardian
         this.setGuardianInfo(user);
-    }
-
-    // setFieldValue(id, value='', type='text') {
-    //     const element = document.getElementById(id);
-    //     if (element) {
-    //         if (type == 'radio') {
-    //             const radio = element.querySelector(`input[value="${value}"]`);
-    //             radio.checked = true;
-    //         } else if (type == 'checkbox') {
-    //             const checkboxes = element.querySelectorAll(`input[value="${value}"]`);
-    //             checkboxes.forEach(checkbox => checkbox.checked = true);
-    //         } else {
-    //             element.value = value;
-    //         }
-    //     }
-    // }
-
-    // fill in user disabilities
-    setDisabilities(beperkingen = []) {
-        const disabilities = document.getElementById('disabilities');
-        const options = disabilities.querySelectorAll('option');
-        options.forEach(option => {
-            option.selected = beperkingen.includes(option.text);
-        });
-    }
-
-    // fill in user research preference
-    setResearchPreferences(preferences = '') {
-        const preferenceList = preferences.split(', ');
-        preferenceList.forEach(type => {
-            const checkbox = document.querySelector(`input[name="onderzoektype_voorkeur"][value="${type}"]`);
-            if (checkbox) checkbox.checked = true;
-        });
     }
 
     // fill in guardian inputs if user has guardian
     setGuardianInfo(user) {
         if (user.heeft_voogd) {
             this.guardianCheckbox.checked = true;
-            this.setFieldValue('guardian_name', user.naam_voogd);
-            this.setFieldValue('guardian_email', user.email_voogd);
-            this.setFieldValue('guardian_tel', user.telefoonnummer_voogd);
+            setFieldValue('guardian_name', user.naam_voogd);
+            setFieldValue('guardian_email', user.email_voogd);
+            setFieldValue('guardian_tel', user.telefoonnummer_voogd);
         }
     }
 
