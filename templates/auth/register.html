@@ -3,9 +3,9 @@
 <link rel="stylesheet" href="/static/styles/auth/register.css">
 {% endblock %}
 
-<!--TODO
-Find an alternative to selectbox?
+<!--TODO:
 Error messages underneath inputs
+add autocomplete https://www.w3.org/TR/WCAG22/#input-purposes
 -->
 
 {% block title %}Registreren{% endblock %}
@@ -21,7 +21,7 @@ Error messages underneath inputs
 
     <div>
       <label for="email" class="form-label">E-mail <span class="label-star-required">*</span></label>
-      <input id="email" type="email" name="email" class="form-control" aria-required="true">
+      <input id="email" type="email" name="email" class="form-control" autocomplete="email" required aria-required="true">
     </div>
 
     <div>
@@ -32,21 +32,21 @@ Error messages underneath inputs
     <div class="d-flex flex-wrap gap-2">
       <div class="flex-grow-1 col-sm-2">
         <label for="first-name" class="form-label">Voornaam <span class="label-star-required">*</span></label>
-        <input id="first-name" type="text" name="voornaam" class="form-control" required aria-required="true">
+        <input id="first-name" type="text" name="voornaam" class="form-control" autocomplete="given-name" required aria-required="true">
       </div>
       <div class="flex-grow-1 col-sm-1">
         <label for="middle-name" class="form-label">Tussenvoegsel</label>
-        <input id="middle-name" type="text" name="tussenvoegsel" class="form-control">
+        <input id="middle-name" type="text" name="tussenvoegsel" class="form-control" autocomplete="additional-name">
       </div>
       <div class="flex-grow-1 col-sm-2">
         <label for="last-name" class="form-label">Achternaam <span class="label-star-required">*</span></label>
-        <input id="last-name" type="text" name="achternaam" class="form-control" required aria-required="true">
+        <input id="last-name" type="text" name="achternaam" class="form-control" autocomplete="family-name" required aria-required="true">
       </div>
     </div>
 
     <div>
       <label for="birthdate" class="form-label">Geboortedatum <span class="label-star-required">*</span></label>
-      <input id="birthdate" type="date" name="geboortedatum" class="form-control" required aria-required="true">
+      <input id="birthdate" type="date" name="geboortedatum" class="form-control" autocomplete="bday" required aria-required="true">
     </div>
 
     <fieldset aria-required="true">
@@ -67,12 +67,12 @@ Error messages underneath inputs
 
     <div>
       <label for="postalcode" class="form-label">Postcode <span class="label-star-required">*</span></label>
-      <input id="postalcode" type="text" class="form-control" name="postcode" required aria-required="true">
+      <input id="postalcode" type="text" class="form-control" name="postcode" autocomplete="postal-code" required aria-required="true">
     </div>
 
     <div>
       <label for="tel" class="form-label">Telefoonnummer <span class="label-star-required">*</span></label>
-      <input id="tel" type="tel" name="telefoonnummer" class="form-control" required aria-required="true">
+      <input id="tel" type="tel" name="telefoonnummer" class="form-control" autocomplete="tel" required aria-required="true">
     </div>
 
     <div>
@@ -86,7 +86,7 @@ Error messages underneath inputs
     </div>
 
     <div>
-      <label for="disabilities">Beperkingen</label>
+      <label for="disabilities" class="form-label">Beperkingen <span class="label-star-required" aria-hidden="true">*</span></label>
       <select id="disabilities" name="beperkingen" class="form-control" multiple size="5" aria-required="true" required>
         {% for beperking in beperkingen %}
           <option value="{{ beperking.beperking_id }}">{{ beperking.beperking_naam }}</option>
@@ -184,7 +184,7 @@ Error messages underneath inputs
   </div>
 
   <div class="text-center text-sm">
-    Heeft u al een account? <a href="/" class="link text-decoration-none">Login</a>
+    Heeft u al een account? <a href="{{ url_for('authorization.login') }}" class="link text-decoration-none">Login</a>
   </div>
 </form>
 
