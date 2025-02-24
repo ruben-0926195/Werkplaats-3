@@ -6,7 +6,8 @@ ROLES = {
 
 USER_ROUTES = {
     "user.dashboard",
-    "user.profile"
+    "user.profile",
+    "user.update_profile"
 }
 
 ORGANIZATION_ROUTES = {

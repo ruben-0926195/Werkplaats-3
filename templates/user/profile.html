@@ -10,8 +10,8 @@
     <div class="block d-flex flex-column gap-4">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h2 class="fs-3 fw-bold mb-0">Profiel</h2>
-        <a href="./profiel/wijzigen" class="btn btn-sm btn-secondary fw-bold" aria-label="Wijzig uw profiel gegevens">
-          <i class="fa-solid fa-pen-to-square"></i> Wijzigen
+        <a href="{{ url_for('user.update_profile') }}" class="btn btn-sm btn-secondary fw-bold" aria-label="Wijzig uw profiel gegevens">
+          <i class="fa-solid fa-pen-to-square"></i> Bewerken
         </a>
       </div>
       <div class="tabs-wrapper d-flex flex-wrap gap-4">
