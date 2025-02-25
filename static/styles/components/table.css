@@ -14,6 +14,7 @@ tr {
 }
 
 th {
+  background-color: var(--block) !important;
   padding: .6rem 1.2rem !important;
   color: var(--text-muted) !important;
   font-size: 0.8rem;
@@ -30,6 +31,13 @@ td {
 .table-striped > tbody > tr:nth-of-type(2n+1) > * {
   background-color: var(--background) !important;
   box-shadow: none !important;
+  color: var(--text-dark-blue);
+}
+
+.table-striped > tbody > tr:nth-of-type(2n) > * {
+  background-color: var(--block) !important;
+  box-shadow: none !important;
+  color: var(--text-dark-blue);
 }
 
 /* table icons */

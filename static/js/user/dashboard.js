@@ -1,12 +1,6 @@
 // TODO:
 // - link buttons to right page or actions or modal? TBD
 
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(';').shift();
-}
-
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('tbody').forEach(tbody =>
         tbody.addEventListener('click', function (event) {
@@ -34,7 +28,6 @@ document.addEventListener('DOMContentLoaded', function () {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': getCookie('csrf_access_token')
             },
         })
             .then(response => response.json())
