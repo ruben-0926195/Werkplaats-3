@@ -89,7 +89,8 @@ class UserProfile {
         const formData = new FormData(this.form);
         let obj = Object.fromEntries(formData);
         obj.beperkingen = formData.getAll('beperkingen').map(beperking => parseInt(beperking));
-
+        obj.onderzoektype_voorkeur = formData.getAll('onderzoektype_voorkeur').join(', ');
+        
         fetch(`/api/users/${this.userId}`, {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
