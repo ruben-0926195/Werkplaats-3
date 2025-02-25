@@ -1,6 +1,6 @@
 
 // set the value of a form field
-function setFieldValue(id, value='', type='text') {
+function setFieldValue(id, value='', type='text', name='') {
     const element = document.getElementById(id);
     if (element) {
         switch (type) {
@@ -16,7 +16,7 @@ function setFieldValue(id, value='', type='text') {
                 break;
             case 'checkbox':
                 value.split(', ').forEach(option => {
-                    const input = document.querySelector(`input[name="onderzoektype_voorkeur"][value="${option}"]`);
+                    const input = document.querySelector(`input[name="${name}"][value="${option}"]`);
                     if (input) input.checked = true;
                 });
                 break;

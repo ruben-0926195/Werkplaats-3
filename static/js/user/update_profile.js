@@ -61,7 +61,7 @@ class UserProfile {
         setFieldValue('email', user.email);
 
         setFieldValue('contact_preference', user.contact_voorkeur, 'radio')
-        setFieldValue('research_preference', user.onderzoektype_voorkeur, 'checkbox');
+        setFieldValue('research_preference', user.onderzoektype_voorkeur, 'checkbox', 'onderzoektype_voorkeur');
         setFieldValue('availability', user.bijzonderheden_beschikbaarheid);
 
         if (user.heeft_voogd) {
@@ -87,12 +87,13 @@ class UserProfile {
     handleSubmit(event) {
         event.preventDefault();
         const formData = new FormData(this.form);
-        console.log(Object.fromEntries(formData));
+        let obj = Object.fromEntries(formData);
+        obj.beperkingen = formData.getAll('beperkingen').map(beperking => parseInt(beperking));
 
         fetch(`/api/users/${this.userId}`, {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(Object.fromEntries(formData)),
+            body: JSON.stringify(obj)
         })
             .then(response => {
                 if (response.ok)
@@ -100,11 +101,10 @@ class UserProfile {
             })
             .then(data => {
                 if (data.success)
-                    console.log('Data updated:', data);
-                    // window.location.href = data.redirect;
+                    window.location.href = data.redirect;
             })
             .catch(error => {
-                console.error('Errorc:', error);
+                console.error('Error:', error);
             });
     }
 }
