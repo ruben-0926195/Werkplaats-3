@@ -62,7 +62,7 @@
                 </fieldset>
                 <div>
                   <label for="disabilities" class="form-label">Beperkingen <span class="label-star-required" aria-hidden="true">*</span></label>
-                  <select id="disabilities" name="beperkingen" class="form-control" multiple size="5" required aria-required="true">
+                  <select id="disabilities" name="beperkingen" class="form-control" multiple size="5" required aria-required="true" aria-multiselectable="true">
                     {% for beperking in beperkingen %}
                       <option value="{{ beperking.beperking_id }}">{{ beperking.beperking_naam }}</option>
                     {% endfor %}

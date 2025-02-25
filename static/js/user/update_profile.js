@@ -12,6 +12,7 @@ class UserProfile {
         };
         this.guardianCheckbox = document.getElementById('has_guardian');
         this.guardianField = document.getElementById('guardian');
+        this.form = document.querySelector('#profile-form');
         this.init();
     }
 
@@ -19,6 +20,7 @@ class UserProfile {
         this.fetchUserData();
         this.toggleGuardianField();
         this.guardianCheckbox.addEventListener('change', this.toggleGuardianField.bind(this));
+        this.form.addEventListener('submit', this.handleSubmit.bind(this));
     }
 
     fetchUserData() {
@@ -62,11 +64,6 @@ class UserProfile {
         setFieldValue('research_preference', user.onderzoektype_voorkeur, 'checkbox');
         setFieldValue('availability', user.bijzonderheden_beschikbaarheid);
 
-        this.setGuardianInfo(user);
-    }
-
-    // fill in guardian inputs if user has guardian
-    setGuardianInfo(user) {
         if (user.heeft_voogd) {
             this.guardianCheckbox.checked = true;
             setFieldValue('guardian_name', user.naam_voogd);
@@ -79,12 +76,36 @@ class UserProfile {
     toggleGuardianField() {
         const show = this.guardianCheckbox.checked;
         this.guardianField.style.display = show ? 'block' : 'none';
-        
-        const guardianInputs = this.guardianField.querySelectorAll('input');
-        guardianInputs.forEach(input => {
+
+        this.guardianField.querySelectorAll('input').forEach(input => {
             input.required = show;
             input.setAttribute('aria-required', show);
         });
+    }
+
+    // handle update form submit
+    handleSubmit(event) {
+        event.preventDefault();
+        const formData = new FormData(this.form);
+        console.log(Object.fromEntries(formData));
+
+        fetch(`/api/users/${this.userId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(Object.fromEntries(formData)),
+        })
+            .then(response => {
+                if (response.ok)
+                    return response.json();
+            })
+            .then(data => {
+                if (data.success)
+                    console.log('Data updated:', data);
+                    // window.location.href = data.redirect;
+            })
+            .catch(error => {
+                console.error('Errorc:', error);
+            });
     }
 }
 
