@@ -69,6 +69,7 @@ class UserProfile {
             setFieldValue('guardian_name', user.naam_voogd);
             setFieldValue('guardian_email', user.email_voogd);
             setFieldValue('guardian_tel', user.telefoonnummer_voogd);
+            this.toggleGuardianField();
         }
     }
 
@@ -76,6 +77,7 @@ class UserProfile {
     toggleGuardianField() {
         const show = this.guardianCheckbox.checked;
         this.guardianField.style.display = show ? 'block' : 'none';
+        console.log('toggle guardian field', show);
 
         this.guardianField.querySelectorAll('input').forEach(input => {
             input.required = show;
