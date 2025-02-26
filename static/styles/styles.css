@@ -53,9 +53,9 @@ body {
 }
 
 .btn-light {
-  background-color: var(--background);
+  background-color: transparent;
   color: var(--text-primary);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--text-primary);
   border-radius: var(--border-radius);
   box-sizing: border-box !important;
 
@@ -63,6 +63,7 @@ body {
   &:focus {
     color: var(--text-white);
     background: var(--text-dark-blue);
+    background: #1a2e83;
   }
 }
 
@@ -130,4 +131,12 @@ legend {
     transform: translateY(-50%);
     opacity: 0.6;
   }
+}
+
+.dropdown-menu {
+  min-width: var(--dropdown-min-width) !important;
+}
+
+.accessibility-menu {
+  border-radius: var(--border-radius) !important;
 }
