@@ -1,0 +1,26 @@
+<div class="position-absolute bottom-0 end-0 p-3">
+    <button class="btn btn-primary btn-round shadow-lg fs-4" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-haspopup="true" aria-controls="accessibility-options" aria-label="Toegankelijkheidsopties">
+      <i class="fa-solid fa-universal-access"></i>
+    </button>
+  
+    <div id="accessibility-options" class="dropdown-menu p-4 mb-2">
+      <form>
+        <div class="border d-flex justify-content-between rounded mb-3">
+            <div class="p-3" id="preview-primary"></div>
+            <div class="p-3" id="preview-secondary"></div>
+            <div class="p-3" id="preview-text"></div>
+            <div class="p-3" id="preview-background"></div>
+            <div class="p-3" id="preview-foreground"></div>
+        </div>
+
+        <div class="mb-2">
+          <label for="colors-select" class="form-label">Selecteer kleuren</label>
+          <select id="colors-select" class="form-select">
+            
+          </select>
+        </div>
+  
+        <button type="button" class="btn btn-sm btn-primary fw-bold w-100" id="apply-colors"><i class="fa-solid fa-floppy-disk"></i> Toepassen</button>
+      </form>
+    </div>
+</div>

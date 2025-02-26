@@ -71,6 +71,10 @@ body {
   height: 38px;
 }
 
+.btn-round {
+  border-radius: var(--border-radius);
+}
+
 /* links */
 a.link:not(.btn) {
   display: inline-block;
