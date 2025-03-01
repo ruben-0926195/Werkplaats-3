@@ -3,28 +3,52 @@ import { setCookie, getCookie } from '../util/utils.js';
 document.addEventListener('DOMContentLoaded', function () {
     const accessibilityForm = document.getElementById('accessibility-form');
     const themeSelect = document.getElementById('theme-select');
+    const colorInputs = document.querySelectorAll('input[type="color"]');
 
     function applyTheme(theme) {
-        const option = themeSelect.querySelector(`option[value='${theme}']`);
-        if (option) {
-            const colors = JSON.parse(option.dataset.colors);
-            Object.keys(colors).forEach(key => {
-                document.documentElement.style.setProperty(`--${key.replace(/_/g, '-')}`, colors[key]);
-            });
-            document.body.className = `${theme}-theme`;
-            document.body.setAttribute('data-bs-theme', theme);
+        document.body.className = `${theme}-theme`;
+        document.body.setAttribute('data-bs-theme', theme);
+
+        if (theme === 'custom') {
+            applyCustomColors();
         }
     }
 
-    const savedTheme = getCookie('selectedTheme');
-    if (savedTheme) {
+    function applyCustomColors() {
+        const savedColors = getCookie('custom-colors');
+        if (savedColors) {
+            const colors = JSON.parse(savedColors);
+            for (const [key, value] of Object.entries(colors)) {
+                document.body.style.setProperty(`--${key}`, value);
+                document.getElementById(`${key}-color`).value = value;
+            }
+        }
+    }
+
+    function getCustomColors() {
+        const colors = {};
+        colorInputs.forEach(input => {
+            colors[input.name] = input.value;
+        });
+
+        return colors;
+    }
+    
+    function init() {
+        const savedTheme = getCookie('theme') || 'light';
         themeSelect.value = savedTheme;
         applyTheme(savedTheme);
     }
 
-    accessibilityForm.addEventListener("submit", function (event) {
+    accessibilityForm.addEventListener('submit', function (event) {
         event.preventDefault();
-        setCookie('selectedTheme', themeSelect.value, 31);
-        applyTheme(themeSelect.value);
+        const theme = themeSelect.value;
+        if (theme === 'custom')
+            setCookie('custom-colors', JSON.stringify(getCustomColors()), 31);
+
+        setCookie('theme', theme, 31);
+        applyTheme(theme);
     });
+
+    init();
 });
