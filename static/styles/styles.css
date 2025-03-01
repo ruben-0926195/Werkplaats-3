@@ -132,9 +132,9 @@ legend {
 }
 
 .dropdown-menu {
-  min-width: var(--dropdown-min-width) !important;
+  min-width: var(--dropdown-min-width);
 }
 
-.accessibility-menu {
-  border-radius: var(--border-radius) !important;
+#accessibility-menu {
+  border-radius: var(--border-radius-card) !important;
 }

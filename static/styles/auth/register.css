@@ -6,11 +6,11 @@
   height: 40px;
 }
 
-body.dark-theme .navbar--logo-inverted {
+body[data-bs-theme="dark"] .navbar--logo-inverted {
   display: none !important;
 }
 
-body:not(.dark-theme) .navbar--logo {
+body:not([data-bs-theme="dark"]) .navbar--logo {
   display: none !important;
 }
 

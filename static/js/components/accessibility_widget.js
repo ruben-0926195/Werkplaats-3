@@ -1,4 +1,4 @@
-import { setCookie, getCookie } from '../util/utils.js';
+import { setCookie, getCookie, isLightOrDark } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     const accessibilityForm = document.getElementById('accessibility-form');
@@ -9,8 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // apply theme to the page
     function applyTheme(theme) {
-        body.style = '';
-        body.className = `${theme}-theme`;
+        body.removeAttribute('style');
         body.setAttribute('data-bs-theme', theme);
         
         if (theme === 'custom') {
@@ -26,6 +25,18 @@ document.addEventListener('DOMContentLoaded', function () {
             for (const [key, value] of Object.entries(colors)) {
                 body.style.setProperty(`--${key}`, value);
                 document.getElementById(`${key}-color`).value = value;
+
+                // determine if user has a light or dark background
+                if (key === 'background') {
+                    const theme = isLightOrDark(value);
+                    body.setAttribute('data-bs-theme', theme);
+                }
+
+                if (key === 'text') {
+                    body.style.setProperty('--text-white', value);
+                    body.style.setProperty('--text-primary', value);
+                    body.style.setProperty('--text-dark-blue', value); 
+                }
             }
         }
     }
