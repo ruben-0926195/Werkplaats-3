@@ -44,7 +44,7 @@
                     <tr class="text-uppercase" aria-live="polite">
                         {% for header in headers %}
                             {% if header.sortable %}
-                                <th scope="col" class="p-3 text-nowrap sortable" tabindex="0"
+                                <th scope="col" class="p-3 text-muted text-nowrap sortable" tabindex="0"
                                     aria-label="Sorteer op {{ header.label }}" aria-sort="none" data-order="none"
                                     data-column="{{ header.key }}">
                                     {{ header.label }}
@@ -53,12 +53,12 @@
                                     <i class="fa-solid fa-sort ps-2 d-none"></i>
                                 </th>
                             {% else %}
-                                <th scope="col" class="p-3 text-nowrap"
+                                <th scope="col" class="p-3 text-muted text-nowrap"
                                     data-column="{{ header.key }}">{{ header.label }}</th>
                             {% endif %}
                         {% endfor %}
                         {% if actions %}
-                            <th scope="col" class="p-3 text-nowrap">Acties</th>
+                            <th scope="col" class="p-3 text-muted text-nowrap">Acties</th>
                         {% endif %}
                     </tr>
                     </thead>

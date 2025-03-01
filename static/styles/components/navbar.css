@@ -1,6 +1,6 @@
 .navbar {
   --bs-navbar-padding-y: 0;
-  background-color: var(--bs-body-bg);
+  background-color: var(--foreground);
 }
 
 .offcanvas {
@@ -16,6 +16,10 @@
   font-weight: bold;
 }
 
-#navbar li:nth-last-child(1) button {
-    margin-right: 0 !important;
+body.dark-theme .navbar--logo-inverted {
+  display: none !important;
+}
+
+body:not(.dark-theme) .navbar--logo {
+  display: none !important;
 }

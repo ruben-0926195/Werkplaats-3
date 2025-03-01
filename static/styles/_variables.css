@@ -8,7 +8,7 @@
   --accent: #56649e;
   --muted: #6674b0;
   --background: #f1f5fb;
-  --block: #fff;
+  --foreground: #fff;
   --text-muted: #67696c;
 
   --border-width: 0.1rem;
@@ -32,7 +32,7 @@
   --accent: #56649e;
   --muted: #6674b0;
   --background: #0d1117;
-  --block: #151b23;
+  block: #151b23;
   --text-muted: #828487;
 
   --border-width: 0.1rem;

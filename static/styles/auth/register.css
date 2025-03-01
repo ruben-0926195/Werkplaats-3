@@ -6,6 +6,14 @@
   height: 40px;
 }
 
+body.dark-theme .navbar--logo-inverted {
+  display: none !important;
+}
+
+body:not(.dark-theme) .navbar--logo {
+  display: none !important;
+}
+
 .register-form {
   max-width: 400px;
   margin-bottom: 40px;

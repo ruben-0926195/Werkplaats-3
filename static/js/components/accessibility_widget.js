@@ -1,17 +1,30 @@
-const form = document.getElementById('accessibility-form');
-const themeSelect = document.getElementById('theme-select');
+import { setCookie, getCookie } from '../util/utils.js';
 
-form.addEventListener('submit', event => {
-    event.preventDefault();
-    const selectedOption = themeSelect.options[themeSelect.selectedIndex];
-    const themeName = selectedOption.value;
-    const colors = selectedOption.dataset.colors ? JSON.parse(selectedOption.dataset.colors) : null;
+document.addEventListener('DOMContentLoaded', function () {
+    const accessibilityForm = document.getElementById('accessibility-form');
+    const themeSelect = document.getElementById('theme-select');
 
-    if (colors) {
-        document.body.setAttribute('data-bs-theme', themeName);
-
-        Object.entries(colors).forEach(([key, value]) => {
-            document.documentElement.style.setProperty(`--${key.replace(/_/g, '-')}`, value);
-        });
+    function applyTheme(theme) {
+        const option = themeSelect.querySelector(`option[value='${theme}']`);
+        if (option) {
+            const colors = JSON.parse(option.dataset.colors);
+            Object.keys(colors).forEach(key => {
+                document.documentElement.style.setProperty(`--${key.replace(/_/g, '-')}`, colors[key]);
+            });
+            document.body.className = `${theme}-theme`;
+            document.body.setAttribute('data-bs-theme', theme);
+        }
     }
+
+    const savedTheme = getCookie('selectedTheme');
+    if (savedTheme) {
+        themeSelect.value = savedTheme;
+        applyTheme(savedTheme);
+    }
+
+    accessibilityForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        setCookie('selectedTheme', themeSelect.value, 31);
+        applyTheme(themeSelect.value);
+    });
 });
