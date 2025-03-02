@@ -262,7 +262,7 @@ class ResearchModel(Model):
     def create_research(self, **kwargs):
         data = kwargs.get('data', {})
         id = kwargs.get('id')
-
+        print(data)
         title = data.get('title')
         available = data.get('available', 0)
         description = data.get('description')
@@ -272,9 +272,9 @@ class ResearchModel(Model):
         location = data.get('location')
         with_reward = data.get('with_reward')
         reward = data.get('reward')
-        age_group_from = data.get('age_group_from')
-        age_group_to = data.get('age_group_to')
-        restriction = data.get('restriction')
+        age_group_from = data.get('age_min')
+        age_group_to = data.get('age_max')
+        disability = data.get('disability')
         status = "Nieuw"
 
         query = """
@@ -298,7 +298,7 @@ class ResearchModel(Model):
         return self.insert_one(query,
                                 title, status, available, description, start_date,
                                 end_date, research_type, location, with_reward,
-                                reward, age_group_from, age_group_to, restriction, id)
+                                reward, age_group_from, age_group_to, disability, id)
 
     def update_research(self, data, research_id, id):
         title = data.get('title')

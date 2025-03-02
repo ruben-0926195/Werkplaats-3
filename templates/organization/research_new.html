@@ -40,10 +40,7 @@
                                     <label for="status" class="form-label">Status <span
                                             class="label-star-required">*</span></label>
                                     <select id="status" name="status" class="form-control" required>
-                                        <option value="">Kies...</option>
                                         <option value="nieuw">Nieuw</option>
-                                        <option value="goedgekeurd">Goedgekeurd</option>
-                                        <option value="afgekeurd">Afgekeurd</option>
                                     </select>
                                 </div>
                             </div>
@@ -89,7 +86,12 @@
 
                             <div>
                                 <label for="research-type" class="form-label">Onderzoekstype</label>
-                                <input id="research-type" type="text" name="research_type" class="form-control">
+                                <select id="research-type" name="research_type" class="form-control">
+                                    <option value="">Selecteer een optie...</option>
+                                    <option value="Online">Online</option>
+                                    <option value="Fysiek">Fysiek</option>
+                                    <option value="Telefonisch">Telefonisch</option>
+                                </select>
                             </div>
 
                             <div>
@@ -153,5 +155,5 @@
 
     {% include "components/footer.html" %}
 
-    <script src="/static/js/research.js"></script>
+    <script src="/static/js/organization/create_research.js"></script>
 {% endblock %}
