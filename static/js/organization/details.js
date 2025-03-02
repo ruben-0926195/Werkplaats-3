@@ -43,7 +43,6 @@ class ResearchDetails {
                 }
 
                 if (data.success && data.data) {
-                    console.log(data)
                     this.renderResearchData(data.data);
                 }
             })
