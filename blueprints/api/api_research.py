@@ -111,7 +111,7 @@ def update_research(research_id):
     role = payload.get("role")
     
     data = request.get_json()
-    
+
     if role == "ervaringsdeskundige":
         abort(401, description="U kunt geen onderzoeken wijzigen")
    

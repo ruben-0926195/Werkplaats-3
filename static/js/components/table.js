@@ -12,6 +12,7 @@ class Table {
         this.searchInput = tableSection.querySelector('.search-input');
 
         this.apiEndpoint = tableSection.dataset.endpoint;
+        this.linkEndpoint = tableSection.dataset.link;
         this.params = tableSection.dataset.params;
         this.placeholder = tableSection.dataset.placeholder;
         this.actions = JSON.parse(tableSection.dataset.actions || '[]');
@@ -26,7 +27,7 @@ class Table {
         this.page = 1;
         this.records = 10;
         this.totalPages = 1;
-        
+
         this.init();
     }
 
@@ -81,17 +82,29 @@ class Table {
         }).join('');
     }
 
-    renderActionButtons(row) {
-        return this.actions.map(action => `
-            <button 
-                class="btn ${action.class} action-btn" 
-                role="${action.role}"
-                data-action="${action.label}" 
-                data-id="${row[action.key]}">
-                <i class="${action.icon}"></i> ${action.label}
-            </button>
-        `).join('');
-    }
+   renderActionButtons(row) {
+    return this.actions.map(action => {
+        if (action.role === 'button') {
+            return `
+                <button 
+                    class="btn ${action.class} action-btn" 
+                    data-action="${action.label}" 
+                    data-id="${row[action.key]}">
+                    <i class="${action.icon}"></i> ${action.label}
+                </button>
+            `;
+        } else if (action.role === 'link') {
+            return `
+                <a 
+                    href="/${this.linkEndpoint}/${row[action.key]}" 
+                    class="btn ${action.class} action-btn">
+                    <i class="${action.icon}"></i> ${action.label}
+                </a>
+            `;
+        }
+    }).join('');
+}
+
 
     renderEmptyTable() {
         this.tableBody.innerHTML = `

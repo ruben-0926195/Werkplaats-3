@@ -12,6 +12,7 @@ USER_ROUTES = {
 
 ORGANIZATION_ROUTES = {
     "organization.dashboard",
+    "organization.details_research",
     "organization.new_research",
     "organization.update_research",
 }
