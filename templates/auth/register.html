@@ -5,7 +5,6 @@
 
 <!--TODO:
 Error messages underneath inputs
-add autocomplete https://www.w3.org/TR/WCAG22/#input-purposes
 -->
 
 {% block title %}Registreren{% endblock %}
@@ -170,7 +169,7 @@ add autocomplete https://www.w3.org/TR/WCAG22/#input-purposes
       <input type="checkbox" name="voorwaarden_akkoord" id="accept_tos" class="form-check-input" required>
       <label for="accept_tos">
         Ik ga akkoord met de
-        <a href="/static/voorwaarden/accessibilitynl_voorwaarden_gegevens-01012025.pdf" class="link text-decoration-none" target="_blank" rel="noopener noreferrer">
+        <a href="{{ url_for('authorization.terms_and_conditions') }}" class="link text-decoration-none" target="_blank" rel="noopener noreferrer">
           accountvoorwaarden
         </a>
       </label>

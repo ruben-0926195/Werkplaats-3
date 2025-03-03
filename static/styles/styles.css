@@ -6,7 +6,6 @@ body {
   font-family: "Mulish", serif;
   color: var(--text-primary);
   background: var(--background);
-  transition: all .2s linear;
 }
 
 .container,
@@ -53,9 +52,9 @@ body {
 }
 
 .btn-light {
-  background-color: var(--background);
+  background-color: transparent;
   color: var(--text-primary);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--text-primary);
   border-radius: var(--border-radius);
   box-sizing: border-box !important;
 
@@ -69,6 +68,10 @@ body {
 .btn-icon {
   width: 38px;
   height: 38px;
+}
+
+.btn-round {
+  border-radius: var(--border-radius);
 }
 
 /* links */
@@ -105,7 +108,7 @@ legend {
 
 .block {
   padding: 1.8em 2em;
-  background: var(--block);
+  background: var(--foreground);
   color: var(--text-dark-blue);
   border-radius: var(--border-radius-card);
   box-shadow: var(--bs-box-shadow-md);
@@ -126,4 +129,12 @@ legend {
     transform: translateY(-50%);
     opacity: 0.6;
   }
+}
+
+.dropdown-menu {
+  min-width: var(--dropdown-min-width);
+}
+
+#accessibility-menu {
+  border-radius: var(--border-radius-card) !important;
 }
