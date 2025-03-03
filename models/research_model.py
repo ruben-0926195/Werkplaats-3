@@ -302,14 +302,19 @@ class ResearchModel(Model):
 
     def update_research(self, data, research_id, id):
         title = data.get('title')
+        current_status = self.get_current_research_status(research_id)["status"]
+        status = "Gesloten" if data.get("status") == "Gesloten" else current_status
         available = data.get('available', 0)
         description = data.get('description')
         start_date = data.get('start_date')
         end_date = data.get('end_date')
+        research_type = data.get('research_type')
+        location = data.get('location')
         with_reward = data.get('with_reward')
         reward = data.get('reward')
-        current_status = self.get_current_research_status(research_id)["status"]
-        status = "Gesloten" if data.get("status") == "Gesloten" else current_status
+        age_min = data.get('age_min')
+        age_max = data.get('age_max')
+        disability = data.get('disability')
 
         query = """
         UPDATE onderzoeken
@@ -320,15 +325,20 @@ class ResearchModel(Model):
         beschrijving = ?, 
         begindatum = ?, 
         einddatum = ?,
+        onderzoek_type = ?,
+        locatie = ?,
         met_beloning = ?, 
-        beloning = ?, 
-        status = ?
+        beloning = ?,
+        leeftijd_doelgroep_van = ?,
+        leeftijd_doelgroep_tot = ?,
+        beperking = ?
         WHERE onderzoek_id = ?
         AND organisatie_id = ?;
         """
         return self.update(query,
                            title, status, available, description, start_date, end_date,
-                           with_reward, reward, status, research_id, id)
+                           research_type, location,with_reward, reward, age_min, age_max, disability,
+                           research_id, id)
     
     def get_current_research_status(self, research_id):
         query = """
