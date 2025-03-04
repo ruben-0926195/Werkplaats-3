@@ -244,8 +244,6 @@ class ResearchDetails {
         })
             .then(response => response.json())
             .then(data => {
-                this.renderErrorDataEdit();
-                return
                 if (data.success) {
                     console.log('Updated research data:', this.researchData);
                     this.fetchResearchData();
