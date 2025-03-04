@@ -23,9 +23,7 @@ def details_research(research_id):
 
 @organization.route("/nieuw")
 def new_research():
-    dm = DisabilityModel()
-    disabilities = dm.get_disabilities()
-    return render_template("organization/research_new.html", disabilities=disabilities)
+    return render_template("organization/research_new.html")
 
 # TODO: delete old update functionality code?
 @organization.route("/bewerk/<research_id>")

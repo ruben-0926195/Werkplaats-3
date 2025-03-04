@@ -36,11 +36,11 @@
                 <div class="mb-3">
                     <label class="form-label">Beschikbaar <span class="label-star-required">*</span></label>
                     <div class="custom-control custom-radio">
-                        <input class="custom-control-input" type="radio" name="available" id="available_yes" value="ja" {% if research.beschikbaar == 1 %}checked{% endif %} required>
+                        <input class="custom-control-input" type="radio" name="available" id="available_yes" value="1" {% if research.beschikbaar == 1 %}checked{% endif %} required>
                         <label class="custom-control-label" for="available_yes">Ja</label>
                     </div>
                     <div class="custom-control custom-radio">
-                        <input class="custom-control-input" type="radio" name="available" id="available_no" value="nee" {% if research.beschikbaar == 0 %}checked{% endif %} required>
+                        <input class="custom-control-input" type="radio" name="available" id="available_no" value="0" {% if research.beschikbaar == 0 %}checked{% endif %} required>
                         <label class="custom-control-label" for="available_no">Nee</label>
                     </div>
                     <div class="invalid-feedback">Selecteer beschikbaarheid.</div>
@@ -80,11 +80,11 @@
                 <div class="mb-3">
                     <label class="form-label">Met beloning <span class="label-star-required">*</span></label>
                     <div class="custom-control custom-radio">
-                        <input class="custom-control-input" type="radio" name="rewarded" id="rewarded_yes" value="ja" {% if research.met_beloning == 1 %}checked{% endif %} required>
+                        <input class="custom-control-input" type="radio" name="rewarded" id="rewarded_yes" value="1" {% if research.met_beloning == 1 %}checked{% endif %} required>
                         <label class="custom-control-label" for="rewarded_yes">Ja</label>
                     </div>
                     <div class="custom-control custom-radio">
-                        <input class="custom-control-input" type="radio" name="rewarded" id="rewarded_no" value="nee" {% if research.met_beloning == 0 %}checked{% endif %} required>
+                        <input class="custom-control-input" type="radio" name="rewarded" id="rewarded_no" value="0" {% if research.met_beloning == 0 %}checked{% endif %} required>
                         <label class="custom-control-label" for="rewarded_no">Nee</label>
                     </div>
                     <div class="invalid-feedback">Selecteer een optie.</div>

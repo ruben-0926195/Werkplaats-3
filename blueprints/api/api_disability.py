@@ -9,11 +9,6 @@ api_disability = Blueprint("api_disability", __name__)
 
 @api_disability.route("/", methods=["GET"])
 def get_all_disabilities():
-    payload = get_jwt()
-    role = payload.get("role")
-
-    # if role != "admin" or role != "organisatie":
-    #     abort(401, description="U kunt geen overzicht krijgen van alle beperkingen")
     try:
         dm = DisabilityModel()
         result = dm.get_disabilities()
