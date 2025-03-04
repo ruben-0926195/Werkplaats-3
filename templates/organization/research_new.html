@@ -140,9 +140,15 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="disability" class="form-label">Beperking(en)</label>
-                                <textarea id="disability" name="disability" class="form-control" rows="3"></textarea>
+                                <label for="disability" class="form-label">Beperking</label>
+                                <select id="disability" name="disability" class="form-control">
+                                    <option value="">Selecteer een beperking</option>
+                                    {% for disability in disabilities %}
+                                        <option value="{{ disability['beperking_naam'] }}">{{ disability['beperking_naam'] }}</option>
+                                    {% endfor %}
+                                </select>
                             </div>
+
 
                         </div>
                     </fieldset>

@@ -262,7 +262,6 @@ class ResearchModel(Model):
     def create_research(self, **kwargs):
         data = kwargs.get('data', {})
         id = kwargs.get('id')
-        print(data)
         title = data.get('title')
         available = data.get('available', 0)
         description = data.get('description')
