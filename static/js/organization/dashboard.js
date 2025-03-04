@@ -1,9 +1,3 @@
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(';').shift();
-}
-
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelector('tbody').addEventListener('click', function (event) {
         const target = event.target;
@@ -22,8 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
             fetch(`/api/researches/${id}`, {
                 method: "DELETE",
                 headers: {
-                    "Content-Type": "application/json",
-                    'X-CSRF-TOKEN': getCookie('csrf_access_token')
+                    "Content-Type": "application/json"
                 },
             })
                 .then(response => {

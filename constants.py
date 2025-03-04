@@ -39,7 +39,8 @@ PROTECTED_API_ROUTES = {
     "api_research.join_research",
     "api_research.create_research",
     "api_research.update_research",
-    "api_research.delete_research"
+    "api_research.delete_research",
+    "api_disability.get_all_disabilities"
 }
 
 PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES

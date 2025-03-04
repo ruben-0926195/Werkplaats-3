@@ -5,11 +5,13 @@ class ResearchDetails {
         this.sections = {
             research: document.querySelector('#research-info'),
         };
+        this.disabilityData = null
         this.init();
     }
 
     init() {
         this.fetchResearchData();
+        this.fetchDisabilityData();
 
         document.getElementById('edit-button').addEventListener('click', (e) => {
             e.preventDefault();
@@ -52,6 +54,24 @@ class ResearchDetails {
             .catch(error => {
                 console.error('Error fetching data:', error);
                 this.renderErrorData();
+            });
+    }
+
+    fetchDisabilityData() {
+        fetch(`/api/disabilities/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.redirect) {
+                    window.location.href = data.redirect;
+                }
+
+                if (data.success && data.data) {
+                    this.disabilityData = data.data
+                    console.log(this.disabilityData)
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
             });
     }
 
@@ -110,11 +130,11 @@ class ResearchDetails {
                         <div>
                             <label class="form-label">Beschikbaar <span class="label-star-required">*</span></label>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="available" id="available_yes" value="ja" ${this.researchData?.beschikbaar === true ? 'checked' : ''} required>
+                                <input class="form-check-input" type="radio" name="available" id="available_yes" value="ja" ${this.researchData?.beschikbaar == true ? 'checked' : ''} required>
                                 <label class="form-check-label" for="available_yes">Ja</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="available" id="available_no" value="nee" ${this.researchData?.beschikbaar === false ? 'checked' : ''} required>
+                                <input class="form-check-input" type="radio" name="available" id="available_no" value="nee" ${this.researchData?.beschikbaar == false ? 'checked' : ''} required>
                                 <label class="form-check-label" for="available_no">Nee</label>
                             </div>
                         </div>
@@ -159,11 +179,11 @@ class ResearchDetails {
                         <div>
                             <label class="form-label">Met beloning <span class="label-star-required">*</span></label>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="rewarded" id="rewarded_yes" value="ja" ${this.researchData?.met_beloning === true ? 'checked' : ''} required>
+                                <input class="form-check-input" type="radio" name="rewarded" id="rewarded_yes" value="ja" ${this.researchData?.met_beloning == true ? 'checked' : ''} required>
                                 <label class="form-check-label" for="rewarded_yes">Ja</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="rewarded" id="rewarded_no" value="nee" ${this.researchData?.met_beloning === false ? 'checked' : ''} required>
+                                <input class="form-check-input" type="radio" name="rewarded" id="rewarded_no" value="nee" ${this.researchData?.met_beloning == false ? 'checked' : ''} required>
                                 <label class="form-check-label" for="rewarded_no">Nee</label>
                             </div>
                         </div>
@@ -190,10 +210,18 @@ class ResearchDetails {
                                 <input id="age-max" type="number" name="age_max" class="form-control" value="${this.researchData?.leeftijd_doelgroep_tot || ''}" required>
                             </div>
                         </div>
-
+                                        
                         <div class="mb-3">
-                            <label for="disability" class="form-label">Beperking(en)</label>
-                            <textarea id="disability" name="disability" class="form-control" rows="3">${this.researchData?.beperking || ''}</textarea>
+                            <label for="disability" class="form-label">Beperking</label>
+                            <select id="disability" name="disability" class="form-control">
+                                <option value="">Selecteer een beperking</option>
+                                    ${this.disabilityData?.map(disability => `
+                                <option value="${disability.beperking_naam}" 
+                                    ${this.researchData?.beperking == disability.beperking_naam ? 'selected' : ''}>
+                                    ${disability.beperking_naam}
+                                </option>
+                                `).join('')}
+                            </select>
                         </div>
 
                     </div>
@@ -244,8 +272,6 @@ class ResearchDetails {
         })
             .then(response => response.json())
             .then(data => {
-                this.renderErrorDataEdit();
-                return
                 if (data.success) {
                     console.log('Updated research data:', this.researchData);
                     this.fetchResearchData();

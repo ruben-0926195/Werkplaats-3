@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, abort
+from flask import Blueprint, render_template
 from models.research_model import ResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
@@ -22,15 +22,3 @@ def details_research(research_id):
 @organization.route("/nieuw")
 def new_research():
     return render_template("organization/research_new.html")
-
-@organization.route("/bewerk/<research_id>")
-def update_research(research_id):
-    user_email = get_jwt_identity()
-    payload = get_jwt()
-    role = payload.get("role")
-    rm = ResearchModel()
-    research = rm.get_research(research_id=research_id, user_email=user_email, role=role)
-    if not research:
-        return ":)"
-
-    return render_template("organization/research_update.html", research=research)
