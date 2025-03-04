@@ -22,16 +22,3 @@ def details_research(research_id):
 @organization.route("/nieuw")
 def new_research():
     return render_template("organization/research_new.html")
-
-# TODO: delete old update functionality code?
-@organization.route("/bewerk/<research_id>")
-def update_research(research_id):
-    user_email = get_jwt_identity()
-    payload = get_jwt()
-    role = payload.get("role")
-    rm = ResearchModel()
-    research = rm.get_research(research_id=research_id, user_email=user_email, role=role)
-    if not research:
-        return ":)"
-
-    return render_template("organization/research_update.html", research=research)
