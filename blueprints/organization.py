@@ -1,6 +1,4 @@
-from flask import Blueprint, render_template, abort
-
-from models.disability_model import DisabilityModel
+from flask import Blueprint, render_template
 from models.research_model import ResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
