@@ -17,6 +17,7 @@ def get_all_research():
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
     hide_joined = request.args.get("verberg_aangemeld", "false").lower() == "true"
+    hide_available = request.args.get("verberg_beschikbaar", "false").lower() == "true"
 
     page = int(request.args.get("pagina", 1))
     records = int(request.args.get("aantal", 10))
@@ -30,6 +31,7 @@ def get_all_research():
                                      sort_by=sort_by,
                                      order=order,
                                      hide_joined=hide_joined,
+                                     hide_available=hide_available,
                                      offset=offset,
                                      limit=records)
 

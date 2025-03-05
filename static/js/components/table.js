@@ -4,7 +4,6 @@
 
 class Table {
     constructor(tableSection) {
-        // this.tableSection = tableSection;
         this.table = tableSection.querySelector('table');
         this.tableHeader = tableSection.querySelector('thead');
         this.tableBody = tableSection.querySelector('tbody');
@@ -82,29 +81,28 @@ class Table {
         }).join('');
     }
 
-   renderActionButtons(row) {
-    return this.actions.map(action => {
-        if (action.role === 'button') {
-            return `
-                <button 
-                    class="btn ${action.class} action-btn" 
-                    data-action="${action.label}" 
-                    data-id="${row[action.key]}">
-                    <i class="${action.icon}"></i> ${action.label}
-                </button>
-            `;
-        } else if (action.role === 'link') {
-            return `
-                <a 
-                    href="/${this.linkEndpoint}/${row[action.key]}" 
-                    class="btn ${action.class} action-btn">
-                    <i class="${action.icon}"></i> ${action.label}
-                </a>
-            `;
-        }
-    }).join('');
-}
-
+    renderActionButtons(row) {
+        return this.actions.map(action => {
+            if (action.role === 'button') {
+                return `
+                    <button 
+                        class="btn ${action.class} action-btn" 
+                        data-action="${action.label}" 
+                        data-id="${row[action.key]}">
+                        <i class="${action.icon}"></i> ${action.label}
+                    </button>
+                `;
+            } else if (action.role === 'link') {
+                return `
+                    <a 
+                        href="/${this.linkEndpoint}/${row[action.key]}" 
+                        class="btn ${action.class} action-btn">
+                        <i class="${action.icon}"></i> ${action.label}
+                    </a>
+                `;
+            }
+        }).join('');
+    }
 
     renderEmptyTable() {
         this.tableBody.innerHTML = `
@@ -186,9 +184,9 @@ class Table {
     }
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-    const tableSections = document.querySelectorAll('.table-section');
-    tableSections.forEach(tableSection => {
+document.addEventListener('DOMContentLoaded', () => {
+    const tableSection = document.querySelector('.table-section');
+    if (tableSection) {
         new Table(tableSection);
-    });
+    }
 });

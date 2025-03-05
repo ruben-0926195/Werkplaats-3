@@ -10,6 +10,7 @@ class ResearchModel(Model):
         sort_by = kwargs.get("sort_by")
         order = kwargs.get("order")
         hide_joined = kwargs.get("hide_joined")
+        hide_available = kwargs.get("hide_available")
         offset = kwargs.get("offset", 0)
         limit = kwargs.get("limit", 10)
         args = None
@@ -103,6 +104,9 @@ class ResearchModel(Model):
             if hide_joined:
                 query += " AND go.onderzoek_id IS NULL"
 
+            if hide_available:
+                query += " AND go.onderzoek_id IS NOT NULL"
+
             if search_term:
                 query += """
                  AND (
@@ -129,6 +133,7 @@ class ResearchModel(Model):
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
         hide_joined = kwargs.get("hide_joined")
+        hide_available = kwargs.get("hide_available")
 
         query = None
         args = None
@@ -204,6 +209,9 @@ class ResearchModel(Model):
             if hide_joined:
                 query += " AND go.onderzoek_id IS NULL"
 
+            if hide_available:
+                query += " AND go.onderzoek_id IS NOT NULL"
+                
             if search_term:
                 query += """
                 AND (
