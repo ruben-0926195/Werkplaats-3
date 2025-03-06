@@ -1,5 +1,4 @@
-import { setFieldValue } from '../util/utils.js';
-
+import { setFieldValue, showToast } from '../util/utils.js';
 class UserProfile {
     constructor(profileContainer) {
         this.profileContainer = profileContainer;
@@ -33,6 +32,7 @@ class UserProfile {
                     this.renderErrorData();
             })
             .catch(error => {
+                showToast('danger', 'Er is iets misgegaan bij het ophalen van de gegevens');
                 console.error('Error fetching data:', error);
                 this.renderErrorData();
             });
@@ -103,10 +103,15 @@ class UserProfile {
                     return response.json();
             })
             .then(data => {
-                if (data.success)
-                    window.location.href = data.redirect;
+                if (data.success) {
+                    showToast('success', `${data.message}`, 5000);
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 5000);
+                }
             })
             .catch(error => {
+                showToast('danger', 'Er is iets misgegaan bij het opslaan van de gegevens');
                 console.error('Error:', error);
             });
     }

@@ -61,7 +61,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    console.log('TEST', data);
                     showToast('success', `${data.message}`);
                 }
             })
@@ -74,7 +73,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // handle filter submit
     function filterHandler(filter) {
         filter.preventDefault();
-        console.log('TEST', filter);
     }
 
     document.querySelectorAll('.filter-btn').forEach(button => {
