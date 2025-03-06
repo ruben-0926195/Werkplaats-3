@@ -238,8 +238,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                document.querySelector('.title.active')?.setAttribute('aria-selected', 'false');
                 document.querySelector('.title.active')?.classList.remove('active');
                 title.classList.add('active');
+                title.setAttribute('aria-selected', 'true');
                 
                 // Update table headers
                 tableInstance.tableHeader.innerHTML = '';

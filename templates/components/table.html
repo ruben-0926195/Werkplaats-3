@@ -33,14 +33,14 @@
     >
 
         <div class="block d-flex flex-column gap-2">
-            <div class="d-flex align-items-center gap-3">
-            {% for title in titles %}
-                {% if title == active_title %}
-                    <h2 class="fs-3 fw-bold title user-select-none active" tabindex="0">{{ title }}</h2>
-                {% else %}
-                    <h2 class="fs-3 fw-bold title user-select-none" tabindex="0">{{ title }}</h2>
-                {% endif%}
-            {% endfor%}
+            <div class="d-flex align-items-center gap-3" role="tablist">
+                {% for title in titles %}
+                    {% if title == active_title %}
+                        <h2 class="fs-3 fw-bold title user-select-none active" tabindex="0" role="tab" aria-selected="true" aria-controls="table-{{ id[active_title] }}">{{ title }}</h2>
+                    {% else %}
+                        <h2 class="fs-3 fw-bold title user-select-none" tabindex="0" role="tab" aria-selected="false" aria-controls="table-{{ id[active_title] }}">{{ title }}</h2>
+                    {% endif %}
+                {% endfor %}
             </div>
             
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
