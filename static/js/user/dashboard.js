@@ -60,7 +60,6 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 const row = target.closest('tr');
                 if (data.success && row) {
-                    console.log(row)
                     row.remove();
                     alert('U heeft zich succesvol uitgeschreven voor dit onderzoek');
                 }

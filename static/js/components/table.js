@@ -52,9 +52,17 @@ class Table {
         this.addPaginationControls();
 
         setInterval(() => {
+            const tbody = document.querySelector('tbody');
+            if (tbody && tbody.innerHTML.trim() === "") {
+                this.renderEmptyTable();
+            }
+        }, 250);
+
+        setInterval(() => {
             this.fetchData();
         }, this.delay);
     }
+
 
     fetchData() {
         const searchTermEncoded = encodeURIComponent(this.searchValue);
