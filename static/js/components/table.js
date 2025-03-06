@@ -259,8 +259,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.params = tableInstance.allParams[title.innerHTML]
                 // Placeholder
                 tableInstance.placeholder = tableInstance.allPlaceholders[title.innerHTML]
+                // Search
+                const searchInput = document.querySelector('.search-input');
+                if (searchInput) {
+                    searchInput.placeholder = `Zoek ${tableInstance.allPlaceholders[title.innerHTML]}...`;
+                    searchInput.id = `search-input-${tableInstance.allIds[title.innerHTML]}`;
+                }
                 
                 tableInstance.fetchData();
+            });
+
+            title.addEventListener('keydown', (event) => {
+                if (event.key === "Enter") {
+                    title.click();
+                }
             });
         });
     }

@@ -36,9 +36,9 @@
             <div class="d-flex align-items-center gap-3">
             {% for title in titles %}
                 {% if title == active_title %}
-                    <h2 class="fs-3 fw-bold title user-select-none active">{{ title }}</h2>
+                    <h2 class="fs-3 fw-bold title user-select-none active" tabindex="0">{{ title }}</h2>
                 {% else %}
-                    <h2 class="fs-3 fw-bold title user-select-none">{{ title }}</h2>
+                    <h2 class="fs-3 fw-bold title user-select-none" tabindex="0">{{ title }}</h2>
                 {% endif%}
             {% endfor%}
             </div>
