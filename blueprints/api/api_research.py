@@ -50,7 +50,10 @@ def get_all_research():
                 "current_page": page,
                 "total_pages": total_pages
             }, 200
-        abort(404, description="Onderzoeken niet gevonden")
+        return {
+            "success": False,
+            "message": "Onderzoeken niet gevonden"
+        }, 200
     except HTTPException as e:
         raise e     
     except Exception as e:

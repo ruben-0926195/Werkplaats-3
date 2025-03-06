@@ -27,7 +27,10 @@ def get_all_user():
                 "data": result,
                 "message": "Gebruikers gevonden"
             }, 200
-        abort(404, description="Gebruikers niet gevonden")
+        return {
+            "success": False,
+            "message": "Gebruikers niet gevonden"
+        }, 200
     except HTTPException as e:
         raise e
     except Exception as e:

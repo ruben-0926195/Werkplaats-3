@@ -28,7 +28,10 @@ def get_all_organization():
                 "data": result,
                 "message": "Organisaties gevonden"
             }, 200
-        abort(404, description="Organisaties niet gevonden") 
+        return {
+            "success": False,
+            "message": "Organisaties niet gevonden"
+        }, 200 
     except HTTPException as e:
         raise e
     except Exception as e:
