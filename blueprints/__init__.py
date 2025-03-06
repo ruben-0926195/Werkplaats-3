@@ -5,6 +5,7 @@ from blueprints.api.api_user import api_user
 from blueprints.admin import admin
 from blueprints.organization import organization
 from blueprints.user import user
+from blueprints.research import research
 from blueprints.auth import authorization
 from blueprints.components import components
 
@@ -16,5 +17,6 @@ def register_blueprints(app):
     app.register_blueprint(admin, url_prefix="/admin")
     app.register_blueprint(organization, url_prefix="/organisatie")
     app.register_blueprint(user, url_prefix="/gebruiker")
+    app.register_blueprint(research, url_prefix="/onderzoek")
     app.register_blueprint(components, url_prefix="/components")
     app.register_blueprint(authorization)

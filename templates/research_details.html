@@ -12,10 +12,12 @@
         <div class="block d-flex flex-column gap-4">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <h2 class="fs-3 fw-bold mb-0">Onderzoek</h2>
-                <a href="#" id="edit-button" class="btn btn-sm btn-secondary fw-bold"
-                   aria-label="Wijzig onderzoek gegevens">
-                    <i class="fa-solid fa-pen-to-square"></i> Bewerken
-                </a>
+                {% if role == "organisatie"%}
+                    <a href="#" id="edit-button" class="btn btn-sm btn-secondary fw-bold"
+                    aria-label="Wijzig onderzoek gegevens">
+                        <i class="fa-solid fa-pen-to-square"></i> Bewerken
+                    </a>
+                {% endif %}
             </div>
             <div class="tabs-wrapper d-flex flex-wrap gap-4">
                 <aside class="d-flex flex-column flex-grow-1 flex-sm-grow-0 gap-2 me-md-5 mb-4" role="tablist"
@@ -37,7 +39,7 @@
             </div>
         </div>
     </section>
-    {% include "components/footer.html" %}
+    <!-- {% include "components/footer.html" %} -->
     <script src="/static/js/components/vertical_tabs.js"></script>
-    <script src="/static/js/organization/details.js"></script>
+    <script src="/static/js/research_details.js"></script>
 {% endblock %}
