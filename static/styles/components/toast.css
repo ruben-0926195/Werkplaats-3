@@ -1,119 +1,59 @@
 /* Styling somewhat based on React Toastify https://fkhadra.github.io/react-toastify/introduction/ */
 
 .toast-container {
-    max-width: 350px;
-    word-break: break-word;
-    word-wrap: break-word;
-  }
+  max-width: 450px;
+}
 
-  .toast {
-    position: relative;
-    border-radius: 10px;
-    padding: 12px 18px;
-    box-shadow: var(--bs-box-shadow-lg);
-    display: flex;
-    align-items: center;
-    animation: toast-fade-in 0.3s forwards;
-    background: var(--foreground);
-    border: none;
-    overflow: hidden;
-  }
+.toast {
+  position: relative;
+  display: flex;
+  border-radius: var(--border-radius-card);
+  box-shadow: var(--bs-box-shadow-lg);
+  align-items: center;
+  animation: toast-fade-in 0.3s forwards;
+  background: var(--foreground);
+  overflow: hidden;
+  transition: .3s all ease;
+}
 
-  .toast:not(.show) {
-    display: block;
-    animation: 1s toast-fade-out-up cubic-bezier(.215, .61, .355, 1) forwards;
-  }
+.toast:not(.show) {
+  display: block;
+  animation: 1s toast-fade-out-down cubic-bezier(.215, .61, .355, 1) forwards;
+}
 
-  .toast-body {
-    max-height: 150px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
+.progress-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 5px;
+  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+  animation: progress-bar linear forwards;
+}
 
-  .toast-icon {
-    margin-right: 10px;
-  }
+.toast-text {
+  color: var(--text-dark-blue);
+}
 
-  .btn-close {
-    margin-left: 10px;
-    font-size: 12px;
-    flex-shrink: 0;
+.toast-success {
+  color: var(--tertiary);
+  .progress-bar {
+      background: var(--tertiary);
   }
+}
+
+.toast-info {
+  color: var(--primary);
 
   .progress-bar {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 5px;
-    border-radius: 10px;
-    animation: progress-bar linear forwards;
+    background: var(--primary);
   }
+}
 
-  /* Succes toast */
-  .toast-success {
-    /* color: var(--green); */
-  }
-  .toast-success .toast-text {
-    /* color: var(--dark_green); */
-  }
-  .toast-success .progress-bar {
-    background: var(--tertiary);
-  }
+.toast-danger {
+  color: var(--bs-danger);
 
-  /* Info toast */
-  .toast-info {
-    color: var(--blue);
+  .progress-bar {
+    background: var(--bs-danger);
   }
-
-  .toast-info .toast-text {
-    /* color: var(--dark_blue); */
-  }
-
-  .toast-info .progress-bar {
-    background: var(--tertiary);
-  }
-
-  /* Danger toast */
-  .toast-danger {
-    color: rgb(191, 0, 0);
-  }
-
-  .toast-danger .toast-text {
-    /* color: var(--all_red); */
-  }
-
-  .toast-danger .progress-bar {
-    background: rgb(191, 0, 0);
-  }
-
-  /* Animations */
-  @keyframes toast-fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes toast-fade-out-up {
-    from {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    to {
-      transform: translateY(-125px);
-      display: none;
-      opacity: 0;
-    }
-  }
-
-  @keyframes progress-bar {
-    from {
-      width: 100%;
-    }
-    to {
-      width: 0;
-    }
 }

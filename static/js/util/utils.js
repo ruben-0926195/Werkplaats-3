@@ -39,7 +39,8 @@ function setCookie(name, value, days=31) {
     document.cookie = name + '=' + value + '; path=/' + expires;
 }
 
-function showToast(type, message, delay=8000) {
+// show a toast notification
+function showToast(type='info', message, delay=10000) {
     const toastContainer = document.querySelector('.toast-container');
     const icons = {
         info: 'fa-circle-info',
@@ -47,21 +48,18 @@ function showToast(type, message, delay=8000) {
         success: 'fa-circle-check'
     };
 
-    toastContainer.innerHTML = `
-        <div class="toast toast-${type} show mt-2" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-dismiss data-bs-delay="${delay}">
-            <div class="w-100 d-flex justify-content-between align-items-center">
-                <div class="toast-body d-flex align-items-center">
-                    <i class="toast-icon fa-solid ${icons[type]}" aria-hidden="true"></i>
-                    <p class="toast-text m-0">${message}</p>
-                </div>
-                <button type="button" class="toastify-close-button btn-close ms-2 me-0" data-bs-dismiss="toast" aria-label="Verberg notificatie" title="Verberg notificatie"></button>
+    toastContainer.innerHTML += `
+        <div class="toast toast-${type} py-1 px-1 py-sm-3 px-sm-2 mt-2" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="${delay}">
+            <div class="toast-body d-flex align-items-center gap-2 gap-sm-3">
+                <i class="toast-icon fa-solid ${icons[type]} fs-5" aria-hidden="true"></i>
+                <p class="toast-text m-0" tabindex="1">${message}</p>
             </div>
-            <div class="progress-bar" style="animation-duration: ${delay}ms;" aria-hidden="true"></div>
+            <div class="progress-bar" style="animation-duration: ${delay}ms;"></div>
         </div>
     `;
 
-    // shows up as error in pycharm (doesn't realize bootstrap is loaded but it's valid and working code) (https://getbootstrap.com/docs/5.0/components/toasts/)
-    const bsToast = new bootstrap.Toast(toastContainer.lastElementChild);
+    const toast = toastContainer.lastElementChild;
+    const bsToast = new bootstrap.Toast(toast);
     bsToast.show();
 }
 

@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
     }));
-    
+
     // handle user research join
     function handleJoinResearch(target, id) {
         fetch(`/api/researches/${id}/join`, {
@@ -40,10 +40,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    showToast('success', 'U bent succesvol ingeschreven voor dit onderzoek');
+                    showToast('success', `${data.message}`);
                 }
             })
             .catch(error => {
+                showToast('error', 'Er is iets fout gegaan bij het inschrijven');
                 console.error('Fetch error:', error);
             });
     }
@@ -60,10 +61,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    showToast('success', 'U bent succesvol uitgeschreven voor dit onderzoek');
+                    console.log('TEST', data);
+                    showToast('success', `${data.message}`);
                 }
             })
             .catch(error => {
+                showToast('error', 'Er is iets fout gegaan bij het uitschrijven');
                 console.error('Fetch error:', error);
             });
     }
