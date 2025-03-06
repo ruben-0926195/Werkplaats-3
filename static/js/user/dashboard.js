@@ -1,5 +1,4 @@
-// TODO:
-// - link buttons to right page or actions or modal? TBD
+import { showToast } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('tbody').forEach(tbody =>
@@ -41,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    alert('U bent succesvol ingeschreven voor dit onderzoek');
+                    showToast('success', 'U bent succesvol ingeschreven voor dit onderzoek');
                 }
             })
             .catch(error => {
@@ -61,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    alert('U heeft zich succesvol uitgeschreven voor dit onderzoek');
+                    showToast('success', 'U bent succesvol uitgeschreven voor dit onderzoek');
                 }
             })
             .catch(error => {
