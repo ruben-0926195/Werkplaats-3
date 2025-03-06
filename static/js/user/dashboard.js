@@ -20,6 +20,12 @@ document.addEventListener('DOMContentLoaded', function () {
             target.disabled = true;
             handleJoinResearch(target, id); 
         }
+
+        if (action === 'Uitschrijven') {
+            target.disabled = true;
+            handleWithdrawFromResearch(target, id); 
+        }
+
     }));
     
     // handle user research join
@@ -36,6 +42,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.success && row) {
                     row.remove();
                     alert('U bent succesvol ingeschreven voor dit onderzoek');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+            });
+    }
+
+    function handleWithdrawFromResearch(target, id) {
+        fetch(`/api/researches/${id}/withdraw`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+            .then(response => response.json())
+            .then(data => {
+                const row = target.closest('tr');
+                if (data.success && row) {
+                    row.remove();
+                    alert('U heeft zich succesvol uitgeschreven voor dit onderzoek');
                 }
             })
             .catch(error => {
