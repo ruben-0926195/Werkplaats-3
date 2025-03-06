@@ -18,6 +18,13 @@ class Table {
         this.columnKeys = this.getColumnKeys();
         this.colSpan = this.columnKeys.length + (this.actions.length || 0);
 
+        this.allIds = JSON.parse(tableSection.dataset.allIds || '[]');
+        this.allPlaceholders = JSON.parse(tableSection.dataset.allPlaceholders || '[]');
+        this.allParams = JSON.parse(tableSection.dataset.allParams || '[]');
+        this.allHeaders = JSON.parse(tableSection.dataset.allHeaders || '[]');
+        this.allActions = JSON.parse(tableSection.dataset.allActions || '[]');
+        this.allLinks = JSON.parse(tableSection.dataset.allLinks || '[]');
+
         this.searchValue = this?.searchInput?.value || '';
         this.currentColumn = '';
         this.currentOrder = '';
@@ -182,11 +189,71 @@ class Table {
         prevButton.disabled = this.page <= 1;
         nextButton.disabled = this.page >= this.totalPages;
     }
+
+    updateTableHeaders(headers) {
+        let theadContent = `<tr class="text-uppercase" aria-live="polite">`;
+
+        headers.forEach(header => {
+            if (header.sortable) {
+                theadContent += `
+                    <th scope="col" class="p-3 text-muted text-nowrap sortable" tabindex="0"
+                        aria-label="Sorteer op ${header.label}" aria-sort="none" data-order="none"
+                        data-column="${header.key}">
+                        ${header.label}
+                        <i class="fa-solid fa-sort-up ps-2 d-none"></i>
+                        <i class="fa-solid fa-sort-down ps-2 d-none"></i>
+                        <i class="fa-solid fa-sort ps-2 d-none"></i>
+                    </th>
+                `;
+            } else {
+                theadContent += `
+                    <th scope="col" class="p-3 text-muted text-nowrap" data-column="${header.key}">
+                        ${header.label}
+                    </th>
+                `;
+            }
+        });
+
+        theadContent += `</tr>`;
+        return theadContent;
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     const tableSection = document.querySelector('.table-section');
     if (tableSection) {
-        new Table(tableSection);
+        const tableInstance = new Table(tableSection);
+
+        document.querySelectorAll('.title').forEach(title => {
+            title.addEventListener('click', () => {
+                if (title.classList.contains('active')) {
+                    return;
+                }
+
+                document.querySelector('.title.active')?.classList.remove('active');
+                title.classList.add('active');
+                
+                // Update table headers
+                tableInstance.tableHeader.innerHTML = '';
+                newHeaders = tableInstance.allHeaders[title.innerHTML]
+                tableInstance.tableHeader.innerHTML = tableInstance.updateTableHeaders(newHeaders);
+
+                // Update instance values
+                // Columnkeys
+                tableInstance.columnKeys = tableInstance.getColumnKeys();
+                // Actions
+                tableInstance.actions = tableInstance.allActions[title.innerHTML]
+                // Columnspan
+                tableInstance.colSpan = tableInstance.columnKeys.length + (tableInstance.actions.length || 0);
+                // Link
+                tableInstance.linkEndpoint = tableInstance.allLinks[title.innerHTML]
+                // Params
+                tableInstance.params = tableInstance.allParams[title.innerHTML]
+                // Placeholder
+                tableInstance.placeholder = tableInstance.allPlaceholders[title.innerHTML]
+                
+                tableInstance.fetchData();
+            });
+        });
     }
 });

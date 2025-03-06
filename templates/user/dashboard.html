@@ -43,8 +43,9 @@
         "Aanmeldingen": [
           {'key': 'titel', 'label': 'Titel', 'sortable': True},
           {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
-          {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
           {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
+          {'key': 'einddatum', 'label': 'Einddatum', 'sortable': True},
+          {'key': 'status', 'label': 'Status', 'sortable': True}
         ]
       },
       actions= {
@@ -56,6 +57,10 @@
           {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
           {'key': 'onderzoek_id', 'label': 'Uitschrijven', 'icon': 'fa-solid fa-user-times', 'class': 'btn-light text-nowrap', 'role': 'button'}
         ]
+      },
+      links= {
+        "Onderzoeken": "onderzoeken",
+        "Aanmeldingen": "onderzoeken"
       }
     ) }}
   </main>

@@ -1,3 +1,12 @@
+h2 {
+  color: var(--text-muted) !important;
+  cursor: pointer;
+}
+
+h2.active {
+  color: inherit !important;
+  text-decoration: underline !important;
+}
 .table-wrapper {
   position: relative;
   overflow-x: auto;

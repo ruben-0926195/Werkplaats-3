@@ -171,7 +171,7 @@ def join_research(research_id):
 
     try:
         urm = UserResearchModel()
-        response = urm.create_user_research(id, research_id)
+        response = urm.create_user_research(research_id, id)
         if response:
             if response == "already_joined":
                 return {
@@ -183,6 +183,30 @@ def join_research(research_id):
                 "success": True,
                 "message": "Aangemeld voor onderzoek"
             }, 201
+        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        print(e)
+        abort(500)
+        
+@api_research.route("/<research_id>/withdraw", methods=["DELETE"])
+def withdraw_from_research(research_id):
+    id = get_jwt_identity()
+    payload = get_jwt()
+    role = payload.get("role")
+
+    if role != "ervaringsdeskundige":
+        abort(405)
+
+    try:
+        urm = UserResearchModel()
+        response = urm.delete_user_research(research_id, id)
+        if response:
+            return {
+                "success": True,
+                "message": "Afgemeld voor onderzoek"
+            }, 200
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
