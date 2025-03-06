@@ -13,7 +13,10 @@ class ResearchDetails {
         this.fetchResearchData();
         this.fetchDisabilityData();
 
-        document.getElementById('edit-button').addEventListener('click', (e) => {
+        const editButton = document.querySelector('#edit-button');
+        if (!editButton) return;
+
+        editButton.addEventListener('click', (e) => {
             e.preventDefault();
             this.toggleEdit();
         });
