@@ -12,9 +12,8 @@ USER_ROUTES = {
 
 ORGANIZATION_ROUTES = {
     "organization.dashboard",
-    "organization.details_research",
     "organization.new_research",
-    "organization.update_research",
+    "organization.update_research"
 }
 
 ADMIN_ROUTES = {
@@ -44,4 +43,4 @@ PROTECTED_API_ROUTES = {
     "api_disability.get_all_disabilities"
 }
 
-PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES
+PROTECTED_ROUTES = {"onderzoek.research_details"} | USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES

@@ -5,36 +5,49 @@
 {% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-    <main>
+  <main>
      {% include "components/navbar.html" %}
 
         {{ table(
-      title="Onderzoeken",
-      id="onderzoeken",
-      placeholder="onderzoeken",
+      titles=["Onderzoeken"],
+      active_title="Onderzoeken",
+      id={
+        "Onderzoeken": "onderzoeken"
+      },
+      placeholder={
+        "Onderzoeken": "onderzoeken"
+      },
       endpoint="researches",
-      link="organisatie/onderzoek",
-      params="",
-      delay=5000,
+      params={
+        "Onderzoeken":""
+      },
+      delay=30000,
       has_search=True,
       has_filters=True,
       has_pagination=True,
       has_create=True,
-      headers=[
-        {'key': 'titel', 'label': 'Titel', 'sortable': True},
-        {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
-        {'key': 'beloning', 'label': 'Beloning', 'sortable': False},
-        {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
-        {'key': 'einddatum', 'label': 'Einddatum', 'sortable': True},
-      ],
-      actions=[
+      headers={
+        "Onderzoeken": [
+          {'key': 'titel', 'label': 'Titel', 'sortable': True},
+          {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
+          {'key': 'begindatum', 'label': 'Startdatum', 'sortable': True},
+          {'key': 'einddatum', 'label': 'Einddatum', 'sortable': True},
+          {'key': 'status', 'label': 'Status', 'sortable': True}
+        ]
+      },
+      actions= {
+        "Onderzoeken": [
         {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
         {'key': 'onderzoek_id', 'label': 'Verwijderen', 'icon': 'fa-solid fa-trash', 'class': 'btn-light text-nowrap delete-btn', 'role': 'button'}
-      ]) }}
-    </main>
-    {% include "components/footer.html" %}
+        ]
+      },
+      links= {
+        "Onderzoeken": "onderzoek"
+      }
+    ) }}
+  </main>
+  <!-- {% include "components/footer.html" %} -->
 
-
-    <script src="/static/js/components/table.js"></script>
-    <script src="/static/js/organization/dashboard.js"></script>
+  <script src="/static/js/components/table.js"></script>
+  <script src="/static/js/organization/dashboard.js"></script>
 {% endblock %}

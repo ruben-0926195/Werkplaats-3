@@ -29,7 +29,7 @@ class ResearchDetails {
             "Begindatum": research.begindatum,
             "Einddatum": research.einddatum,
             "Onderzoekstype": research.onderzoek_type,
-            "Locatie": research.locatie,
+            "Locatie": research.locatie || 'Geen opgegeven',
             "Met Beloning": research.met_beloning ? 'Ja' : 'Nee',
             "Beloning": research.beloning || 'Geen opgegeven',
             "Leeftijd Doelgroep": `${research.leeftijd_doelgroep_van} - ${research.leeftijd_doelgroep_tot} jaar`,

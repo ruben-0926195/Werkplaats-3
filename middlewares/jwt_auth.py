@@ -15,6 +15,9 @@ def check_jwt_authentication():
             if not role:
                 abort(403)
                 
+            if request.endpoint == "onderzoek.research_details":
+                return
+            
             if request.endpoint not in PROTECTED_API_ROUTES:
                 if role == "admin":
                     return
