@@ -1,5 +1,4 @@
-// TODO:
-// - link buttons to right page or actions or modal? TBD
+import { showToast } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('tbody').forEach(tbody =>
@@ -27,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
     }));
-    
+
     // handle user research join
     function handleJoinResearch(target, id) {
         fetch(`/api/researches/${id}/join`, {
@@ -41,10 +40,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    alert('U bent succesvol ingeschreven voor dit onderzoek');
+                    showToast('success', `${data.message}`);
                 }
             })
             .catch(error => {
+                showToast('error', 'Er is iets fout gegaan bij het inschrijven');
                 console.error('Fetch error:', error);
             });
     }
@@ -61,10 +61,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    alert('U heeft zich succesvol uitgeschreven voor dit onderzoek');
+                    showToast('success', `${data.message}`);
                 }
             })
             .catch(error => {
+                showToast('error', 'Er is iets fout gegaan bij het uitschrijven');
                 console.error('Fetch error:', error);
             });
     }
@@ -72,7 +73,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // handle filter submit
     function filterHandler(filter) {
         filter.preventDefault();
-        console.log('TEST', filter);
     }
 
     document.querySelectorAll('.filter-btn').forEach(button => {
