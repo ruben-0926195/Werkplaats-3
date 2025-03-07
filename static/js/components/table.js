@@ -91,7 +91,7 @@ class Table {
             return `
             <tr>
                 ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
-                ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
+                ${this.actions.length ? `<td class="text-nowrap text-end">${this.renderActionButtons(row)}</td>` : ''}
             </tr>
         `;
         }).join('');
