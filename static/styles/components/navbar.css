@@ -8,11 +8,11 @@
 }
 
 .nav-link:hover {
-  color: var(--primary) !important;
+  color: var(--tertiary) !important;
 }
 
 .nav-link.active {
-  color: var(--primary) !important;
+  color: var(--tertiary) !important;
   font-weight: bold;
 }
 body[data-bs-theme="dark"] .navbar--logo-inverted {

@@ -85,7 +85,7 @@ class ResearchDetails {
     renderErrorDataEdit() {
         this.sections.research.innerHTML = `
         <p>Er is iets misgegaan bij het bewerken van de gegevens.</p>
-        <button id="go-back-button" class="btn btn-sm btn-secondary fw-bold">
+        <button id="go-back-button" class="btn btn-sm btn-primary fw-bold">
         <i class="fa-solid fa-arrow-left"></i>
         Terug naar gegevens
         </button>
@@ -230,7 +230,7 @@ class ResearchDetails {
                     </div>
                 </fieldset>
                 
-                <button type="submit" class="btn btn-sm btn-secondary fw-bold" id="submit-button">
+                <button type="submit" class="btn btn-sm btn-primary fw-bold" id="submit-button">
                 <i class="fa-solid fa-floppy-disk"></i>
                     Opslaan
                 </button>
