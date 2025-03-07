@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const colors = JSON.parse(savedColors);
             console.log(colors);
             for (const [key, value] of Object.entries(colors)) {
-                console.log(key, value);
                 body.style.setProperty(`--${key}`, value);
                 document.getElementById(`${key}-color`).value = value;
 
