@@ -225,7 +225,7 @@ class Table {
 
         if (has_action) {
             theadContent += `
-                <th scope="col" class="p-3 text-muted text-nowrap text-end">Acties</th>
+                <th scope="col" class="p-3 text-muted text-nowrap">Acties</th>
             `;
         }
         
