@@ -2,7 +2,7 @@ from flask import Blueprint, render_template
 from flask_jwt_extended import get_jwt
 
 
-research = Blueprint("onderzoek",
+research = Blueprint("research",
                         __name__,
                         template_folder="../templates")
 

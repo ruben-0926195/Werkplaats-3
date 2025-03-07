@@ -118,6 +118,7 @@ class WP2DatabaseGenerator:
     def create_table_gebruiker_onderzoek(self):
         create_statement = """
         CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
+            aanmelding_id INTEGER PRIMARY KEY AUTOINCREMENT,
             onderzoek_id INTEGER,
             gebruiker_id INTEGER,
             status TEXT,

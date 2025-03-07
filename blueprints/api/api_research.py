@@ -1,7 +1,6 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
-from models.user_research_model import UserResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
@@ -155,60 +154,6 @@ def delete_research(research_id):
             return {
                 "success": True,
                 "message": "Onderzoek verwijderd"
-            }, 200
-        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        print(e)
-        abort(500)
-
-@api_research.route("/<research_id>/join", methods=["POST"])
-def join_research(research_id):
-    id = get_jwt_identity()
-    payload = get_jwt()
-    role = payload.get("role")
-
-    if role != "ervaringsdeskundige":
-        abort(401, description="U kunt niet deelnemen aan onderzoeken")
-
-    try:
-        urm = UserResearchModel()
-        response = urm.create_user_research(research_id, id)
-        if response:
-            if response == "already_joined":
-                return {
-                    "success": False,
-                    "message": "U bent al aangemeld voor dit onderzoek"
-                }, 200
-
-            return {
-                "success": True,
-                "message": "Aangemeld voor onderzoek"
-            }, 201
-        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        print(e)
-        abort(500)
-        
-@api_research.route("/<research_id>/withdraw", methods=["DELETE"])
-def withdraw_from_research(research_id):
-    id = get_jwt_identity()
-    payload = get_jwt()
-    role = payload.get("role")
-
-    if role != "ervaringsdeskundige":
-        abort(405)
-
-    try:
-        urm = UserResearchModel()
-        response = urm.delete_user_research(research_id, id)
-        if response:
-            return {
-                "success": True,
-                "message": "Afgemeld voor onderzoek"
             }, 200
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:

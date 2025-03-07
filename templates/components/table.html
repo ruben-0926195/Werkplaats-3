@@ -18,7 +18,7 @@
 %}
     <section
         aria-label="{{ active_title }}" class="container table-section my-4"
-        data-endpoint="{{ endpoint|string }}"
+        data-endpoint="{{ endpoint[active_title]|string }}"
         data-params="{{ params[active_title]|string }}"
         data-placeholder="{{ placeholder[active_title]|string }}"
         data-delay="{{ delay|int }}"
@@ -26,6 +26,7 @@
         data-link="{{ links[active_title]|string }}"
         data-all-ids='{{ id|tojson }}'
         data-all-placeholders='{{ placeholder|tojson }}'
+        data-all-endpoints='{{ endpoint|tojson }}'
         data-all-params='{{ params|tojson }}'
         data-all-headers='{{ headers|tojson }}'
         data-all-actions='{{ actions|tojson }}'

@@ -23,10 +23,13 @@
         "Onderzoeken": "onderzoeken",
         "Aanmeldingen": "aanmeldingen"
       },
-      endpoint="researches",
+      endpoint={
+        "Onderzoeken": "researches",
+        "Aanmeldingen": "subscriptions"
+      },
       params={
         "Onderzoeken":"&verberg_aangemeld=true",
-        "Aanmeldingen":"&verberg_aangemeld=false&verberg_beschikbaar=true"
+        "Aanmeldingen":""
       },
       delay=30000,
       has_search=True,

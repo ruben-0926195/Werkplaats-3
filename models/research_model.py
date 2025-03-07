@@ -10,16 +10,15 @@ class ResearchModel(Model):
         sort_by = kwargs.get("sort_by")
         order = kwargs.get("order")
         hide_joined = kwargs.get("hide_joined")
-        hide_available = kwargs.get("hide_available")
         offset = kwargs.get("offset", 0)
         limit = kwargs.get("limit", 10)
-        args = None
+        args = []
 
         if role == "admin":
             query = """
             SELECT *
             FROM onderzoeken
-            WHERE status = Nieuw
+            WHERE status = "Nieuw"
             """
             
             if search_term:
@@ -38,7 +37,7 @@ class ResearchModel(Model):
                     OR LOWER(beperking) LIKE LOWER(?)
                 )
                 """
-                args = [f"%{search_term}%"] * 11
+                args.extend([f"%{search_term}%"] * 11)
                 
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
@@ -104,9 +103,6 @@ class ResearchModel(Model):
             if hide_joined:
                 query += " AND go.onderzoek_id IS NULL"
 
-            if hide_available:
-                query += " AND go.onderzoek_id IS NOT NULL"
-
             if search_term:
                 query += """
                  AND (
@@ -133,7 +129,6 @@ class ResearchModel(Model):
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
         hide_joined = kwargs.get("hide_joined")
-        hide_available = kwargs.get("hide_available")
 
         query = None
         args = None
@@ -209,8 +204,6 @@ class ResearchModel(Model):
             if hide_joined:
                 query += " AND go.onderzoek_id IS NULL"
 
-            if hide_available:
-                query += " AND go.onderzoek_id IS NOT NULL"
                 
             if search_term:
                 query += """
