@@ -76,7 +76,7 @@ class UserResearchModel(Model):
         
         if role == "ervaringsdeskundige":
             query = """
-            SELECT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status, oz.onderzoek_id   
+            SELECT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status AS status, oz.onderzoek_id   
             FROM onderzoeken AS oz
             INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id

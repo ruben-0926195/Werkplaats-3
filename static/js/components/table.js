@@ -256,6 +256,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.actions = tableInstance.allActions[title.innerHTML]
                 // Columnspan
                 tableInstance.colSpan = tableInstance.columnKeys.length + (tableInstance.actions.length || 0);
+                // Sort
+                tableInstance.sortableColumns = tableSection.querySelectorAll('.sortable');
+                tableInstance.sortableColumns?.forEach(column => {
+                    column.addEventListener('click', () => tableInstance.handleSortingChange(column));
+                    column.addEventListener('keypress', (event) => {
+                        if (event.key === 'Enter') {
+                            tableInstance.handleSortingChange(column);
+                        }
+                    });
+                });
                 // Link
                 tableInstance.linkEndpoint = tableInstance.allLinks[title.innerHTML]
                 // Endpoint
