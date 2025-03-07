@@ -24,6 +24,7 @@ class Table {
         this.allHeaders = JSON.parse(tableSection.dataset.allHeaders || '[]');
         this.allActions = JSON.parse(tableSection.dataset.allActions || '[]');
         this.allLinks = JSON.parse(tableSection.dataset.allLinks || '[]');
+        this.allEndpoints = JSON.parse(tableSection.dataset.allEndpoints || '[]');
 
         this.searchValue = this?.searchInput?.value || '';
         this.currentColumn = '';
@@ -257,6 +258,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.colSpan = tableInstance.columnKeys.length + (tableInstance.actions.length || 0);
                 // Link
                 tableInstance.linkEndpoint = tableInstance.allLinks[title.innerHTML]
+                // Endpoint
+                tableInstance.apiEndpoint = tableInstance.allEndpoints[title.innerHTML]
                 // Params
                 tableInstance.params = tableInstance.allParams[title.innerHTML]
                 // Placeholder

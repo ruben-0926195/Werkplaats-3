@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
     
     // handle user research join
     function handleJoinResearch(target, id) {
-        fetch(`/api/researches/${id}/join`, {
+        fetch(`/api/subscriptions/${id}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function handleWithdrawFromResearch(target, id) {
-        fetch(`/api/researches/${id}/withdraw`, {
+        fetch(`/api/subscriptions/${id}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
