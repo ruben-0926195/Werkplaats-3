@@ -56,12 +56,12 @@
                 {% if has_filters %}
                     <div class="filters-wrapper">
                         {% if has_create %}
-                        <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-secondary fw-bold">
+                        <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-primary fw-bold">
                            <i class="fas fa-plus"></i>
                         Nieuw
                         </a>
                         {% endif %}
-                        <button class="btn btn-sm btn-secondary fw-bold" data-bs-toggle="dropdown" aria-expanded="false"
+                        <button class="btn btn-sm btn-primary fw-bold" data-bs-toggle="dropdown" aria-expanded="false"
                                 aria-haspopup="true" aria-controls="filter-form-{{ id[active_title] }}">
                             <i class="fas fa-filter"></i>
                             Filters
@@ -74,7 +74,7 @@
                                         <span class="visually-hidden">Bezig met inladen van filters</span>
                                     </div>
                                 </fieldset>
-                                <button class="btn btn-sm btn-secondary filter-btn fw-bold w-100"
+                                <button class="btn btn-sm btn-primary filter-btn fw-bold w-100"
                                         aria-label="Pas filters toe" aria-role="button">Filtreer
                                 </button>
                             </form>
@@ -123,13 +123,13 @@
                 <div class="pagination d-flex flex-wrap-reverse justify-content-between align-items-center gap-2">
                     <p class="m-0" aria-live="polite">
                         <span>Pagina</span>
-                        <span class="text-secondary" id="current-page">{{ current_page }}</span>
+                        <span class="text-muted" id="current-page">{{ current_page }}</span>
                         <span>van</span>
-                        <span class="text-secondary" id="total-pages">{{ total_pages }}</span>
+                        <span class="text-muted" id="total-pages">{{ total_pages }}</span>
                     </p>
 
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-secondary btn-icon rounded-circle prev-page"
+                        <button class="btn btn-primary btn-icon rounded-circle prev-page"
                                 aria-label="Vorige tabelpagina"
                                 aria-disabled="true"
                                 title="Ga naar de vorige tabelpagina"
@@ -137,7 +137,7 @@
                             <i class="fa-solid fa-angle-left"></i>
                         </button>
 
-                        <button class="btn btn-secondary btn-icon rounded-circle next-page"
+                        <button class="btn btn-primary btn-icon rounded-circle next-page"
                                 aria-label="Volgende tabelpagina"
                                 title="Ga naar de volgende tabelpagina">
                             <i class="fa-solid fa-angle-right"></i>

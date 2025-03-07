@@ -15,6 +15,10 @@ body {
   padding-left: 0 !important;
 }
 
+.btn {
+  border: 2px solid;
+}
+
 /* buttons */
 .btn-lg {
   padding: 1rem 3rem;
@@ -32,37 +36,47 @@ body {
 }
 
 .btn-primary {
-
-}
-
-.btn-secondary {
-  color: var(--text-dark-blue);
-  background: var(--tertiary);
+  color: var(--text-primary);
+  background: var(--primary);
+  border-color: var(--primary);
   border-radius: var(--border-radius);
-  border: 0;
 
   &:hover,
-  &:focus {
-    color: var(--text-white);
-    background: var(--text-dark-blue);
+  &.show {
+    color: var(--text-contrast) !important;
+    background: var(--secondary) !important;
+    border-color: var(--secondary) !important;
   }
 
   &:disabled {
-    background:var(--tertiary);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  &:focus-visible {
+    color: var(--text-primary) !important;
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
   }
 }
 
-.btn-light {
+.btn-outline {
   background-color: transparent;
-  color: var(--text-primary);
-  border: 2px solid var(--text-primary);
+  color: var(--secondary);
+  border-color: var(--secondary);
   border-radius: var(--border-radius);
   box-sizing: border-box !important;
 
-  &:hover,
-  &:focus {
-    color: var(--text-white);
-    background: var(--text-dark-blue);
+  &:hover {
+    color: var(--text-contrast);
+    background: var(--secondary);
+    border-color: var(--secondary);
+  }
+
+  &:focus,
+  &:focus-visible {
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
+    border-color: initial !important;
   }
 }
 
@@ -78,9 +92,9 @@ body {
 /* links */
 a.link:not(.btn) {
   display: inline-block;
-  color: var(--tertiary);
+  color: var(--primary);
   text-decoration: none;
-  border-bottom: .1rem solid var(--tertiary);
+  border-bottom: .1rem solid var(--primary);
   transition: all .2s ease;
 
   &:hover {
@@ -98,6 +112,17 @@ textarea {
   padding: .6rem;
 }
 
+.form-control:focus,
+.form-check-input:focus {
+  border-color: color-mix(in srgb, var(--primary) 50%, white);
+  box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
 /* form label */
 label .label-star-required {
   margin-left: .3rem;
@@ -110,7 +135,7 @@ legend {
 .block {
   padding: 1.8em 2em;
   background: var(--foreground);
-  color: var(--text-dark-blue);
+  color: var(--text-primary);
   border-radius: var(--border-radius-card);
   box-shadow: var(--bs-box-shadow-md);
 }
@@ -137,5 +162,8 @@ legend {
 }
 
 #accessibility-menu {
-  border-radius: var(--border-radius-card) !important;
+  max-height: 550px;
+  min-width: calc(var(--dropdown-min-width) + 6rem);
+  border-radius: var(--border-radius-card);
+  overflow: scroll;
 }

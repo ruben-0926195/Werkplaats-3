@@ -32,21 +32,21 @@
 }
 
 .toast-text {
-  color: var(--text-dark-blue);
+  color: var(--text-primary);
 }
 
 .toast-success {
-  color: var(--tertiary);
+  color: var(--primary);
   .progress-bar {
-      background: var(--tertiary);
+      background: var(--primary);
   }
 }
 
 .toast-info {
-  color: var(--primary);
+  color: var(--tertiary);
 
   .progress-bar {
-    background: var(--primary);
+    background: var(--tertiary);
   }
 }
 
