@@ -103,8 +103,12 @@ def logout():
     unset_access_cookies(response)
     return response, 200 
   
-@authorization.route('/registreren/')
+@authorization.route('/registreren')
 def register_user_route():
     dm = DisabilityModel()
     disabilities = dm.get_disabilities()
     return render_template("auth/register.html", beperkingen=disabilities)
+
+@authorization.route('/voorwaarden')
+def terms_and_conditions():
+    return render_template("auth/tos.html")

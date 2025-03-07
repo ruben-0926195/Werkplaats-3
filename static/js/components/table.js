@@ -4,7 +4,6 @@
 
 class Table {
     constructor(tableSection) {
-        // this.tableSection = tableSection;
         this.table = tableSection.querySelector('table');
         this.tableHeader = tableSection.querySelector('thead');
         this.tableBody = tableSection.querySelector('tbody');
@@ -12,17 +11,30 @@ class Table {
         this.searchInput = tableSection.querySelector('.search-input');
 
         this.apiEndpoint = tableSection.dataset.endpoint;
+        this.linkEndpoint = tableSection.dataset.link;
         this.params = tableSection.dataset.params;
         this.placeholder = tableSection.dataset.placeholder;
         this.actions = JSON.parse(tableSection.dataset.actions || '[]');
         this.columnKeys = this.getColumnKeys();
         this.colSpan = this.columnKeys.length + (this.actions.length || 0);
 
+        this.allIds = JSON.parse(tableSection.dataset.allIds || '[]');
+        this.allPlaceholders = JSON.parse(tableSection.dataset.allPlaceholders || '[]');
+        this.allParams = JSON.parse(tableSection.dataset.allParams || '[]');
+        this.allHeaders = JSON.parse(tableSection.dataset.allHeaders || '[]');
+        this.allActions = JSON.parse(tableSection.dataset.allActions || '[]');
+        this.allLinks = JSON.parse(tableSection.dataset.allLinks || '[]');
+        this.allEndpoints = JSON.parse(tableSection.dataset.allEndpoints || '[]');
+
         this.searchValue = this?.searchInput?.value || '';
         this.currentColumn = '';
         this.currentOrder = '';
         this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
-        
+
+        this.page = 1;
+        this.records = 10;
+        this.totalPages = 1;
+
         this.init();
     }
 
@@ -38,19 +50,33 @@ class Table {
             });
         });
 
+        this.addPaginationControls();
+
+        setInterval(() => {
+            const tbody = document.querySelector('tbody');
+            if (tbody && tbody.innerHTML.trim() === "") {
+                this.renderEmptyTable();
+            }
+        }, 250);
+
         setInterval(() => {
             this.fetchData();
         }, this.delay);
     }
 
+
     fetchData() {
-        fetch(`/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${this.searchValue}${this.params}`)
+        const searchTermEncoded = encodeURIComponent(this.searchValue);
+        const url = `/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${searchTermEncoded}&pagina=${this.page}&aantal=${this.records}${this.params || ''}`;
+
+        fetch(url)
             .then(response => response.json())
             .then(data => {
                 if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
                 } else {
                     this.renderTableRows(data.data);
+                    this.updatePagination(data.total_pages, data.current_page);
                     window.dispatchEvent(new Event('table-refresh'));
                 }
             })
@@ -72,15 +98,26 @@ class Table {
     }
 
     renderActionButtons(row) {
-        return this.actions.map(action => `
-            <button 
-                class="btn ${action.class} action-btn" 
-                role="${action.role}"
-                data-action="${action.label}" 
-                data-id="${row[action.key]}">
-                <i class="${action.icon}"></i> ${action.label}
-            </button>
-        `).join('');
+        return this.actions.map(action => {
+            if (action.role === 'button') {
+                return `
+                    <button 
+                        class="btn ${action.class} action-btn" 
+                        data-action="${action.label}" 
+                        data-id="${row[action.key]}">
+                        <i class="${action.icon}"></i> ${action.label}
+                    </button>
+                `;
+            } else if (action.role === 'link') {
+                return `
+                    <a 
+                        href="/${this.linkEndpoint}/${row[action.key]}" 
+                        class="btn ${action.class} action-btn">
+                        <i class="${action.icon}"></i> ${action.label}
+                    </a>
+                `;
+            }
+        }).join('');
     }
 
     renderEmptyTable() {
@@ -128,11 +165,120 @@ class Table {
     getColumnKeys() {
         return Array.from(this.tableHeader.querySelectorAll('[data-column]')).map(column => column.dataset.column);
     }
+
+    addPaginationControls() {
+        const prevButton = document.querySelector('.prev-page');
+        const nextButton = document.querySelector('.next-page');
+
+        nextButton.addEventListener('click', () => {
+            if (this.page < this.totalPages) {
+                this.page++;
+                this.fetchData();
+            }
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (this.page > 1) {
+                this.page--;
+                this.fetchData();
+            }
+        });
+    }
+
+    updatePagination(totalPages, currentPage) {
+        this.totalPages = totalPages;
+        this.page = currentPage;
+
+        document.getElementById('current-page').textContent = this.page;
+        document.getElementById('total-pages').textContent = this.totalPages;
+
+        const prevButton = document.querySelector('.prev-page');
+        const nextButton = document.querySelector('.next-page');
+
+        prevButton.disabled = this.page <= 1;
+        nextButton.disabled = this.page >= this.totalPages;
+    }
+
+    updateTableHeaders(headers) {
+        let theadContent = `<tr class="text-uppercase" aria-live="polite">`;
+
+        headers.forEach(header => {
+            if (header.sortable) {
+                theadContent += `
+                    <th scope="col" class="p-3 text-muted text-nowrap sortable" tabindex="0"
+                        aria-label="Sorteer op ${header.label}" aria-sort="none" data-order="none"
+                        data-column="${header.key}">
+                        ${header.label}
+                        <i class="fa-solid fa-sort-up ps-2 d-none"></i>
+                        <i class="fa-solid fa-sort-down ps-2 d-none"></i>
+                        <i class="fa-solid fa-sort ps-2 d-none"></i>
+                    </th>
+                `;
+            } else {
+                theadContent += `
+                    <th scope="col" class="p-3 text-muted text-nowrap" data-column="${header.key}">
+                        ${header.label}
+                    </th>
+                `;
+            }
+        });
+
+        theadContent += `</tr>`;
+        return theadContent;
+    }
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-    const tableSections = document.querySelectorAll('.table-section');
-    tableSections.forEach(tableSection => {
-        new Table(tableSection);
-    });
+document.addEventListener('DOMContentLoaded', () => {
+    const tableSection = document.querySelector('.table-section');
+    if (tableSection) {
+        const tableInstance = new Table(tableSection);
+
+        document.querySelectorAll('.title').forEach(title => {
+            title.addEventListener('click', () => {
+                if (title.classList.contains('active')) {
+                    return;
+                }
+
+                document.querySelector('.title.active')?.setAttribute('aria-selected', 'false');
+                document.querySelector('.title.active')?.classList.remove('active');
+                title.classList.add('active');
+                title.setAttribute('aria-selected', 'true');
+                
+                // Update table headers
+                tableInstance.tableHeader.innerHTML = '';
+                newHeaders = tableInstance.allHeaders[title.innerHTML]
+                tableInstance.tableHeader.innerHTML = tableInstance.updateTableHeaders(newHeaders);
+
+                // Update instance values
+                // Columnkeys
+                tableInstance.columnKeys = tableInstance.getColumnKeys();
+                // Actions
+                tableInstance.actions = tableInstance.allActions[title.innerHTML]
+                // Columnspan
+                tableInstance.colSpan = tableInstance.columnKeys.length + (tableInstance.actions.length || 0);
+                // Link
+                tableInstance.linkEndpoint = tableInstance.allLinks[title.innerHTML]
+                // Endpoint
+                tableInstance.apiEndpoint = tableInstance.allEndpoints[title.innerHTML]
+                // Params
+                tableInstance.params = tableInstance.allParams[title.innerHTML]
+                // Placeholder
+                tableInstance.placeholder = tableInstance.allPlaceholders[title.innerHTML]
+                // Search
+                const searchInput = document.querySelector('.search-input');
+                if (searchInput) {
+                    searchInput.placeholder = `Zoek ${tableInstance.allPlaceholders[title.innerHTML]}...`;
+                    searchInput.id = `search-input-${tableInstance.allIds[title.innerHTML]}`;
+                }
+                
+                tableInstance.fetchData();
+            });
+
+            title.addEventListener('keydown', (event) => {
+                if (event.key === "Enter") {
+                    title.click();
+                }
+            });
+        });
+    }
 });

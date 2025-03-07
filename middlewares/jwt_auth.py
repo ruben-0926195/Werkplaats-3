@@ -1,6 +1,6 @@
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, create_access_token, get_jwt_identity, set_access_cookies
 from flask import abort, request
-from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, COMPONENTS_ROUTES, PROTECTED_API_ROUTES, PROTECTED_ROUTES
+from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, RESEARCH_ROUTES, COMPONENTS_ROUTES, PROTECTED_API_ROUTES, PROTECTED_ROUTES
 from datetime import datetime, timedelta, timezone
 
 jwt = JWTManager()
@@ -23,6 +23,9 @@ def check_jwt_authentication():
                     abort(403)
                     
                 if request.endpoint in COMPONENTS_ROUTES:
+                    return
+
+                if request.endpoint in RESEARCH_ROUTES:
                     return
                 
                 if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES :

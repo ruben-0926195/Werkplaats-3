@@ -6,17 +6,23 @@ ROLES = {
 
 USER_ROUTES = {
     "user.dashboard",
-    "user.profile"
+    "user.profile",
+    "user.update_profile"
 }
 
 ORGANIZATION_ROUTES = {
     "organization.dashboard",
     "organization.new_research",
-    "organization.update_research",
+    "organization.update_research"
 }
 
 ADMIN_ROUTES = {
-    "admin.dashboard"
+    "admin.dashboard",
+    "subscription.subscription_details"
+}
+
+RESEARCH_ROUTES = {
+    "research.research_details"
 }
 
 COMPONENTS_ROUTES = {
@@ -34,10 +40,14 @@ PROTECTED_API_ROUTES = {
     "api_organization.delete_organization",
     "api_research.get_all_research",
     "api_research.get_research",
-    "api_research.join_research",
     "api_research.create_research",
     "api_research.update_research",
-    "api_research.delete_research"
+    "api_research.delete_research",
+    "api_disability.get_all_disabilities",
+    "api_subscription.get_all_user_research",
+    "api_subscription.get_user_research",
+    "api_subscription.join_research",
+    "api_subscription.withdraw_from_research"
 }
 
-PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES
+PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | RESEARCH_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES

@@ -1,11 +1,4 @@
-// TODO:
-// - link buttons to right page or actions or modal? TBD
-
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(';').shift();
-}
+import { showToast } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('tbody').forEach(tbody =>
@@ -26,15 +19,20 @@ document.addEventListener('DOMContentLoaded', function () {
             target.disabled = true;
             handleJoinResearch(target, id); 
         }
+
+        if (action === 'Uitschrijven') {
+            target.disabled = true;
+            handleWithdrawFromResearch(target, id); 
+        }
+
     }));
-    
+
     // handle user research join
     function handleJoinResearch(target, id) {
-        fetch(`/api/researches/${id}/join`, {
+        fetch(`/api/subscriptions/${id}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': getCookie('csrf_access_token')
             },
         })
             .then(response => response.json())
@@ -42,10 +40,32 @@ document.addEventListener('DOMContentLoaded', function () {
                 const row = target.closest('tr');
                 if (data.success && row) {
                     row.remove();
-                    alert('U bent succesvol ingeschreven voor dit onderzoek');
+                    showToast('success', `${data.message}`);
                 }
             })
             .catch(error => {
+                showToast('error', 'Er is iets fout gegaan bij het inschrijven');
+                console.error('Fetch error:', error);
+            });
+    }
+
+    function handleWithdrawFromResearch(target, id) {
+        fetch(`/api/subscriptions/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+            .then(response => response.json())
+            .then(data => {
+                const row = target.closest('tr');
+                if (data.success && row) {
+                    row.remove();
+                    showToast('success', `${data.message}`);
+                }
+            })
+            .catch(error => {
+                showToast('error', 'Er is iets fout gegaan bij het uitschrijven');
                 console.error('Fetch error:', error);
             });
     }
@@ -53,7 +73,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // handle filter submit
     function filterHandler(filter) {
         filter.preventDefault();
-        console.log('TEST', filter);
     }
 
     document.querySelectorAll('.filter-btn').forEach(button => {

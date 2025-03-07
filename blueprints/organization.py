@@ -1,7 +1,4 @@
-from flask import Blueprint, render_template, abort
-from models.research_model import ResearchModel
-from flask_jwt_extended import get_jwt, get_jwt_identity
-
+from flask import Blueprint, render_template
 
 
 organization = Blueprint("organization",
@@ -12,18 +9,6 @@ organization = Blueprint("organization",
 def dashboard():
     return render_template("organization/dashboard.html")
 
-@organization.route("/nieuw")
+@organization.route("/nieuw-onderzoek-aanmaken")
 def new_research():
-    return render_template("organization/research_new.html")
-
-@organization.route("/bewerk/<research_id>")
-def update_research(research_id):
-    user_email = get_jwt_identity()
-    payload = get_jwt()
-    role = payload.get("role")
-    rm = ResearchModel()
-    research = rm.get_research(research_id=research_id, user_email=user_email, role=role)
-    if not research:
-        return ":)"
-
-    return render_template("organization/research_update.html", research=research)
+    return render_template("organization/create_research.html")

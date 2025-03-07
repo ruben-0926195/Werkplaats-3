@@ -1,0 +1,48 @@
+<div class="position-fixed bottom-0 end-0 p-3">
+    <button class="btn btn-secondary btn-round shadow-lg fs-4" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-haspopup="true" aria-controls="accessibility-options" aria-label="Toegankelijkheidsopties" title="Toegankelijkheidsopties">
+      <i class="fa-solid fa-universal-access"></i>
+    </button>
+  
+    <div id="accessibility-menu" class="dropdown-menu shadow-lg block mb-2 w-100 mw-100">
+      <form id="accessibility-form" class="py-3 px-2 d-flex flex-column gap-2">
+        <div id="test" class="mb-2">
+          <label for="theme-select" class="form-label">Selecteer kleuren</label>
+          <select id="theme-select" class="form-select" name="color_theme" aria-label="kies een kleurenthema voor de website">
+            <option value="light">Licht</option>
+            <option value="dark">Donker</option>
+            <option value="custom">Zelf instellen</option>
+          </select>
+
+          <fieldset id="custom-colors" class="d-flex d-none flex-column gap-2 pt-2">
+            <legend class="visually-hidden">Website kleuren instellen</legend>
+            <div>
+              <label for="primary-color" class="form-label">Hoofdkleur</label>
+              <input type="color" class="form-control form-control-color w-100 p-1" id="primary-color" name="primary" aria-label="kies een hoofdkleur voor de website" title="kies een hoofdkleur voor de website" value="#2b50ec">
+            </div>
+            <div>
+              <label for="secondary-color" class="form-label">Secundaire kleur</label>
+              <input type="color" class="form-control form-control-color w-100 p-1" id="secondary-color" name="secondary" aria-label="kies een secundaire kleur voor de website" title="kies een secundaire kleur voor de website" value="#1a2e83">
+            </div>
+            <div>
+              <label for="tertiary-color" class="form-label">Tertiaire kleur</label>
+              <input type="color" class="form-control form-control-color w-100 p-1" id="tertiary-color" name="tertiary" aria-label="kies een tertiaire kleur voor de website" title="kies een tertiaire kleur voor de website" value="#1fc396">
+            </div>
+            <div>
+              <label for="text-color" class="form-label">Tekstkleur</label>
+              <input type="color" class="form-control form-control-color w-100 p-1" id="text-color" name="text" aria-label="kies een tekstkleur voor de website" title="kies een tekstkleur voor de website" value="#080b24">
+            </div>
+            <div>
+              <label for="background-color" class="form-label">Achtergrondkleur</label>
+              <input type="color" class="form-control form-control-color w-100 p-1" id="background-color" name="background" aria-label="kies een achtergrondkleur voor de website" title="kies een achtergrondkleur voor de website" value="#f1f5fb">
+            </div>
+            <div>
+              <label for="foreground-color" class="form-label">Voorgrondkleur</label>
+              <input type="color" class="form-control form-control-color w-100 p-1" id="foreground-color" name="foreground" aria-label="kies een voorgrondkleur voor de website" title="kies een voorgrondkleur voor de website" value="#ffffff">
+            </div>
+          </fieldset>
+        </div>
+  
+        <button id="apply-colors" type="submit" class="btn btn-sm btn-secondary fw-bold w-100"><i class="fa-solid fa-floppy-disk"></i> Toepassen</button>
+      </form>
+    </div>
+</div>

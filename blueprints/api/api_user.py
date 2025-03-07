@@ -27,7 +27,10 @@ def get_all_user():
                 "data": result,
                 "message": "Gebruikers gevonden"
             }, 200
-        abort(404, description="Gebruikers niet gevonden")
+        return {
+            "success": False,
+            "message": "Gebruikers niet gevonden"
+        }, 200
     except HTTPException as e:
         raise e
     except Exception as e:
@@ -50,6 +53,8 @@ def get_user(user_id):
         um = UserModel()
         result = um.get_user(user_id)
         if result:
+            disabilities = um.get_user_disabilities_as_name(user_id)
+            result["beperkingen"] = disabilities
             return {
                 "success": True,
                 "data": result,

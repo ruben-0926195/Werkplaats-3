@@ -1,3 +1,8 @@
+.navbar {
+  --bs-navbar-padding-y: 0;
+  background-color: var(--foreground);
+}
+
 .offcanvas {
   border: 0 !important;
 }
@@ -10,7 +15,10 @@
   color: var(--primary) !important;
   font-weight: bold;
 }
+body[data-bs-theme="dark"] .navbar--logo-inverted {
+  display: none !important;
+}
 
-#navbar li:nth-last-child(1) button {
-    margin-right: 0 !important;
+body:not([data-bs-theme="dark"]) .navbar--logo {
+  display: none !important;
 }

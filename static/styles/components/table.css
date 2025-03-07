@@ -1,3 +1,12 @@
+h2 {
+  color: var(--text-muted) !important;
+  cursor: pointer;
+}
+
+h2.active {
+  color: inherit !important;
+  text-decoration: underline !important;
+}
 .table-wrapper {
   position: relative;
   overflow-x: auto;
@@ -9,13 +18,13 @@
 }
 
 tr {
-  border-radius: 0.3rem;
+  border-radius: var(--border-radius-card);
   overflow: clip;
 }
 
 th {
+  background-color: var(--foreground) !important;
   padding: .6rem 1.2rem !important;
-  color: var(--text-muted) !important;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -30,6 +39,13 @@ td {
 .table-striped > tbody > tr:nth-of-type(2n+1) > * {
   background-color: var(--background) !important;
   box-shadow: none !important;
+  color: var(--text-dark-blue);
+}
+
+.table-striped > tbody > tr:nth-of-type(2n) > * {
+  background-color: var(--foreground) !important;
+  box-shadow: none !important;
+  color: var(--text-dark-blue);
 }
 
 /* table icons */

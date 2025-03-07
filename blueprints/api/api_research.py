@@ -1,7 +1,6 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
-from models.user_research_model import UserResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
@@ -17,7 +16,12 @@ def get_all_research():
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
     hide_joined = request.args.get("verberg_aangemeld", "false").lower() == "true"
-    
+    hide_available = request.args.get("verberg_beschikbaar", "false").lower() == "true"
+
+    page = int(request.args.get("pagina", 1))
+    records = int(request.args.get("aantal", 10))
+    offset = (page - 1) * records
+
     try:
         rm = ResearchModel()
         result = rm.get_all_research(id=id,
@@ -25,14 +29,30 @@ def get_all_research():
                                      search_term=search_term,
                                      sort_by=sort_by,
                                      order=order,
-                                     hide_joined=hide_joined)
+                                     hide_joined=hide_joined,
+                                     hide_available=hide_available,
+                                     offset=offset,
+                                     limit=records)
+
+        total_records = rm.get_all_research_count(id=id,
+                                           role=role,
+                                           search_term=search_term,
+                                           hide_joined=hide_joined)
+
+        total_pages = (total_records // records) + (1 if total_records % records > 0 else 0)
+
         if result:
             return {
                 "success": True,
                 "data": result,
-                "message": "Onderzoeken gevonden"
+                "message": "Onderzoeken gevonden",
+                "current_page": page,
+                "total_pages": total_pages
             }, 200
-        abort(404, description="Onderzoeken niet gevonden")
+        return {
+            "success": False,
+            "message": "Onderzoeken niet gevonden"
+        }, 200
     except HTTPException as e:
         raise e     
     except Exception as e:
@@ -95,7 +115,7 @@ def update_research(research_id):
     role = payload.get("role")
     
     data = request.get_json()
-    
+
     if role == "ervaringsdeskundige":
         abort(401, description="U kunt geen onderzoeken wijzigen")
    
@@ -135,36 +155,6 @@ def delete_research(research_id):
                 "success": True,
                 "message": "Onderzoek verwijderd"
             }, 200
-        abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
-    except HTTPException as e:
-        raise e
-    except Exception as e:
-        print(e)
-        abort(500)
-
-@api_research.route("/<research_id>/join", methods=["POST"])
-def join_research(research_id):
-    id = get_jwt_identity()
-    payload = get_jwt()
-    role = payload.get("role")
-
-    if role != "ervaringsdeskundige":
-        abort(401, description="U kunt niet deelnemen aan onderzoeken")
-
-    try:
-        urm = UserResearchModel()
-        response = urm.create_user_research(id, research_id)
-        if response:
-            if response == "already_joined":
-                return {
-                    "success": False,
-                    "message": "U bent al aangemeld voor dit onderzoek"
-                }, 200
-
-            return {
-                "success": True,
-                "message": "Aangemeld voor onderzoek"
-            }, 201
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e
