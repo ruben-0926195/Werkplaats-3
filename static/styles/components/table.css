@@ -77,15 +77,39 @@ td {
   }
 }
 
-/* Table sorting icons */
-.sortable[data-order="asc"] .fa-sort-up {
-  display: inline !important;
+.pagination-numbers {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
 }
 
-.sortable[data-order="desc"] .fa-sort-down {
-  display: inline !important;
+.pagination-numbers button {
+    padding: 5px 10px;
+    border: 1px solid #ddd;
+    background-color: #ffffff;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
 }
 
-.sortable[data-order="none"] .fa-sort {
-  display: inline !important;
+.pagination-numbers button:hover {
+    background-color: #1FC396;
+    color: white;
+}
+
+.pagination-numbers button.active {
+    background-color: #1FC396;
+    color: white;
+    font-weight: bold;
+    border: none;
+}
+
+.pagination-numbers button:focus {
+    outline: none;
+}
+
+.pagination-numbers button:disabled {
+    background-color: #e0e0e0;
+    cursor: not-allowed;
 }

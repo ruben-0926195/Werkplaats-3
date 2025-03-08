@@ -197,7 +197,45 @@ class Table {
 
         prevButton.disabled = this.page <= 1;
         nextButton.disabled = this.page >= this.totalPages;
+
+        this.renderPaginationNumbers();
+
     }
+
+    renderPaginationNumbers() {
+        const container = document.querySelector(".pagination-numbers");
+        container.innerHTML = "";
+
+        let startPage = this.page - 2;
+        let endPage = this.page + 2;
+
+        if (startPage < 1) {
+            startPage = 1;
+            endPage = 5;
+        }
+
+        if (endPage > this.totalPages) {
+            endPage = this.totalPages;
+            startPage = this.totalPages - 4;
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            let button = document.createElement("button");
+            button.textContent = i;
+
+            if (i === this.page) {
+                button.classList.add('active');
+            }
+
+            button.addEventListener('click', () => {
+                this.page = i;
+                this.fetchData();
+            });
+
+            container.appendChild(button);
+        }
+    }
+
 
     updateTableHeaders(headers, has_action) {
         let theadContent = `<tr class="text-uppercase" aria-live="polite">`;
@@ -228,7 +266,7 @@ class Table {
                 <th scope="col" class="p-3 text-muted text-nowrap text-end">Acties</th>
             `;
         }
-        
+
         theadContent += `</tr>`;
         return theadContent;
     }
@@ -249,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.querySelector('.title.active')?.classList.remove('active');
                 title.classList.add('active');
                 title.setAttribute('aria-selected', 'true');
-                
+
                 // Update table headers
                 const ths = tableInstance.tableHeader.querySelectorAll('th');
                 const th = Array.from(ths).find(th => th.innerHTML.trim() === 'Acties');
@@ -288,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     searchInput.placeholder = `Zoek ${tableInstance.allPlaceholders[title.innerHTML]}...`;
                     searchInput.id = `search-input-${tableInstance.allIds[title.innerHTML]}`;
                 }
-                
+
                 tableInstance.fetchData();
             });
 
