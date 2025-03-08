@@ -211,12 +211,12 @@ class Table {
 
         if (startPage < 1) {
             startPage = 1;
-            endPage = 5;
+            endPage = Math.min(5, this.totalPages);
         }
 
         if (endPage > this.totalPages) {
             endPage = this.totalPages;
-            startPage = this.totalPages - 4;
+            startPage = Math.max(1, this.totalPages - 4);
         }
 
         for (let i = startPage; i <= endPage; i++) {
@@ -326,6 +326,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     searchInput.placeholder = `Zoek ${tableInstance.allPlaceholders[title.innerHTML]}...`;
                     searchInput.id = `search-input-${tableInstance.allIds[title.innerHTML]}`;
                 }
+
+                tableInstance.page = 1;
+                tableInstance.records = 10
 
                 tableInstance.fetchData();
             });
