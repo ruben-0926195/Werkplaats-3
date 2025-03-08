@@ -91,7 +91,7 @@ class Table {
             return `
             <tr>
                 ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
-                ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
+                ${this.actions.length ? `<td class="text-nowrap text-end">${this.renderActionButtons(row)}</td>` : ''}
             </tr>
         `;
         }).join('');
@@ -199,7 +199,7 @@ class Table {
         nextButton.disabled = this.page >= this.totalPages;
     }
 
-    updateTableHeaders(headers) {
+    updateTableHeaders(headers, has_action) {
         let theadContent = `<tr class="text-uppercase" aria-live="polite">`;
 
         headers.forEach(header => {
@@ -223,6 +223,12 @@ class Table {
             }
         });
 
+        if (has_action) {
+            theadContent += `
+                <th scope="col" class="p-3 text-muted text-nowrap text-end">Acties</th>
+            `;
+        }
+        
         theadContent += `</tr>`;
         return theadContent;
     }
@@ -245,9 +251,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 title.setAttribute('aria-selected', 'true');
                 
                 // Update table headers
+                const ths = tableInstance.tableHeader.querySelectorAll('th');
+                const th = Array.from(ths).find(th => th.innerHTML.trim() === 'Acties');
                 tableInstance.tableHeader.innerHTML = '';
                 newHeaders = tableInstance.allHeaders[title.innerHTML]
-                tableInstance.tableHeader.innerHTML = tableInstance.updateTableHeaders(newHeaders);
+                tableInstance.tableHeader.innerHTML = tableInstance.updateTableHeaders(newHeaders, th);
 
                 // Update instance values
                 // Columnkeys
