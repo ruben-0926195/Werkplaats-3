@@ -99,7 +99,7 @@ td {
 .pagination-numbers button {
     padding: 5px 10px;
     border: 1px solid #ddd;
-    background-color: #ffffff;
+    background-color: var(--foreground);
     border-radius: 5px;
     font-size: 12px;
     cursor: pointer;
@@ -107,13 +107,13 @@ td {
 }
 
 .pagination-numbers button:hover {
-    background-color: #1FC396;
-    color: white;
+    background-color: var(--primary);
+    color: var(--text-contrast);
 }
 
 .pagination-numbers button.active {
-    background-color: #1FC396;
-    color: white;
+    background-color: var(--primary);
+    color: var(--text-contrast);
     font-weight: bold;
     border: none;
 }
