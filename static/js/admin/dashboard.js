@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
             handleOrganizationActions(action, id);
         } else if (activeTable === 'Onderzoeken') {
             handleResearchActions(action, id);
-        } else if (activeTable === 'Registraties') {
+        } else if (activeTable === 'Aanmeldingen') {
             handleSubscriptionActions(action, id);
         };
     });
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function handleSubscriptionActions(action, id) {
         if (action === 'Details') {
-            window.location.href = `/subscription_details?id=${id}`;
+            window.location.href = `/admin/subscription_details?id=${id}`;
         } else if (actions.has(action)) {
             updateStatus('subscriptions', id, action);
         }

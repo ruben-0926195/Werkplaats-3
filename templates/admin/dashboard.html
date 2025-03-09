@@ -17,32 +17,32 @@
         "Gebruikers",
         "Organisaties",
         "Onderzoeken",
-        "Registraties"
+        "Aanmeldingen"
       ],
       active_title="Gebruikers",
       id={
         "Gebruikers": "gebruikers",
         "Organisaties": "organisaties",
         "Onderzoeken": "onderzoeken",
-        "Registraties": "registraties"
+        "Aanmeldingen": "aanmeldingen"
       },
       placeholder={
         "Gebruikers": "gebruikers",
         "Organisaties": "organisaties",
         "Onderzoeken": "onderzoeken",
-        "Registraties": "registraties"
+        "Aanmeldingen": "aanmeldingen"
       },
       endpoint={
         "Gebruikers": "users",
         "Organisaties": "organizations",
         "Onderzoeken": "researches",
-        "Registraties": "subscriptions"
+        "Aanmeldingen": "subscriptions"
       },
       params={
         "Gebruikers": "&verberg_nieuw=false",
         "Organisaties": "&verberg_nieuw=false",
         "Onderzoeken": "&verberg_nieuw=false",
-        "Registraties": ""
+        "Aanmeldingen": "&verberg_nieuw=false"
       },
       delay=30000,
       has_search=True,
@@ -66,11 +66,12 @@
           {'key': 'onderzoek_type', 'label': 'Type', 'sortable': True},
           {'key': 'status', 'label': 'Status', 'sortable': True}
         ],
-        "Registraties": [
-          {'key': 'onderzoek', 'label': 'Onderzoekstitel', 'sortable': True},
-          {'key': 'onderzoeksbeperking', 'label': 'Onderzoeksbeperking', 'sortable': True},
-          {'key': 'ervaringsdeskundige', 'label': 'Ervaringsdeskundige', 'sortable': True},
-          {'key': 'status', 'label': 'Status', 'sortable': True}
+        "Aanmeldingen": [
+          {'key': 'onderzoek', 'label': 'Onderzoek', 'sortable': False},
+          {'key': 'onderzoeksbeperking', 'label': 'Beperking', 'sortable': False},
+          {'key': 'ervaringsdeskundige', 'label': 'Ervaringsdeskundige', 'sortable': False},
+          {'key': 'e_beperking', 'label': 'Beperking', 'sortable': False},
+          {'key': 'status', 'label': 'Status', 'sortable': False}
         ]
       },
       actions={
@@ -89,10 +90,10 @@
           {'key': 'onderzoek_id', 'label': 'Goedkeuren', 'icon': 'fa-solid fa-check', 'class': 'btn-success action-btn', 'role': 'button'},
           {'key': 'onderzoek_id', 'label': 'Afkeuren', 'icon': 'fa-solid fa-times', 'class': 'btn-danger action-btn', 'role': 'button'}
         ],
-        "Registraties": [
-          {'key': 'onderzoek_id', 'label': 'Details', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'button'},
-          {'key': 'onderzoek_id', 'label': 'Goedkeuren', 'icon': 'fa-solid fa-check', 'class': 'btn-success action-btn', 'role': 'button'},
-          {'key': 'onderzoek_id', 'label': 'Afkeuren', 'icon': 'fa-solid fa-times', 'class': 'btn-danger action-btn', 'role': 'button'}
+        "Aanmeldingen": [
+          {'key': 'id', 'label': 'Details', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'button'},
+          {'key': 'id', 'label': 'Goedkeuren', 'icon': 'fa-solid fa-check', 'class': 'btn-success action-btn', 'role': 'button'},
+          {'key': 'id', 'label': 'Afkeuren', 'icon': 'fa-solid fa-times', 'class': 'btn-danger action-btn', 'role': 'button'}
         ]
       }
     ) }}

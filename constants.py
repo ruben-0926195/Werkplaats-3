@@ -44,8 +44,8 @@ PROTECTED_API_ROUTES = {
     "api_research.update_research",
     "api_research.delete_research",
     "api_disability.get_all_disabilities",
-    "api_subscription.get_all_user_research",
-    "api_subscription.get_user_research",
+    "api_subscription.get_all_subscription",
+    "api_subscription.get_subscription",
     "api_subscription.join_research",
     "api_subscription.withdraw_from_research"
 }

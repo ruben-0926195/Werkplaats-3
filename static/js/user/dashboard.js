@@ -15,12 +15,12 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.href = `/api/researches/${id}`;
         }
 
-        if (action === 'Inschrijven') {
+        if (action === 'Aanmelden') {
             target.disabled = true;
             handleJoinResearch(target, id); 
         }
 
-        if (action === 'Uitschrijven') {
+        if (action === 'Afmelden') {
             target.disabled = true;
             handleWithdrawFromResearch(target, id); 
         }

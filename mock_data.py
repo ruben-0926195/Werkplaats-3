@@ -123,7 +123,7 @@ def create_orgs():
     numbers = get_numbers(AMOUNT)
     
     demo_organisatie = (
-        "Demo Organsisatie",
+        "Demo Organisatie",
         fake.organisatie_type(),                    
         "https://demo-organisatie-1.nl/",
         fake.paragraph(nb_sentences=3),

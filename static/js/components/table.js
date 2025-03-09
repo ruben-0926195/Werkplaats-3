@@ -32,7 +32,7 @@ class Table {
         this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
 
         this.page = 1;
-        this.records = 10;
+        this.records = 5;
         this.totalPages = 1;
 
         this.init();
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 // Pagination
                 tableInstance.page = 1;
-                tableInstance.records = 10
+                tableInstance.records = 5
                 // Sort
                 tableInstance.currentColumn = '';
                 tableInstance.currentOrder = '';
