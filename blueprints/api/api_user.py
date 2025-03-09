@@ -2,6 +2,7 @@ from flask import Blueprint, abort, request, url_for
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
+from utils import send_email
 
 api_user = Blueprint("api_user", __name__)
 
@@ -96,6 +97,13 @@ def create_user():
     if not data.get("voorwaarden_akkoord"):
         abort(500, description="Registratie mislukt")
 
+    send_email(
+        data.get("email"),
+        "Registratie succesvol",
+        "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd."
+    )
+    return 'ok'
+
     beperkingen = data.get("beperkingen")
     try:
         um = UserModel()
@@ -103,6 +111,11 @@ def create_user():
         if user_id:
             resp = um.add_user_disabilities(user_id, beperkingen)
             if resp:
+                send_email(
+                    data.get("email"),
+                    "Registratie succesvol",
+                    "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd."
+                )
                 return {
                     "success": True,
                     "message": "Registratie succesvol",
