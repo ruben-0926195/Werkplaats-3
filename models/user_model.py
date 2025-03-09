@@ -23,12 +23,12 @@ class UserModel(Model):
         return None
 
     def get_all_user(self, search_term, sort_by, order):
-        args = None
+        args = []
 
         query = """
         SELECT *
         FROM gebruikers
-        WHERE status = Nieuw
+        WHERE status = 'Nieuw'
         """
         
         if search_term:
