@@ -18,7 +18,7 @@ class ResearchModel(Model):
             query = """
             SELECT *
             FROM onderzoeken
-            WHERE status = "Nieuw"
+            WHERE status = 'Nieuw'
             """
             
             if search_term:
@@ -131,7 +131,7 @@ class ResearchModel(Model):
         hide_joined = kwargs.get("hide_joined")
 
         query = None
-        args = None
+        args = []
 
         if role == "admin":
             query = """
