@@ -15,3 +15,9 @@ def user_detail():
         return "Geen gebruiker ID opgegeven", 400
     return render_template("admin/users-details.html", user_id=user_id)
 
+@admin.route("/research-detail")
+def research_detail():
+    research_id = request.args.get("id")
+    if not research_id:
+        return "Geen onderzoek ID opgegeven", 400
+    return render_template("admin/onderzoek-details.html", research_id=research_id)
