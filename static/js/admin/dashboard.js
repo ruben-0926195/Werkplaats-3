@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-
     const activeTab = localStorage.getItem("activeTab");
     if (activeTab) {
         const tabElement = [...document.querySelectorAll('.title')]
@@ -27,20 +26,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const action = button.getAttribute('data-action');
             const id = button.getAttribute('data-id');
-            console.log("Clicked action:", action, "ID:", id);
 
             const activeTable = document.querySelector('.title.active')?.textContent.trim();
-            if (!activeTable) {
-                console.warn("Geen actieve tabel gevonden.");
-                return;
-            }
+            if (!activeTable) return;
 
             if (activeTable === 'Gebruikers') {
                 handleUserActions(action, id);
+            } else if (activeTable === 'Organisaties') {
+                handleOrganizationActions(action, id);
             } else if (activeTable === 'Nieuwe_Onderzoeken') {
                 handleResearchActions(action, id);
-            } else {
-                console.warn("Onbekende tabel geselecteerd:", activeTable);
             }
         });
     });
@@ -55,13 +50,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (response.ok) {
                 alert(`${endpoint} ${status.toLowerCase()}!`);
-
-
                 const activeTable = document.querySelector('.title.active')?.textContent.trim();
                 if (activeTable) {
                     setActiveTab(activeTable);
                 }
-
                 location.reload();
             } else {
                 const errorData = await response.json();
@@ -78,8 +70,14 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.href = `/admin/user-detail?id=${id}`;
         } else if (action === 'Goedgekeurd' || action === 'Afgekeurd') {
             updateStatus('users', id, action);
-        } else {
-            console.warn("Onbekende gebruikersactie:", action);
+        }
+    }
+
+    function handleOrganizationActions(action, id) {
+        if (action === 'Details') {
+            window.location.href = `/admin/organization-detail?id=${id}`;
+        } else if (action === 'Goedgekeurd' || action === 'Afgekeurd') {
+            updateStatus('organizations', id, action);
         }
     }
 
@@ -88,8 +86,6 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.href = `/admin/research-detail?id=${id}`;
         } else if (action === 'Goedkeuren' || action === 'Afkeuren') {
             updateStatus('researches', id, action === 'Goedkeuren' ? 'Goedgekeurd' : 'Afgekeurd');
-        } else {
-            console.warn("Onbekende onderzoeksactie:", action);
         }
     }
 });

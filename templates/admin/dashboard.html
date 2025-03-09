@@ -13,23 +13,31 @@
     {% include "components/navbar.html" %}
 
     {{ table(
-      titles=["Gebruikers", "Nieuwe_Onderzoeken"],
+      titles=[
+        "Gebruikers",
+        "Organisaties",
+        "Nieuwe_Onderzoeken"
+      ],
       active_title="Gebruikers",
       id={
         "Gebruikers": "gebruikers",
+        "Organisaties": "organisaties",
         "Nieuwe_Onderzoeken": "nieuwe_onderzoeken"
       },
       placeholder={
         "Gebruikers": "gebruikers",
+        "Organisaties": "organisaties",
         "Nieuwe_Onderzoeken": "onderzoeken"
       },
       endpoint={
         "Gebruikers": "users",
+        "Organisaties": "organizations",
         "Nieuwe_Onderzoeken": "researches"
       },
       params={
         "Gebruikers": "&verberg_nieuw=false",
-        "Nieuwe_Onderzoeken": "&verberg_nieuw=false"
+        "Organisaties": "&verberg_nieuw=false",
+        "Nieuwe_onderzoeken": "&verberg_nieuw=false"
       },
       delay=30000,
       has_search=True,
@@ -39,6 +47,12 @@
         "Gebruikers": [
           {'key': 'voornaam', 'label': 'Voornaam', 'sortable': True},
           {'key': 'achternaam', 'label': 'Achternaam', 'sortable': True},
+          {'key': 'email', 'label': 'E-mail', 'sortable': True},
+          {'key': 'status', 'label': 'Status', 'sortable': True}
+        ],
+        "Organisaties": [
+          {'key': 'organisatie_naam', 'label': 'Naam', 'sortable': True},
+          {'key': 'contactpersoon', 'label': 'Contactpersoon', 'sortable': True},
           {'key': 'email', 'label': 'E-mail', 'sortable': True},
           {'key': 'status', 'label': 'Status', 'sortable': True}
         ],
@@ -53,6 +67,11 @@
           {'key': 'gebruiker_id', 'label': 'Details', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'button'},
           {'key': 'gebruiker_id', 'label': 'Goedgekeurd', 'icon': 'fa-check', 'class': 'btn-success action-btn', 'role': 'button'},
           {'key': 'gebruiker_id', 'label': 'Afgekeurd', 'icon': 'fa-times', 'class': 'btn-danger action-btn', 'role': 'button'}
+        ],
+        "Organisaties": [
+          {'key': 'organisatie_id', 'label': 'Details', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'button'},
+          {'key': 'organisatie_id', 'label': 'Goedgekeurd', 'icon': 'fa-check', 'class': 'btn-success action-btn', 'role': 'button'},
+          {'key': 'organisatie_id', 'label': 'Afgekeurd', 'icon': 'fa-times', 'class': 'btn-danger action-btn', 'role': 'button'}
         ],
         "Nieuwe_Onderzoeken": [
           {'key': 'onderzoek_id', 'label': 'Details', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'button'},
