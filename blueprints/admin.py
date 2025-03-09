@@ -21,3 +21,11 @@ def research_detail():
     if not research_id:
         return "Geen onderzoek ID opgegeven", 400
     return render_template("admin/onderzoek-details.html", research_id=research_id)
+
+
+@admin.route("/organization-detail")
+def organization_detail():
+    organization_id = request.args.get("id")
+    if not organization_id:
+        return "Geen organisatie ID opgegeven", 400
+    return render_template("admin/organisatie_details.html", organization_id=organization_id)

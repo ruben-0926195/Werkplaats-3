@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Organisatie Details{% endblock %}
+
+{% block body %}
+<main>
+    {% include "components/navbar.html" %}
+
+    <section class="container">
+        <h1 id="organization-title">Organisatie Details</h1>
+
+        <div id="organization-info" class="details">
+            <p>Organisatie laden...</p>
+        </div>
+
+        <button id="back-btn" class="btn btn-secondary">Terug naar Dashboard</button>
+    </section>
+</main>
+
+<script src="/static/js/admin/organizations-details.js"></script>
+{% endblock %}
