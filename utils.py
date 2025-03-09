@@ -8,7 +8,6 @@ def hash_plain_text(plain_text):
 def verify_plain_text(plain_text, hashed_plain_text):
     return bcrypt.checkpw(plain_text.encode("utf-8"), hashed_plain_text.encode("utf-8"))
 
-
 def send_email(email, title, content):
     MAILERSEND_API_KEY = os.getenv('MAILERSEND_API_KEY')
     MAILERSEND_TEMPLATE_ID = os.getenv('MAILERSEND_TEMPLATE_ID')
@@ -29,7 +28,7 @@ def send_email(email, title, content):
                     "content": str(content),
                 },
             }
-        ],
+        ]
     }
 
     return mailer.send(mail_data)

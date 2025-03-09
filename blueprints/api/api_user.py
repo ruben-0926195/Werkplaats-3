@@ -97,13 +97,6 @@ def create_user():
     if not data.get("voorwaarden_akkoord"):
         abort(500, description="Registratie mislukt")
 
-    send_email(
-        data.get("email"),
-        "Registratie succesvol",
-        "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd."
-    )
-    return 'ok'
-
     beperkingen = data.get("beperkingen")
     try:
         um = UserModel()
@@ -114,7 +107,7 @@ def create_user():
                 send_email(
                     data.get("email"),
                     "Registratie succesvol",
-                    "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd."
+                    "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd om in te kunnen loggen."
                 )
                 return {
                     "success": True,
