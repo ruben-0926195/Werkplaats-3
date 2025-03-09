@@ -47,7 +47,7 @@
                 beperkingen: formData.getAll('beperkingen'),
                 hulpmiddelen: formData.get('hulpmiddelen'),
                 contact_voorkeur: formData.get('contact_voorkeur'),
-                onderzoektype_voorkeur: formData.getAll('onderzoektype_voorkeur'),
+                onderzoektype_voorkeur: formData.getAll('onderzoektype_voorkeur').join(', '),
                 heeft_voogd: formData.has('heeft_voogd'),
                 naam_voogd: formData.get('naam_voogd'),
                 email_voogd: formData.get('email_voogd'),
@@ -63,7 +63,6 @@
                 });
 
                 const result = await response.json();
-                console.log('result', result);
 
                 if (result.success) {
                     form.classList.remove('was-validated');
