@@ -13,7 +13,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (activeTable === 'Gebruikers') {
                 handleUserActions(action, id);
-            }  else {
+            } else if (activeTable === 'Nieuwe_Onderzoeken') {
+                handleResearchActions(action, id);
+            } else {
                 console.warn("Onbekende tabel geselecteerd:", activeTable);
             }
         });
@@ -51,3 +53,14 @@ function handleUserActions(action, id) {
     }
 }
 
+
+
+function handleResearchActions(action, id) {
+    if (action === 'Details') {
+        window.location.href = `/admin/research-detail?id=${id}`;
+    } else if (action === 'Goedkeuren' || action === 'Afkeuren') {
+        updateStatus('researches', id, action === 'Goedkeuren' ? 'Goedgekeurd' : 'Afgekeurd');
+    } else {
+        console.warn("Onbekende onderzoeksactie:", action);
+    }
+}
