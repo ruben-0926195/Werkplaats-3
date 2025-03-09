@@ -143,7 +143,7 @@ def update_user(user_id):
                 status = data.get("status", "Nieuw")
                 status_messages = {
                     "Goedgekeurd": "Uw account is goedgekeurd, u kunt nu inloggen. <a href='http://127.0.0.1:5000/login'>Klik hier om in te loggen</a>",
-                    "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie. <a class='contact__item contact__telephone' href='tel:00310302398270'>030 - 239 82 70</span></a>",
+                    "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie.",
                     "Nieuw": "Uw account is nog in behandeling, u krijgt binnenkort een e-mail van ons."
                 }
                 um = UserModel()
@@ -151,7 +151,7 @@ def update_user(user_id):
                 if result:
                     send_email(
                         result["email"],
-                        f"Account status {status}",
+                        f"Account status: {status}",
                         f"{status_messages[status]}"
                     )
                 return {
