@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const actions = new Set(['Goedkeuren', 'Afkeuren']);
+
     function setActiveTab(tabId) {
         localStorage.setItem("activeTab", tabId);
     }
@@ -18,26 +20,28 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    document.querySelectorAll('tbody').forEach(tbody => {
-        tbody.addEventListener('click', function (event) {
-            const target = event.target;
-            const button = target.closest('.action-btn');
-            if (!button) return;
+    const tbody = document.querySelector('.table-section');
+    tbody.addEventListener('click', function (event) {
+        const target = event.target;
+        const button = target.closest('.action-btn');
+        if (!button) return;
 
-            const action = button.getAttribute('data-action');
-            const id = button.getAttribute('data-id');
+        const action = button.getAttribute('data-action');
+        const id = button.getAttribute('data-id');
 
-            const activeTable = document.querySelector('.title.active')?.textContent.trim();
-            if (!activeTable) return;
+        const activeTable = document.querySelector('.title.active')?.textContent.trim();
+        
+        if (!activeTable) return;
 
-            if (activeTable === 'Gebruikers') {
-                handleUserActions(action, id);
-            } else if (activeTable === 'Organisaties') {
-                handleOrganizationActions(action, id);
-            } else if (activeTable === 'Nieuwe_Onderzoeken') {
-                handleResearchActions(action, id);
-            }
-        });
+        if (activeTable === 'Gebruikers') {
+            handleUserActions(action, id);
+        } else if (activeTable === 'Organisaties') {
+            handleOrganizationActions(action, id);
+        } else if (activeTable === 'Onderzoeken') {
+            handleResearchActions(action, id);
+        } else if (activeTable === 'Registraties') {
+            handleSubscriptionActions(action, id);
+        };
     });
 
     async function updateStatus(endpoint, id, status) {
@@ -68,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function handleUserActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/user-detail?id=${id}`;
-        } else if (action === 'Goedgekeurd' || action === 'Afgekeurd') {
+        } else if (actions.has(action)) {
             updateStatus('users', id, action);
         }
     }
@@ -76,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function handleOrganizationActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/organization-detail?id=${id}`;
-        } else if (action === 'Goedgekeurd' || action === 'Afgekeurd') {
+        } else if (actions.has(action)) {
             updateStatus('organizations', id, action);
         }
     }
@@ -84,8 +88,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function handleResearchActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/research-detail?id=${id}`;
-        } else if (action === 'Goedkeuren' || action === 'Afkeuren') {
-            updateStatus('researches', id, action === 'Goedkeuren' ? 'Goedgekeurd' : 'Afgekeurd');
+        } else if (actions.has(action)) {
+            updateStatus('researches', id, action);
+        }
+    }
+
+    function handleSubscriptionActions(action, id) {
+        if (action === 'Details') {
+            window.location.href = `/subscription_details?id=${id}`;
+        } else if (actions.has(action)) {
+            updateStatus('subscriptions', id, action);
         }
     }
 });

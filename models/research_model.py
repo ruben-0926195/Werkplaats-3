@@ -96,6 +96,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking
+            AND einddatum > DATE('now')
             """
 
             args = [id, id]
@@ -198,6 +199,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking
+            AND einddatum > DATE('now')
             """
             args = [id, id]
 
@@ -256,6 +258,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking
+            AND einddatum > DATE('now')
             AND oz.onderzoek_id = ?
             """
             return self.fetch_one(query, id, research_id)

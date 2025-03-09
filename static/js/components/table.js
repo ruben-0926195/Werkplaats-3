@@ -54,6 +54,14 @@ class Table {
 
         setInterval(() => {
             const tbody = document.querySelector('tbody');
+            const tr = tbody ? tbody.querySelector('tr') : null;
+            if (tr && tr.getAttribute('aria-live') === 'polite') {
+                this.fetchData();
+            }
+        }, 250);
+
+        setInterval(() => {
+            const tbody = document.querySelector('tbody');
             if (tbody && tbody.innerHTML.trim() === "") {
                 this.renderEmptyTable();
             }
@@ -74,6 +82,7 @@ class Table {
             .then(data => {
                 if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
+                    this.updatePagination();
                 } else {
                     this.renderTableRows(data.data);
                     this.updatePagination(data.total_pages, data.current_page);
@@ -185,9 +194,12 @@ class Table {
         });
     }
 
-    updatePagination(totalPages, currentPage) {
+    updatePagination(totalPages = 1, currentPage = 1) {
+        const paginationContainer = document.querySelector(".pagination");
         this.totalPages = totalPages;
         this.page = currentPage;
+
+        totalPages === 1 ? paginationContainer.classList.add("d-none") : paginationContainer.classList.remove("d-none");
 
         document.getElementById('current-page').textContent = this.page;
         document.getElementById('total-pages').textContent = this.totalPages;
@@ -320,15 +332,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.params = tableInstance.allParams[title.innerHTML]
                 // Placeholder
                 tableInstance.placeholder = tableInstance.allPlaceholders[title.innerHTML]
-                // Search
+                // Search;
+                tableInstance.searchValue = '';
                 const searchInput = document.querySelector('.search-input');
                 if (searchInput) {
                     searchInput.placeholder = `Zoek ${tableInstance.allPlaceholders[title.innerHTML]}...`;
                     searchInput.id = `search-input-${tableInstance.allIds[title.innerHTML]}`;
+                    searchInput.value = '';
                 }
-
+                // Pagination
                 tableInstance.page = 1;
                 tableInstance.records = 10
+                // Sort
+                tableInstance.currentColumn = '';
+                tableInstance.currentOrder = '';
 
                 tableInstance.fetchData();
             });

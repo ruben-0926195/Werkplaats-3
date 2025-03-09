@@ -1,8 +1,8 @@
 import { showToast } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('tbody').forEach(tbody =>
-        tbody.addEventListener('click', function (event) {
+    const tbody = document.querySelector('.table-section');
+    tbody.addEventListener('click', function (event) {
         const target = event.target;
         const button = target.closest('.action-btn');
 
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
             handleWithdrawFromResearch(target, id); 
         }
 
-    }));
+    });
 
     // handle user research join
     function handleJoinResearch(target, id) {

@@ -46,7 +46,7 @@ class UserModel(Model):
                 OR LOWER(status) LIKE LOWER(?)
             )
             """
-            args = [f"%{search_term}%"] * 11
+            args = [f"%{search_term}%"] * 10
             
         if sort_by:
             query += f" ORDER BY {sort_by} {order}"

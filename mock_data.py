@@ -77,23 +77,55 @@ fake.add_provider(tussenvoegsels)
 fake.add_provider(geslachten)
 fake.add_provider(hulpmiddelen)
 
-def research_title():
-    first_word = random.choice(["visuele beperking", "auditieve beperking"])
-    return f"{fake.word()}-{first_word}-{random.randint(1, 100)}"
-
-def create_orgs():
-    organisaties = []
-    unique_urls = set()
-    for _ in range(30):
-        url = fake.url()
-        while url in unique_urls:
-            url = fake.url()
-        unique_urls.add(url)
+def get_research_titles(amount:int) -> list[str]:
+    unique_titles = set()
+    while len(unique_titles) < amount:
+        disability = random.choice(["visuele beperking", "auditieve beperking"])
+        unique_titles.add(f"{fake.word()}-{random.randint(1, 1000)}-{disability}-{random.randint(1, 1000)}")
         
+    return list(unique_titles)
+    
+def get_org_names(amount:int) -> list[str]:
+    unique_names = set()
+    while len(unique_names) < amount:
+        unique_names.add(fake.company())
+    
+    return list(unique_names)
+
+def get_urls(amount:int) -> list[str]:
+    unique_urls = set()
+    while len(unique_urls) < amount:
+        unique_urls.add(fake.url())
+        
+    return list(unique_urls)
+        
+def get_emails(amount:int) -> list[str]:
+    unique_emails = set()
+    while len(unique_emails) < amount:
+        unique_emails.add(fake.email())
+
+    return list(unique_emails)
+
+def get_numbers(amount:int) -> list[str]:
+    unique_numbers = set()
+    while len(unique_numbers) < amount:
+        unique_numbers.add(fake.phone_number())
+
+    return list(unique_numbers)
+        
+def create_orgs():
+    AMOUNT = 30
+    organisaties = []
+    
+    org_names = get_org_names(AMOUNT)
+    urls = get_urls(AMOUNT)
+    emails = get_emails(AMOUNT)
+    numbers = get_numbers(AMOUNT)
+    
     demo_organisatie = (
-        fake.company(),
+        "Demo Organsisatie",
         fake.organisatie_type(),                    
-        fake.url(),
+        "https://demo-organisatie-1.nl/",
         fake.paragraph(nb_sentences=3),
         fake.name(),
         "demo@organisatie.nl",
@@ -104,27 +136,31 @@ def create_orgs():
     )
     organisaties.append(demo_organisatie)
     
-    for url in unique_urls:
+    for i in range(AMOUNT):
         organisatie = (
-            fake.company(),               
+            org_names[i],               
             fake.organisatie_type(),                    
-            url, 
+            urls[i], 
             fake.paragraph(nb_sentences=3),
             fake.name(),
-            fake.email(),
+            emails[i],
             fake.password(length=10),
-            fake.phone_number(),
+            numbers[i],
             fake.sentence(nb_words=10),
             "Nieuw"
         )
         organisaties.append(organisatie)
     return organisaties
-    
+
 def create_new_research():
+    AMOUNT = 20
     nieuwe_onderzoeken = []
-    for _ in range(50):
+    
+    research_titles = get_research_titles(AMOUNT)
+    
+    for i in range(AMOUNT):
         onderzoek = (
-            research_title(),               
+            research_titles[i],               
             "Nieuw",                    
             0, 
             fake.paragraph(nb_sentences=3),
@@ -144,9 +180,9 @@ def create_new_research():
     
 def create_approved_research():
     goedgekeurde_onderzoeken = []
-    for _ in range(100):
+    for _ in range(50):
         vb_onderzoek = (
-            f"{fake.word()}-visuele beperking-{random.randint(1, 100)}",               
+            f"{fake.word()}-{random.randint(1, 1000)}-visuele beperking-{random.randint(1, 1000)}",             
             "Goedgekeurd",                    
             1, 
             fake.paragraph(nb_sentences=3),
@@ -163,9 +199,9 @@ def create_approved_research():
         )
         goedgekeurde_onderzoeken.append(vb_onderzoek)
         
-    for _ in range(100):
+    for _ in range(50):
         ab_onderzoek = (
-            f"{fake.word()}-auditieve beperking-{random.randint(1, 100)}",               
+            f"{fake.word()}-{random.randint(1, 1000)}-auditieve beperking-{random.randint(1, 1000)}",              
             "Goedgekeurd",                    
             1, 
             fake.paragraph(nb_sentences=3),
@@ -184,10 +220,14 @@ def create_approved_research():
     return goedgekeurde_onderzoeken
     
 def create_rejected_research():
+    AMOUNT = 10
     afgekeurde_onderzoeken = []
-    for _ in range(30):
+    
+    research_titles = get_research_titles(AMOUNT)
+    
+    for i in range(AMOUNT):
         onderzoek = (
-            research_title(),               
+            research_titles[i],               
             "Afgekeurd",                    
             0, 
             fake.paragraph(nb_sentences=3),
@@ -206,10 +246,14 @@ def create_rejected_research():
     return afgekeurde_onderzoeken
     
 def create_closed_research(): 
+    AMOUNT = 8
     gesloten_onderzoeken = []
-    for _ in range(15):
+    
+    research_titles = get_research_titles(AMOUNT)
+    
+    for i in range(AMOUNT):
         onderzoek = (
-            research_title(),               
+            research_titles[i],               
             "Gesloten",                    
             0, 
             fake.paragraph(nb_sentences=3),
@@ -228,7 +272,12 @@ def create_closed_research():
     return gesloten_onderzoeken
 
 def create_users():
+    AMOUNT = 50
     ervaringsdeskundigen = []
+    
+    emails = get_emails(AMOUNT)
+    numbers = get_numbers(AMOUNT)
+        
     demo_beheerder = (
         fake.first_name(),
         fake.tussenvoegsel(),
@@ -281,7 +330,7 @@ def create_users():
     )
     ervaringsdeskundigen.append(demo_ervaringsdeskundige)
     
-    for _ in range(100):
+    for i in range(AMOUNT):
         ervaringsdeskundige = (
             fake.first_name(),
             fake.tussenvoegsel(),
@@ -289,8 +338,8 @@ def create_users():
             str(fake.date_of_birth(minimum_age=18, maximum_age=80)),
             fake.geslacht(),
             fake.postcode(),
-            fake.phone_number(),
-            fake.email(),
+            numbers[i],
+            emails[i],
             fake.password(length=10),
             fake.hulpmiddel(),
             fake.voorkeur_benadering(),

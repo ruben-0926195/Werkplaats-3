@@ -50,7 +50,7 @@ class UserResearchModel(Model):
             INNER JOIN gebruikers AS g ON g.gebruiker_id = go.gebruiker_id
             INNER JOIN gebruiker_beperking AS gb ON gb.gebruiker_id = g.gebruiker_id
             INNER JOIN beperkingen AS b ON b.beperking_id = gb.beperking_id
-            WHERE go.status = "Nieuw"
+            WHERE status = "Nieuw"
             """
             
             if search_term:
@@ -70,6 +70,7 @@ class UserResearchModel(Model):
             query += f" LIMIT {limit} OFFSET {offset}"
 
             if args:
+                
                 return self.fetch_all(query, *args)
             
             return self.fetch_all(query)
