@@ -70,7 +70,7 @@ def get_user(user_id):
 @api_user.route("/", methods=["POST"])
 def create_user():
     data = request.get_json()
-    if not data.get("voorwaarden"):
+    if not data.get("voorwaarden_akkoord"):
         abort(500, description="Registratie mislukt")
         
     beperkingen = data.get("beperkingen")
