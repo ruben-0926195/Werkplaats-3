@@ -3,29 +3,50 @@ from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
-
 api_user = Blueprint("api_user", __name__)
+
 
 @api_user.route("/", methods=["GET"])
 def get_all_user():
     payload = get_jwt()
     role = payload.get("role")
-    
+
     if role != "admin":
         abort(401, description="U kunt geen overzicht krijgen van alle gebruikers")
-        
+
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
 
+    page = request.args.get("pagina", "1")
+    records = request.args.get("aantal", "10")
+
+    try:
+        page = int(page)
+        records = int(records)
+    except ValueError:
+        page, records = 1, 10
+
     try:
         um = UserModel()
-        result = um.get_all_user(search_term, sort_by, order)
-        if result:
+        all_results = um.get_all_user(search_term=search_term, sort_by=sort_by, order=order)
+
+        # **Paginatie toepassen binnen Python**
+        total_records = len(all_results)
+        total_pages = (total_records // records) + (1 if total_records % records > 0 else 0)
+
+        # Bepalen welke records op de huidige pagina worden weergegeven
+        start = (page - 1) * records
+        end = start + records
+        paginated_results = all_results[start:end]
+
+        if paginated_results:
             return {
                 "success": True,
-                "data": result,
-                "message": "Gebruikers gevonden"
+                "data": paginated_results,
+                "message": "Gebruikers gevonden",
+                "current_page": page,
+                "total_pages": total_pages
             }, 200
         return {
             "success": False,
@@ -37,18 +58,19 @@ def get_all_user():
         print(e)
         abort(500)
 
+
 @api_user.route("/<user_id>", methods=["GET"])
 def get_user(user_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
- 
+
     if role == "ervaringsdeskundige" and id != int(user_id):
         abort(401, description="U kunt geen gegevens van een andere gebruiker ophalen.")
-        
+
     if role == "organisatie":
         abort(401, description="U kunt geen gegevens van een gebruiker ophalen.")
-        
+
     try:
         um = UserModel()
         result = um.get_user(user_id)
@@ -67,12 +89,13 @@ def get_user(user_id):
         print(e)
         abort(500)
 
+
 @api_user.route("/", methods=["POST"])
 def create_user():
     data = request.get_json()
     if not data.get("voorwaarden"):
         abort(500, description="Registratie mislukt")
-        
+
     beperkingen = data.get("beperkingen")
     try:
         um = UserModel()
@@ -87,21 +110,22 @@ def create_user():
                 }, 201
         abort(500, description="Registratie mislukt")
     except HTTPException as e:
-        raise e 
+        raise e
     except Exception as e:
         abort(500, description=f"Registratie mislukt, ${e}")
+
 
 @api_user.route("/<user_id>", methods=["PUT", "PATCH"])
 def update_user(user_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     if role == "ervaringsdeskundige" and id != int(user_id):
         abort(401, description="U kunt de gegevens van andere gebruikers niet wijzigen :)")
     elif role == "organisatie":
         abort(401, description="U kunt de gegevens van een ervaringsdeskundige niet wijzigen")
-        
+
     data = request.get_json()
     beperkingen = data.get("beperkingen")
     try:
@@ -126,22 +150,23 @@ def update_user(user_id):
                 }, 200
         abort(500, description="Iets ging mis tijdens het wijzigen van uw gegevens")
     except HTTPException as e:
-        raise e 
+        raise e
     except Exception as e:
         abort(500, description=f"Iets ging mis tijdens het wijzigen van uw gegevens, ${e}")
+
 
 @api_user.route("/<user_id>", methods=["DELETE"])
 def delete_user(user_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     if role != "ervaringsdeskundige":
         abort(401, description="U kunt geen gebruikers verwijderen")
-           
+
     if id != int(user_id):
         abort(401, description="U kunt geen andere gebruikers verwijderen :)")
-        
+
     try:
         rm = UserModel()
         response = rm.delete_user(user_id)

@@ -22,13 +22,13 @@ def get_all_research():
     try:
         page = int(page)
     except ValueError:
-        page = 1  # Default to page 1 if conversion fails
+        page = 1
 
     records = request.args.get("aantal", "10")
     try:
         records = int(records)
     except ValueError:
-        records = 10  # Default to 10 records per page
+        records = 10
 
     offset = (page - 1) * records
 
