@@ -18,12 +18,12 @@ class OrganizationModel(Model):
         return None
 
     def get_all_organization(self, search_term, sort_by, order):
-        args = None
+        args = []
         
         query = """
         SELECT *
         FROM organisaties
-        WHERE status = Nieuw
+        WHERE status = 'Nieuw'
         """
         
         if search_term:
