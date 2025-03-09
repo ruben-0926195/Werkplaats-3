@@ -347,7 +347,16 @@ class ResearchModel(Model):
         WHERE onderzoek_id = ?
         """
         return self.fetch_one(query, research_id)
-        
+
+    def get_research_organisation(self, research_id):
+        query = """
+        SELECT org.email, oz.titel
+        FROM onderzoeken AS oz
+        INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
+        WHERE oz.onderzoek_id = ?
+        """
+        return self.fetch_one(query, research_id)
+
     def update_research_status(self, data, research_id):
         status = data.get("status", "Nieuw")
         

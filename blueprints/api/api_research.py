@@ -2,6 +2,7 @@ from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
+from utils import send_email
 
 api_research = Blueprint('api_research', __name__)
 
@@ -140,6 +141,22 @@ def update_research(research_id):
         else:
             rowcount = rm.update_research(data, research_id, id)
         if rowcount:
+            if role == "admin":
+                data_rs_org = rm.get_research_organisation(research_id)
+                titel = data_rs_org.get("titel")
+                email = data_rs_org.get("email")
+
+                status = data.get("status", "Nieuw")
+                status_messages = {
+                    "Goedgekeurd": f"Uw onderzoek \"{titel}\" is goedgekeurd en zichtbaar voor ervaringsdeskundigen.",
+                    "Afgekeurd": f"Uw onderzoek \"{titel}\" is afgekeurd en niet zichtbaar voor ervaringsdeskundigen.",
+                    "Nieuw": f"Uw onderzoek \"{titel}\" is nog in behandeling, u krijgt binnenkort een e-mail van ons."
+                }
+                send_email(
+                    f"{email}",
+                    f"Onderzoek status: {status}",
+                    f"{status_messages[status]}"
+                )
             return {
                 "success": True,
                 "message": "Wijzigingen voor dit onderzoek zijn opgeslagen"
