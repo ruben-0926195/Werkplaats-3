@@ -33,24 +33,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const action = button.getAttribute('data-action');
         const id = button.getAttribute('data-id');
-        const row = button.closest('tr');
+
 
         const activeTable = document.querySelector('.title.active')?.textContent.trim();
 
         if (!activeTable) return;
 
         if (activeTable === 'Gebruikers') {
-            handleUserActions(action, id, row);
+            handleUserActions(action, id);
         } else if (activeTable === 'Organisaties') {
-            handleOrganizationActions(action, id, row);
+            handleOrganizationActions(action, id);
         } else if (activeTable === 'Onderzoeken') {
-            handleResearchActions(action, id, row);
+            handleResearchActions(action, id);
         } else if (activeTable === 'Aanmeldingen') {
-            handleSubscriptionActions(action, id, row);
+            handleSubscriptionActions(action, id);
         }
     });
 
-    async function updateStatus(endpoint, id, status, row) {
+    async function updateStatus(endpoint, id, status, ) {
         try {
             const response = await fetch(`/api/${endpoint}/${id}`, {
                 method: "PATCH",
@@ -70,35 +70,35 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function handleUserActions(action, id, row) {
+    function handleUserActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/user-detail?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('users', id, action, row);
+            updateStatus('users', id, action);
         }
     }
 
-    function handleOrganizationActions(action, id, row) {
+    function handleOrganizationActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/organization-detail?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('organizations', id, action, row);
+            updateStatus('organizations', id, action);
         }
     }
 
-    function handleResearchActions(action, id, row) {
+    function handleResearchActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/research-detail?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('researches', id, action, row);
+            updateStatus('researches', id, action);
         }
     }
 
-    function handleSubscriptionActions(action, id, row) {
+    function handleSubscriptionActions(action, id) {
         if (action === 'Details') {
             window.location.href = `/admin/subscription_details?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('subscriptions', id, action, row);
+            updateStatus('subscriptions', id, action);
         }
     }
 });
