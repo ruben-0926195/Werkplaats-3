@@ -1,5 +1,10 @@
+import { showToast } from '../util/utils.js';
+
 document.addEventListener('DOMContentLoaded', function () {
-    const actions = new Set(['Goedkeuren', 'Afkeuren']);
+    const actions = new Map([
+        ['Goedkeuren', 'Goedgekeurd'],
+        ['Afkeuren', 'Afgekeurd']
+    ]);
 
     function setActiveTab(tabId) {
         localStorage.setItem("activeTab", tabId);
@@ -29,8 +34,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const action = button.getAttribute('data-action');
         const id = button.getAttribute('data-id');
 
+
         const activeTable = document.querySelector('.title.active')?.textContent.trim();
-        
+
         if (!activeTable) return;
 
         if (activeTable === 'Gebruikers') {
@@ -41,31 +47,26 @@ document.addEventListener('DOMContentLoaded', function () {
             handleResearchActions(action, id);
         } else if (activeTable === 'Aanmeldingen') {
             handleSubscriptionActions(action, id);
-        };
+        }
     });
 
-    async function updateStatus(endpoint, id, status) {
+    async function updateStatus(endpoint, id, status, ) {
         try {
             const response = await fetch(`/api/${endpoint}/${id}`, {
                 method: "PATCH",
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status }),
+                body: JSON.stringify({ status: actions.get(status) || status }),
             });
 
             if (response.ok) {
-                alert(`${endpoint} ${status.toLowerCase()}!`);
-                const activeTable = document.querySelector('.title.active')?.textContent.trim();
-                if (activeTable) {
-                    setActiveTab(activeTable);
-                }
-                location.reload();
+                window.dispatchEvent(new Event('table-refresh'));
+                showToast('success', `${endpoint} is ${actions.get(status) || status}`);
             } else {
-                const errorData = await response.json();
-                alert(`Fout bij bijwerken van ${endpoint}: ${errorData.message || "Onbekende fout."}`);
+                showToast('error', `Fout bij het bijwerken van ${endpoint}`);
             }
         } catch (error) {
             console.error(`Fout bij bijwerken van ${endpoint}:`, error);
-            alert("Er is een fout opgetreden.");
+            showToast('error', `Er is een fout opgetreden bij het verwerken van de actie.`);
         }
     }
 
