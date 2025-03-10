@@ -2,6 +2,7 @@ from flask import Blueprint, abort, request, url_for
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
+from utils import send_email
 
 api_user = Blueprint("api_user", __name__)
 
@@ -103,6 +104,11 @@ def create_user():
         if user_id:
             resp = um.add_user_disabilities(user_id, beperkingen)
             if resp:
+                send_email(
+                    data.get("email"),
+                    "Registratie succesvol",
+                    "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd om in te kunnen loggen."
+                )
                 return {
                     "success": True,
                     "message": "Registratie succesvol",
@@ -134,6 +140,20 @@ def update_user(user_id):
         if role == "admin":
             rowcount = um.update_user_status(user_id, data)
             if rowcount:
+                status = data.get("status", "Nieuw")
+                status_messages = {
+                    "Goedgekeurd": "Uw account is goedgekeurd, u kunt nu inloggen. <a href='http://127.0.0.1:5000/login'>Klik hier om in te loggen</a>",
+                    "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie.",
+                    "Nieuw": "Uw account is nog in behandeling, u krijgt binnenkort een e-mail van ons."
+                }
+                um = UserModel()
+                result = um.get_user(user_id)
+                if result:
+                    send_email(
+                        result["email"],
+                        f"Account status: {status}",
+                        f"{status_messages[status]}"
+                    )
                 return {
                     "success": True,
                     "message": "Wijzigingen zijn succesvol opgeslagen"
