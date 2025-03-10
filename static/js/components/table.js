@@ -54,14 +54,6 @@ class Table {
 
         setInterval(() => {
             const tbody = document.querySelector('tbody');
-            const tr = tbody ? tbody.querySelector('tr') : null;
-            if (tr && tr.getAttribute('aria-live') === 'polite') {
-                this.fetchData();
-            }
-        }, 250);
-
-        setInterval(() => {
-            const tbody = document.querySelector('tbody');
             if (tbody && tbody.innerHTML.trim() === "") {
                 this.renderEmptyTable();
             }
