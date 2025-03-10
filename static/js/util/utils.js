@@ -41,7 +41,9 @@ function setCookie(name, value, days=31) {
 
 // show a toast notification
 function showToast(type='info', message, delay=10000) {
-    const toastContainer = document.querySelector('.toast-container');
+    const toastContainer = document?.querySelector('.toast-container');
+    if (!toastContainer) return;
+
     const icons = {
         info: 'fa-circle-info',
         danger: 'fa-circle-exclamation',
@@ -62,6 +64,32 @@ function showToast(type='info', message, delay=10000) {
     const toastElement = toastContainer.lastElementChild;
     const bsToast = new bootstrap.Toast(toastElement);
     bsToast.show();
+}
+
+function showConfirmModal(title, message, link, backdrop=true, keyboard=true, focus=true) {
+    const confirmContainer = document?.querySelector('.confirm-container');
+    if (!confirmContainer) return;
+
+    confirmContainer.innerHTML = `
+        <div class="modal fade" tabindex="-1"
+            data-bs-backdrop="${backdrop}" 
+            data-bs-keyboard="${keyboard}" 
+            data-bs-focus="${focus}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content p-3 p-sm-4">
+                    <div class="modal-body">
+                        <h2 class="modal-title pb-2 fw-bold fs-4">${title}</h2>
+                        <p>${message}</p>
+                        <a href="${link}" class="btn btn-sm btn-primary fw-bold w-100" role="link">Bevestigen</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const modalElement = confirmContainer.querySelector('.modal');
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
 }
 
 // determine if a color is light or dark CREDITS (Andreas Wik August 7, 2018) https://awik.io/determine-color-bright-dark-using-javascript/
@@ -86,4 +114,4 @@ function isLightOrDark(color) {
     return 'dark';
 }
 
-export { setFieldValue, setCookie, getCookie, isLightOrDark, showToast };
+export { setFieldValue, setCookie, getCookie, showToast, showConfirmModal, isLightOrDark };
