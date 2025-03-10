@@ -55,24 +55,19 @@ class Table {
 
         setInterval(() => {
             const tbody = document.querySelector('tbody');
-            const tr = tbody ? tbody.querySelector('tr') : null;
-            if (tr && tr.getAttribute('aria-live') === 'polite') {
-                this.fetchData();
-            }
-        }, 250);
-
-        setInterval(() => {
-            const tbody = document.querySelector('tbody');
             if (tbody && tbody.innerHTML.trim() === "") {
                 this.renderEmptyTable();
             }
         }, 250);
 
+        window.addEventListener('table-refresh', () => {
+            this.fetchData();
+        });
+
         setInterval(() => {
             this.fetchData();
         }, this.delay);
     }
-
 
     fetchData() {
         const searchTermEncoded = encodeURIComponent(this.searchValue);
@@ -87,7 +82,6 @@ class Table {
                 } else {
                     this.renderTableRows(data.data);
                     this.updatePagination(data.total_pages, data.current_page);
-                    window.dispatchEvent(new Event('table-refresh'));
                 }
             })
             .catch(error => {
@@ -132,7 +126,7 @@ class Table {
 
     renderEmptyTable() {
         this.tableBody.innerHTML = `
-        <tr aria-live="polite">
+        <tr>
             <td class="text-center py-5" colspan="${this.colSpan}">
                 <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
                 <p class="no-results-message" role="alert" >Geen passende ${this.placeholder} gevonden</p>
@@ -142,7 +136,7 @@ class Table {
 
     renderErrorTable() {
         this.tableBody.innerHTML = `
-            <tr aria-live="polite">
+            <tr>
                 <td class="text-center py-5" colspan="${this.colSpan}">
                     <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
                     <p class="error-message" role="alert" >Er is iets fout gegaan bij het ophalen van de ${this.placeholder}</p>
