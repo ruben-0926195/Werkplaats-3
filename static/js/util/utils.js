@@ -66,7 +66,7 @@ function showToast(type='info', message, delay=10000) {
     bsToast.show();
 }
 
-function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='btn-primary', content=null, link=null, onConfirm=()=>{}, backdrop='static', keyboard=false, focus=true }) {
+function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='btn-primary', content=null, link=null, onConfirm=()=>{}, backdrop='true', keyboard=true, focus=true }) {
     const confirmContainer = document?.querySelector('.confirm-container');
     if (!confirmContainer) return;
 

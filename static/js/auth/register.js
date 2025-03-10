@@ -70,8 +70,7 @@ import { confirmModal } from '../util/utils.js';
                         link: result.redirect,
                         confirmText: 'Ga naar login',
                         backdrop: 'static',
-                        keyboard: false,
-                        focus: true
+                        keyboard: false
                     });
                 }
             } catch (error) {

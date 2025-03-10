@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (action === 'Afmelden') {
             const title = target?.closest('tr')?.querySelector('td')?.textContent
-            
+
             confirmModal({
                 title: 'Afmelden onderzoek',
                 message: `Weet je zeker dat je je wilt afmelden voor <strong>${title||'dit onderzoek'}</strong>?`,
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 const row = target.closest('tr');
                 if (data.success && row) {
-                    row.remove();
+                    window.dispatchEvent(new Event('table-refresh'));
                     showToast('success', `${data.message}`);
                 }
             })
@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 const row = target.closest('tr');
                 if (data.success && row) {
-                    row.remove();
+                    window.dispatchEvent(new Event('table-refresh'));
                     showToast('success', `${data.message}`);
                 }
             })
