@@ -260,7 +260,6 @@ class Table {
         }
     }
 
-
     updateTableHeaders(headers, has_action) {
         let theadContent = `<tr class="text-uppercase" aria-live="polite">`;
 
@@ -355,6 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Pagination
                 tableInstance.page = 1;
                 tableInstance.records = 5
+                document.querySelector('.records-per-page').value = '5';
                 // Sort
                 tableInstance.currentColumn = '';
                 tableInstance.currentOrder = '';
