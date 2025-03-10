@@ -1,0 +1,27 @@
+meta {
+  name: create_research
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://127.0.0.1:5000/api/researches
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "age_min": 18,
+    "age_max": 67,
+    "description": "What the darn-diddily-doodily did you just say about me, you little witcharooney? I’ll have you know I graduated top of my class at Springfield Bible College, and I’ve been involved in numerous secret mission trips in Capital City, and I have over 300 confirmed baptisms. I am trained in the Old Testament and I’m the top converter in the entire church mission group. You are nothing to me but just another heathen.",
+    "end_date": "2025-07-21",
+    "location": "Springfield",
+    "research_type": "Online",
+    "disability": "Fibromyalgie",
+    "reward": "50 Euro",
+    "start_date": "2025-04-15",
+    "title": "Best Simpsons Character",
+    "with_reward": 1
+  }
+}

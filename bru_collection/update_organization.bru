@@ -1,0 +1,29 @@
+meta {
+  name: update_organization
+  type: http
+  seq: 3
+}
+
+put {
+  url: http://127.0.0.1:5000/api/organizations/:organization_id
+  body: json
+  auth: none
+}
+
+params:path {
+  organization_id: 1
+}
+
+body:json {
+  {
+    "contact": "David Elmo Miguel Orpheus",
+    "description": "Aangepaste beschrijving",
+    "details": "Aangepaste overige details",
+    "email": "demo@organisatie.nl",
+    "name": "Demo Organisatie v2",
+    "number": "(010)-7492893",
+    "password": "demo123",
+    "type": "Commercieel",
+    "website": "https://demo-organisatie-v2.nl/"
+  }
+}

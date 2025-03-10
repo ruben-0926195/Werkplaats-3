@@ -1,0 +1,15 @@
+meta {
+  name: get_research
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://127.0.0.1:5000/api/researches/:research_id
+  body: none
+  auth: none
+}
+
+params:path {
+  research_id: 1
+}
