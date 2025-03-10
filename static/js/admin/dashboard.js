@@ -1,5 +1,10 @@
+import { showToast } from '../util/utils.js';
+
 document.addEventListener('DOMContentLoaded', function () {
-    const actions = new Set(['Goedkeuren', 'Afkeuren']);
+    const actions = new Map([
+        ['Goedkeuren', 'Goedgekeurd'],
+        ['Afkeuren', 'Afgekeurd']
+    ]);
 
     function setActiveTab(tabId) {
         localStorage.setItem("activeTab", tabId);
@@ -28,76 +33,72 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const action = button.getAttribute('data-action');
         const id = button.getAttribute('data-id');
+        const row = button.closest('tr');
 
         const activeTable = document.querySelector('.title.active')?.textContent.trim();
-        
+
         if (!activeTable) return;
 
         if (activeTable === 'Gebruikers') {
-            handleUserActions(action, id);
+            handleUserActions(action, id, row);
         } else if (activeTable === 'Organisaties') {
-            handleOrganizationActions(action, id);
+            handleOrganizationActions(action, id, row);
         } else if (activeTable === 'Onderzoeken') {
-            handleResearchActions(action, id);
+            handleResearchActions(action, id, row);
         } else if (activeTable === 'Aanmeldingen') {
-            handleSubscriptionActions(action, id);
-        };
+            handleSubscriptionActions(action, id, row);
+        }
     });
 
-    async function updateStatus(endpoint, id, status) {
+    async function updateStatus(endpoint, id, status, row) {
         try {
             const response = await fetch(`/api/${endpoint}/${id}`, {
                 method: "PATCH",
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status }),
+                body: JSON.stringify({ status: actions.get(status) || status }),
             });
 
             if (response.ok) {
-                alert(`${endpoint} ${status.toLowerCase()}!`);
-                const activeTable = document.querySelector('.title.active')?.textContent.trim();
-                if (activeTable) {
-                    setActiveTab(activeTable);
-                }
-                location.reload();
+                row.remove();
+                showToast('success', `${endpoint} is ${actions.get(status) || status}`);
             } else {
-                const errorData = await response.json();
-                alert(`Fout bij bijwerken van ${endpoint}: ${errorData.message || "Onbekende fout."}`);
+                showToast('error', `Fout bij het bijwerken van ${endpoint}`);
             }
         } catch (error) {
             console.error(`Fout bij bijwerken van ${endpoint}:`, error);
-            alert("Er is een fout opgetreden.");
+            showToast('error', `Er is een fout opgetreden bij het verwerken van de actie.`);
         }
     }
 
-    function handleUserActions(action, id) {
+    function handleUserActions(action, id, row) {
         if (action === 'Details') {
             window.location.href = `/admin/user-detail?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('users', id, action);
+            updateStatus('users', id, action, row);
         }
     }
 
-    function handleOrganizationActions(action, id) {
+    function handleOrganizationActions(action, id, row) {
         if (action === 'Details') {
             window.location.href = `/admin/organization-detail?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('organizations', id, action);
+            updateStatus('organizations', id, action, row);
         }
     }
 
-    function handleResearchActions(action, id) {
+    function handleResearchActions(action, id, row) {
         if (action === 'Details') {
             window.location.href = `/admin/research-detail?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('researches', id, action);
+            updateStatus('researches', id, action, row);
         }
     }
 
-    function handleSubscriptionActions(action, id) {
+    function handleSubscriptionActions(action, id, row) {
         if (action === 'Details') {
             window.location.href = `/admin/subscription_details?id=${id}`;
         } else if (actions.has(action)) {
-            updateStatus('subscriptions', id, action);
+            updateStatus('subscriptions', id, action, row);
         }
     }
 });
