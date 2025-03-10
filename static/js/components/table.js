@@ -51,6 +51,7 @@ class Table {
         });
 
         this.addPaginationControls();
+        this.addRecordsDropdownEvent();
 
         setInterval(() => {
             const tbody = document.querySelector('tbody');
@@ -245,6 +246,17 @@ class Table {
             });
 
             container.appendChild(button);
+        }
+    }
+
+    addRecordsDropdownEvent() {
+        const dropdown = document.querySelector('.records-per-page');
+        if (dropdown) {
+            dropdown.addEventListener('change', (e) => {
+                this.records = e.target.value;
+                this.page = 1;
+                this.fetchData();
+            });
         }
     }
 
