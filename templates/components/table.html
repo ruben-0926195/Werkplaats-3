@@ -14,32 +14,33 @@
     has_create=False,
     actions={},
     links={}
-    )
-%}
+    ) %}
     <section
-        aria-label="{{ active_title }}" class="container table-section my-4"
-        data-endpoint="{{ endpoint[active_title]|string }}"
-        data-params="{{ params[active_title]|string }}"
-        data-placeholder="{{ placeholder[active_title]|string }}"
-        data-delay="{{ delay|int }}"
-        data-actions='{{ actions[active_title]|tojson }}'
-        data-link="{{ links[active_title]|string }}"
-        data-all-ids='{{ id|tojson }}'
-        data-all-placeholders='{{ placeholder|tojson }}'
-        data-all-endpoints='{{ endpoint|tojson }}'
-        data-all-params='{{ params|tojson }}'
-        data-all-headers='{{ headers|tojson }}'
-        data-all-actions='{{ actions|tojson }}'
-        data-all-links='{{ links|tojson }}'
+            aria-label="{{ active_title }}" class="container table-section my-4"
+            data-endpoint="{{ endpoint[active_title]|string }}"
+            data-params="{{ params[active_title]|string }}"
+            data-placeholder="{{ placeholder[active_title]|string }}"
+            data-delay="{{ delay|int }}"
+            data-actions='{{ actions[active_title]|tojson }}'
+            data-link="{{ links[active_title]|string }}"
+            data-all-ids='{{ id|tojson }}'
+            data-all-placeholders='{{ placeholder|tojson }}'
+            data-all-endpoints='{{ endpoint|tojson }}'
+            data-all-params='{{ params|tojson }}'
+            data-all-headers='{{ headers|tojson }}'
+            data-all-actions='{{ actions|tojson }}'
+            data-all-links='{{ links|tojson }}'
     >
 
         <div class="block d-flex flex-column gap-2">
             <div class="d-flex align-items-center gap-3" role="tablist">
                 {% for title in titles %}
                     {% if title == active_title %}
-                        <h2 class="fs-3 fw-bold title user-select-none active" tabindex="0" role="tab" aria-selected="true" aria-controls="table-{{ id[active_title] }}">{{ title }}</h2>
+                        <h2 class="fs-3 fw-bold title user-select-none active" tabindex="0" role="tab"
+                            aria-selected="true" aria-controls="table-{{ id[active_title] }}">{{ title }}</h2>
                     {% else %}
-                        <h2 class="fs-3 fw-bold title user-select-none" tabindex="0" role="tab" aria-selected="false" aria-controls="table-{{ id[active_title] }}">{{ title }}</h2>
+                        <h2 class="fs-3 fw-bold title user-select-none" tabindex="0" role="tab" aria-selected="false"
+                            aria-controls="table-{{ id[active_title] }}">{{ title }}</h2>
                     {% endif %}
                 {% endfor %}
             </div>
@@ -49,17 +50,18 @@
                     <div class="search-wrapper flex-grow-1">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" id="search-input-{{ id[active_title] }}" class="search-input form-control"
-                               placeholder="Zoek {{ placeholder[active_title] }}..." aria-label="Zoekbalk {{ placeholder }}">
+                               placeholder="Zoek {{ placeholder[active_title] }}..."
+                               aria-label="Zoekbalk {{ placeholder }}">
                     </div>
                 {% endif %}
 
                 {% if has_filters %}
                     <div class="filters-wrapper">
                         {% if has_create %}
-                        <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-primary fw-bold">
-                           <i class="fas fa-plus"></i>
-                        Nieuw
-                        </a>
+                            <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-primary fw-bold">
+                                <i class="fas fa-plus"></i>
+                                Nieuw
+                            </a>
                         {% endif %}
                         <button class="btn btn-sm btn-primary fw-bold" data-bs-toggle="dropdown" aria-expanded="false"
                                 aria-haspopup="true" aria-controls="filter-form-{{ id[active_title] }}">
@@ -67,7 +69,8 @@
                             Filters
                         </button>
                         <div class="dropdown-menu shadow-lg">
-                            <form id="filter-form-{{ id[active_title] }}" class="filter-form py-3 px-4" aria-label="Filterformulier">
+                            <form id="filter-form-{{ id[active_title] }}" class="filter-form py-3 px-4"
+                                  aria-label="Filterformulier">
                                 <fieldset class="form-group mb-4">
                                     <legend class="fw-bold mb-4">Filteren</legend>
                                     <div class="spinner-border text-primary" role="status">
@@ -109,7 +112,8 @@
                     </thead>
                     <tbody>
                     <tr>
-                        <td class="text-center py-5" colspan="{{ headers[active_title]|length + actions[active_title]|length }}">
+                        <td class="text-center py-5"
+                            colspan="{{ headers[active_title]|length + actions[active_title]|length }}">
                             <div class="spinner-border text-primary" role="status" aria-live="polite">
                                 <span class="visually-hidden">Bezig met inladen van {{ placeholder[active_title] }}</span>
                             </div>
@@ -120,13 +124,29 @@
             </div>
 
             {% if has_pagination %}
-                <div class="pagination d-flex flex-wrap-reverse justify-content-between align-items-center gap-2">
-                    <p class="m-0" aria-live="polite">
-                        <span>Pagina</span>
-                        <span class="text-muted" id="current-page">{{ current_page }}</span>
-                        <span>van</span>
-                        <span class="text-muted" id="total-pages">{{ total_pages }}</span>
-                    </p>
+                <div class="pagination d-flex justify-content-between align-items-center gap-3">
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <p class="m-0 d-flex align-items-center gap-1" aria-live="polite">
+                            <span>Pagina</span>
+                            <span class="text-muted" id="current-page">{{ current_page }}</span>
+                            <span>van</span>
+                            <span class="text-muted" id="total-pages">{{ total_pages }}</span>
+                        </p>
+
+                        <div class="d-flex align-items-center gap-1">
+                            <label for="recordsPerPage" class="visually-hidden">Aantal resultaten per pagina</label>
+                            <select id="recordsPerPage" class="records-per-page form-select form-select-sm w-auto"
+                                    title="Aantal rijen per pagina"
+                                    aria-label="Aantal rijen per pagina">
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                    </div>
+
 
                     <div class="d-flex align-items-center gap-2">
                         <button class="btn btn-primary btn-icon rounded-circle prev-page"
@@ -147,6 +167,7 @@
                     </div>
                 </div>
             {% endif %}
+
 
         </div>
     </section>
