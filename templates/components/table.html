@@ -135,8 +135,10 @@
                         </p>
 
                         <div class="d-flex align-items-center gap-1">
-                            <select class="records-per-page form-select form-select-sm w-auto"
-                                    aria-label="Selecteer aantal resultaten per pagina">
+                            <label for="recordsPerPage" class="visually-hidden">Aantal resultaten per pagina</label>
+                            <select id="recordsPerPage" class="records-per-page form-select form-select-sm w-auto"
+                                    title="Aantal rijen per pagina"
+                                    aria-label="Aantal rijen per pagina">
                                 <option value="5" selected>5</option>
                                 <option value="10">10</option>
                                 <option value="25">25</option>
@@ -144,6 +146,7 @@
                             </select>
                         </div>
                     </div>
+
 
                     <div class="d-flex align-items-center gap-2">
                         <button class="btn btn-primary btn-icon rounded-circle prev-page"
