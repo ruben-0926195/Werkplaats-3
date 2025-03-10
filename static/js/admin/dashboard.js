@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (response.ok) {
-                row.remove();
+                window.dispatchEvent(new Event('table-refresh'));
                 showToast('success', `${endpoint} is ${actions.get(status) || status}`);
             } else {
                 showToast('error', `Fout bij het bijwerken van ${endpoint}`);
