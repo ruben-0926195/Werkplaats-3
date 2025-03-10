@@ -1,4 +1,4 @@
-import { showToast } from '../util/utils.js';
+import { showToast, confirmModal } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     const tbody = document.querySelector('.table-section');
@@ -21,8 +21,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (action === 'Afmelden') {
-            target.disabled = true;
-            handleWithdrawFromResearch(target, id); 
+            const title = target?.closest('tr')?.querySelector('td')?.textContent
+            
+            confirmModal({
+                title: 'Afmelden onderzoek',
+                message: `Weet je zeker dat je je wilt afmelden voor <strong>${title||'dit onderzoek'}</strong>?`,
+                confirmText: 'Afmelden',
+                confirmClass: 'btn-danger',
+                onConfirm: () => handleWithdrawFromResearch(target, id)
+            });
         }
 
     });

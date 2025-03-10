@@ -66,21 +66,31 @@ function showToast(type='info', message, delay=10000) {
     bsToast.show();
 }
 
-function showConfirmModal(title, message, link, backdrop=true, keyboard=true, focus=true) {
+function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='btn-primary', content=null, link=null, onConfirm=()=>{}, backdrop='static', keyboard=false, focus=true }) {
     const confirmContainer = document?.querySelector('.confirm-container');
     if (!confirmContainer) return;
 
     confirmContainer.innerHTML = `
-        <div class="modal fade" tabindex="-1"
+        <div class="modal fade" id="confirmDialog" tabindex="-1" 
             data-bs-backdrop="${backdrop}" 
             data-bs-keyboard="${keyboard}" 
             data-bs-focus="${focus}">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content p-3 p-sm-4">
-                    <div class="modal-body">
-                        <h2 class="modal-title pb-2 fw-bold fs-4">${title}</h2>
+                    <div class="modal-header py-1 border-0">
+                        <h2 class="modal-title fw-bold fs-4">${title}</h2>
+                        ${keyboard ? '<button type="button" class="btn-close fs-6" data-bs-dismiss="modal" aria-label="Close"></button>' : ''}
+                    </div>
+                    <div class="modal-body py-2">
                         <p>${message}</p>
-                        <a href="${link}" class="btn btn-sm btn-primary fw-bold w-100" role="link">Bevestigen</a>
+                        ${content ? content : ''}
+                        <div class="d-flex gap-2 pt-2">
+                            ${link 
+                                ? `<a href="${link}" class="btn btn-sm ${confirmClass} fw-bold">${confirmText}</a>`
+                                : `<button id="cancelBtn" class="btn btn-sm btn-outline fw-bold">Annuleren</button>
+                                <button id="confirmBtn" class="btn btn-sm ${confirmClass} fw-bold">${confirmText}</button>`
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
@@ -89,6 +99,18 @@ function showConfirmModal(title, message, link, backdrop=true, keyboard=true, fo
 
     const modalElement = confirmContainer.querySelector('.modal');
     const modal = new bootstrap.Modal(modalElement);
+
+    if (!link) {
+        confirmContainer.querySelector('#cancelBtn').addEventListener('click', () => {
+            modal.hide();
+        });
+
+        confirmContainer.querySelector('#confirmBtn').addEventListener('click', () => {
+            onConfirm();
+            modal.hide();
+        });
+    }
+
     modal.show();
 }
 
@@ -114,4 +136,4 @@ function isLightOrDark(color) {
     return 'dark';
 }
 
-export { setFieldValue, setCookie, getCookie, showToast, showConfirmModal, isLightOrDark };
+export { setFieldValue, setCookie, getCookie, showToast, confirmModal, isLightOrDark };

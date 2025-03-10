@@ -1,11 +1,9 @@
-// TODO:
-// - Redo submitForm
+import { confirmModal } from '../util/utils.js';
 
 (() => {
         'use strict';
 
         const form = document.getElementById('register-form');
-
         form.addEventListener('submit', event => {
             if (event.key === 'Enter' && event.target.type !== 'submit') {
                 event.preventDefault();
@@ -66,7 +64,15 @@
 
                 if (result.success) {
                     form.classList.remove('was-validated');
-                    // window.location.href = result.redirect;
+                    confirmModal({
+                        title: 'Registratie voltooid',
+                        message: 'Uw account moet eerst worden goedgekeurd voordat u kunt inloggen. U ontvangt een e-mail zodra de goedkeuring is voltooid.',
+                        link: result.redirect,
+                        confirmText: 'Ga naar login',
+                        backdrop: 'static',
+                        keyboard: false,
+                        focus: true
+                    });
                 }
             } catch (error) {
                 console.error('Error:', error);
