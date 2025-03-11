@@ -30,19 +30,29 @@ tests {
     expect(data).to.have.all.keys('access_token', 'message', 'redirect', 'success');
   });
   
-  test("should have correct message and redirect values", function() {
+  test("should have success set to true", function() {
+    const body = res.getBody();
+    
+    expect(body.success).to.be.true;
+  });
+  
+  test("should have message 'Login succesvol'", function() {
     const data = res.getBody();
     
     expect(data.message).to.equal('Login succesvol');
+  });
+  
+  test("should have redirect '/organisatie/'", function() {
+    const data = res.getBody();
+    
     expect(data.redirect).to.equal('/organisatie/');
-    expect(data.success).to.be.true;
   });
   
   test("should return access_token as a JWT", function() {
     const data = res.getBody();
     
     expect(data.access_token).to.be.a('string');
-    expect(data.access_token.split('.')).to.have.lengthOf(3);  // Checks JWT parts
+    expect(data.access_token.split('.')).to.have.lengthOf(3);
   });
   
 }

@@ -25,3 +25,35 @@ body:json {
     "with_reward": 1
   }
 }
+
+tests {
+  test("should return status 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  
+  test("should return JSON object with correct keys", function() {
+    const body = res.getBody();
+    
+    expect(body).to.be.an('object');
+    expect(body).to.have.all.keys('data', 'message', 'success');
+  });
+  
+  test("should have success set to true", function() {
+    const body = res.getBody();
+    
+    expect(body.success).to.be.true;
+  });
+  
+  test("should have message 'Onderzoek aangemaakt'", function() {
+    const body = res.getBody();
+    
+    expect(body.message).to.equal("Onderzoek aangemaakt");
+  });
+  
+  test("should return data as an Integer", function() {
+    const body = res.getBody();
+    
+    expect(body.data).to.be.a('number');
+  });
+  
+}

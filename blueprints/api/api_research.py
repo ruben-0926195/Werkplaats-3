@@ -111,7 +111,7 @@ def create_research():
             return {
                 "success": True,
                 "data": last_row_id,
-                "message": "Onderzoek toegevoegd"
+                "message": "Onderzoek aangemaakt"
             }, 201
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:

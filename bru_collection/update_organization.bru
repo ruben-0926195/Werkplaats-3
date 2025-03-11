@@ -27,3 +27,29 @@ body:json {
     "website": "https://demo-organisatie-v2.nl/"
   }
 }
+
+tests {
+  test("should return status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  
+  test("should return JSON object with correct keys", function() {
+    const body = res.getBody();
+  
+    expect(body).to.be.an('object');
+    expect(body).to.have.all.keys('message', 'success');
+  });
+  
+  test("should have success set to true", function() {
+    const body = res.getBody();
+  
+    expect(body.success).to.be.true;
+  });
+  
+  test("should have message 'Wijzigingen voor uw organisatie zijn opgeslagen'", function() {
+    const body = res.getBody();
+  
+    expect(body.message).to.equal("Wijzigingen voor uw organisatie zijn opgeslagen");
+  });
+  
+}
