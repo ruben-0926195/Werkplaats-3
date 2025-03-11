@@ -4,8 +4,6 @@ class ResearchDetails {
         this.researchId = new URLSearchParams(window.location.search).get('id');
         this.sections = {
             research: document.querySelector('#research-info'),
-            organizationName: document.querySelector('#organization-name'),
-            organizationEmail: document.querySelector('#organization-email')
         };
         this.init();
     }
@@ -30,7 +28,6 @@ class ResearchDetails {
             this.researchData = data.data;
             this.renderResearchData(this.researchData);
 
-            // ✅ Organisatiegegevens ophalen als organisatie_id bestaat
             if (this.researchData.organisatie_id) {
                 this.fetchOrganizationData(this.researchData.organisatie_id);
             }
@@ -46,18 +43,16 @@ class ResearchDetails {
             const data = await response.json();
 
             if (data.success) {
-                this.sections.organizationName.textContent = data.data.organisatie_naam || "Onbekend";
-                this.sections.organizationEmail.textContent = data.data.email || "Niet beschikbaar";
+                this.renderOrganizationData(data.data);
             }
         } catch (error) {
             console.error('Error fetching organization data:', error);
-            this.sections.organizationName.textContent = "Niet beschikbaar";
-            this.sections.organizationEmail.textContent = "Niet beschikbaar";
+            this.renderOrganizationData(null);
         }
     }
 
     renderResearchData(research) {
-        this.sections.research.innerHTML = this.createTabContent({
+        const researchContent = this.createTabContent({
             "Titel": research.titel,
             "Status": research.status,
             "Beschikbaar": research.beschikbaar ? 'Ja' : 'Nee',
@@ -65,20 +60,30 @@ class ResearchDetails {
             "Begindatum": research.begindatum,
             "Einddatum": research.einddatum,
             "Onderzoekstype": research.onderzoek_type,
-            "Locatie": research.locatie,
+            "Locatie": research.locatie || 'Geen opgegeven',
             "Met Beloning": research.met_beloning ? 'Ja' : 'Nee',
             "Beloning": research.beloning || 'Geen opgegeven',
             "Leeftijd Doelgroep": `${research.leeftijd_doelgroep_van} - ${research.leeftijd_doelgroep_tot} jaar`,
             "Beperking": research.beperking || 'Geen opgegeven'
         });
+
+        this.sections.research.innerHTML = researchContent;
+    }
+
+    renderOrganizationData(organization) {
+        const organizationContent = this.createTabContent({
+            "Ingediend door": organization?.organisatie_naam || "Onbekend",
+            "Contact Organisatie": organization?.email || "Niet beschikbaar"
+        });
+
+        this.sections.research.innerHTML += organizationContent;
     }
 
     createTabContent(data) {
         return Object.entries(data)
-            .map(([key, value]) => `<p><strong>${key}</strong><br>${value}</p>`)
+            .map(([key, value]) => `<p><strong>${key}:</strong><br>${value}</p>`)
             .join('');
     }
 }
 
-// Start de pagina wanneer de DOM is geladen
 document.addEventListener('DOMContentLoaded', () => new ResearchDetails());
