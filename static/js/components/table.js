@@ -44,7 +44,7 @@ class Table {
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
             column.addEventListener('keypress', (event) => {
-                if (event.key === 'Enter') {
+                if (event.key === 'Enter' || event.key === ' ') {
                     this.handleSortingChange(column);
                 }
             });
@@ -324,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.sortableColumns?.forEach(column => {
                     column.addEventListener('click', () => tableInstance.handleSortingChange(column));
                     column.addEventListener('keypress', (event) => {
-                        if (event.key === 'Enter') {
+                        if (event.key === 'Enter' || event.key === ' ') {
                             tableInstance.handleSortingChange(column);
                         }
                     });
@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             title.addEventListener('keydown', (event) => {
-                if (event.key === "Enter") {
+                if (event.key === "Enter" || event.key === " ") {
                     title.click();
                 }
             });
