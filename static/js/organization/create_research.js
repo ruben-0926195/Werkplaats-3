@@ -1,3 +1,4 @@
+import { showToast } from "../util/utils.js";
 document.getElementById("research-form").addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -17,10 +18,14 @@ document.getElementById("research-form").addEventListener("submit", function (ev
         })
         .then(data => {
             console.log("Success:", data);
-            window.location.href = `/organisatie`
+           showToast('success', `${data.message}`, 2000);
+             setTimeout(() => {
+                 window.location.href = `/organisatie`;
+             }, 2000);
         })
         .catch(error => {
             console.error("Fetch error:", error);
+            showToast('danger', 'Er is iets fout gegaan bij het maken van een onderzoek');
         });
 });
 
