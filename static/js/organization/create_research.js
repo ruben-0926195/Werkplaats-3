@@ -1,4 +1,5 @@
-import { showToast } from "../util/utils.js";
+import {showToast} from "../util/utils.js";
+
 document.getElementById("research-form").addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -14,14 +15,22 @@ document.getElementById("research-form").addEventListener("submit", function (ev
     })
         .then(response => {
             console.log("Response status:", response.status);
+
+            if (!response.ok) {
+                return response.json().then(err => {
+                    console.log("Error Response Body:", err);
+                    throw new Error(err.message || `Error ${response.status}`);
+                });
+            }
+
             return response.json();
         })
         .then(data => {
             console.log("Success:", data);
-           showToast('success', `${data.message}`, 2000);
-             setTimeout(() => {
-                 window.location.href = `/organisatie`;
-             }, 2000);
+            showToast('danger', error.message || 'Er is iets fout gegaan bij het maken van een onderzoek', 2000);
+            setTimeout(() => {
+                window.location.href = `/organisatie`;
+            }, 2000);
         })
         .catch(error => {
             console.error("Fetch error:", error);
