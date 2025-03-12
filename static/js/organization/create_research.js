@@ -27,7 +27,7 @@ document.getElementById("research-form").addEventListener("submit", function (ev
         })
         .then(data => {
             console.log("Success:", data);
-            showToast('danger', error.message || 'Er is iets fout gegaan bij het maken van een onderzoek', 2000);
+            showToast('success', `${data.message}`, 5000);
             setTimeout(() => {
                 window.location.href = `/organisatie`;
             }, 2000);
