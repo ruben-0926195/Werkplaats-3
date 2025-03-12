@@ -2,24 +2,35 @@ from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
-
+from utils import send_email
 
 api_research = Blueprint('api_research', __name__)
+
 
 @api_research.route("/", methods=["GET"])
 def get_all_research():
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
     hide_joined = request.args.get("verberg_aangemeld", "false").lower() == "true"
     hide_available = request.args.get("verberg_beschikbaar", "false").lower() == "true"
 
-    page = int(request.args.get("pagina", 1))
-    records = int(request.args.get("aantal", 10))
+    page = request.args.get("pagina", "1")
+    try:
+        page = int(page)
+    except ValueError:
+        page = 1
+
+    records = request.args.get("aantal", "10")
+    try:
+        records = int(records)
+    except ValueError:
+        records = 10
+
     offset = (page - 1) * records
 
     try:
@@ -35,9 +46,9 @@ def get_all_research():
                                      limit=records)
 
         total_records = rm.get_all_research_count(id=id,
-                                           role=role,
-                                           search_term=search_term,
-                                           hide_joined=hide_joined)
+                                                  role=role,
+                                                  search_term=search_term,
+                                                  hide_joined=hide_joined)
 
         total_pages = (total_records // records) + (1 if total_records % records > 0 else 0)
 
@@ -54,17 +65,18 @@ def get_all_research():
             "message": "Onderzoeken niet gevonden"
         }, 200
     except HTTPException as e:
-        raise e     
+        raise e
     except Exception as e:
         print(e)
         abort(500)
-        
+
+
 @api_research.route("/<research_id>", methods=["GET"])
 def get_research(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     try:
         rm = ResearchModel()
         result = rm.get_research(research_id, id, role)
@@ -76,22 +88,23 @@ def get_research(research_id):
             }, 200
         abort(404, description="Onderzoek niet gevonden")
     except HTTPException as e:
-        raise e     
+        raise e
     except Exception as e:
         print(e)
         abort(500)
+
 
 @api_research.route("/", methods=["POST"])
 def create_research():
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     data = request.get_json()
-    
+
     if role != "organisatie":
-        abort(401, description="U kunt geen onderzoeken aanmaken")
-        
+        abort(403, description="U kunt geen onderzoeken aanmaken")
+
     try:
         rm = ResearchModel()
         last_row_id = rm.create_research(data=data, id=id)
@@ -99,7 +112,7 @@ def create_research():
             return {
                 "success": True,
                 "data": last_row_id,
-                "message": "Onderzoek toegevoegd"
+                "message": "Onderzoek aangemaakt"
             }, 201
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
@@ -108,17 +121,18 @@ def create_research():
         print(e)
         abort(500)
 
+
 @api_research.route("/<research_id>", methods=["PATCH"])
 def update_research(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     data = request.get_json()
 
     if role == "ervaringsdeskundige":
         abort(401, description="U kunt geen onderzoeken wijzigen")
-   
+
     try:
         rm = ResearchModel()
         rowcount = 0
@@ -127,6 +141,22 @@ def update_research(research_id):
         else:
             rowcount = rm.update_research(data, research_id, id)
         if rowcount:
+            if role == "admin":
+                data_rs_org = rm.get_research_organisation(research_id)
+                titel = data_rs_org.get("titel")
+                email = data_rs_org.get("email")
+
+                status = data.get("status", "Nieuw")
+                status_messages = {
+                    "Goedgekeurd": f"Uw onderzoek \"{titel}\" is goedgekeurd en zichtbaar voor ervaringsdeskundigen.",
+                    "Afgekeurd": f"Uw onderzoek \"{titel}\" is afgekeurd en niet zichtbaar voor ervaringsdeskundigen.",
+                    "Nieuw": f"Uw onderzoek \"{titel}\" is nog in behandeling, u krijgt binnenkort een e-mail van ons."
+                }
+                send_email(
+                    f"{email}",
+                    f"Onderzoek status: {status}",
+                    f"{status_messages[status]}"
+                )
             return {
                 "success": True,
                 "message": "Wijzigingen voor dit onderzoek zijn opgeslagen"
@@ -138,15 +168,16 @@ def update_research(research_id):
         print(e)
         abort(500)
 
+
 @api_research.route("/<research_id>", methods=["DELETE"])
 def delete_research(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
-    
+
     if role != "organisatie":
         abort(401, description="U kunt geen onderzoeken verwijderen")
-           
+
     try:
         rm = ResearchModel()
         response = rm.delete_research(research_id, id)

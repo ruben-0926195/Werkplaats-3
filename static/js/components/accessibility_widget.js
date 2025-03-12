@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const savedColors = getCookie('custom-colors');
         if (savedColors) {
             const colors = JSON.parse(savedColors);
+            console.log(colors);
             for (const [key, value] of Object.entries(colors)) {
                 body.style.setProperty(`--${key}`, value);
                 document.getElementById(`${key}-color`).value = value;
@@ -30,12 +31,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (key === 'background') {
                     const theme = isLightOrDark(value);
                     body.setAttribute('data-bs-theme', theme);
-                }
-
-                if (key === 'text') {
-                    body.style.setProperty('--text-white', value);
-                    body.style.setProperty('--text-primary', value);
-                    body.style.setProperty('--text-dark-blue', value); 
                 }
             }
         }

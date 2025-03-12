@@ -41,7 +41,9 @@ function setCookie(name, value, days=31) {
 
 // show a toast notification
 function showToast(type='info', message, delay=10000) {
-    const toastContainer = document.querySelector('.toast-container');
+    const toastContainer = document?.querySelector('.toast-container');
+    if (!toastContainer) return;
+
     const icons = {
         info: 'fa-circle-info',
         danger: 'fa-circle-exclamation',
@@ -62,6 +64,54 @@ function showToast(type='info', message, delay=10000) {
     const toastElement = toastContainer.lastElementChild;
     const bsToast = new bootstrap.Toast(toastElement);
     bsToast.show();
+}
+
+function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='btn-primary', content=null, link=null, onConfirm=()=>{}, backdrop='true', keyboard=true, focus=true }) {
+    const confirmContainer = document?.querySelector('.confirm-container');
+    if (!confirmContainer) return;
+
+    confirmContainer.innerHTML = `
+        <div class="modal fade" id="confirmDialog" tabindex="-1" 
+            data-bs-backdrop="${backdrop}" 
+            data-bs-keyboard="${keyboard}" 
+            data-bs-focus="${focus}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content p-3 p-sm-4">
+                    <div class="modal-header py-1 border-0">
+                        <h2 class="modal-title fw-bold fs-4">${title}</h2>
+                        ${keyboard ? '<button type="button" class="btn-close fs-6" data-bs-dismiss="modal" aria-label="Close"></button>' : ''}
+                    </div>
+                    <div class="modal-body py-2">
+                        <p>${message}</p>
+                        ${content ? content : ''}
+                        <div class="d-flex gap-2 pt-2">
+                            ${link 
+                                ? `<a href="${link}" class="btn btn-sm ${confirmClass} fw-bold">${confirmText}</a>`
+                                : `<button id="cancelBtn" class="btn btn-sm btn-outline fw-bold">Annuleren</button>
+                                <button id="confirmBtn" class="btn btn-sm ${confirmClass} fw-bold">${confirmText}</button>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const modalElement = confirmContainer.querySelector('.modal');
+    const modal = new bootstrap.Modal(modalElement);
+
+    if (!link) {
+        confirmContainer.querySelector('#cancelBtn').addEventListener('click', () => {
+            modal.hide();
+        });
+
+        confirmContainer.querySelector('#confirmBtn').addEventListener('click', () => {
+            onConfirm();
+            modal.hide();
+        });
+    }
+
+    modal.show();
 }
 
 // determine if a color is light or dark CREDITS (Andreas Wik August 7, 2018) https://awik.io/determine-color-bright-dark-using-javascript/
@@ -86,4 +136,4 @@ function isLightOrDark(color) {
     return 'dark';
 }
 
-export { setFieldValue, setCookie, getCookie, isLightOrDark, showToast };
+export { setFieldValue, setCookie, getCookie, showToast, confirmModal, isLightOrDark };

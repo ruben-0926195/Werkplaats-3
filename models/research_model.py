@@ -18,7 +18,7 @@ class ResearchModel(Model):
             query = """
             SELECT *
             FROM onderzoeken
-            WHERE status = "Nieuw"
+            WHERE status = 'Nieuw'
             """
             
             if search_term:
@@ -96,6 +96,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking
+            AND einddatum > DATE('now')
             """
 
             args = [id, id]
@@ -131,7 +132,7 @@ class ResearchModel(Model):
         hide_joined = kwargs.get("hide_joined")
 
         query = None
-        args = None
+        args = []
 
         if role == "admin":
             query = """
@@ -198,6 +199,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking
+            AND einddatum > DATE('now')
             """
             args = [id, id]
 
@@ -256,6 +258,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND bp.beperking_naam = oz.beperking
+            AND einddatum > DATE('now')
             AND oz.onderzoek_id = ?
             """
             return self.fetch_one(query, id, research_id)
@@ -304,41 +307,28 @@ class ResearchModel(Model):
         title = data.get('title')
         current_status = self.get_current_research_status(research_id)["status"]
         status = "Gesloten" if data.get("status") == "Gesloten" else current_status
-        available = data.get('available', 0)
         description = data.get('description')
         start_date = data.get('start_date')
         end_date = data.get('end_date')
-        research_type = data.get('research_type')
-        location = data.get('location')
         with_reward = data.get('with_reward')
         reward = data.get('reward')
-        age_min = data.get('age_min')
-        age_max = data.get('age_max')
-        disability = data.get('disability')
 
         query = """
         UPDATE onderzoeken
         SET
         titel = ?, 
         status = ?,
-        beschikbaar = ?, 
         beschrijving = ?, 
         begindatum = ?, 
         einddatum = ?,
-        onderzoek_type = ?,
-        locatie = ?,
         met_beloning = ?, 
-        beloning = ?,
-        leeftijd_doelgroep_van = ?,
-        leeftijd_doelgroep_tot = ?,
-        beperking = ?
+        beloning = ?
         WHERE onderzoek_id = ?
         AND organisatie_id = ?;
         """
         return self.update(query,
-                           title, status, available, description, start_date, end_date,
-                           research_type, location,with_reward, reward, age_min, age_max, disability,
-                           research_id, id)
+                           title, status, description, start_date, end_date,
+                           with_reward, reward, research_id, id)
     
     def get_current_research_status(self, research_id):
         query = """
@@ -347,7 +337,16 @@ class ResearchModel(Model):
         WHERE onderzoek_id = ?
         """
         return self.fetch_one(query, research_id)
-        
+
+    def get_research_organisation(self, research_id):
+        query = """
+        SELECT org.email, oz.titel
+        FROM onderzoeken AS oz
+        INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
+        WHERE oz.onderzoek_id = ?
+        """
+        return self.fetch_one(query, research_id)
+
     def update_research_status(self, data, research_id):
         status = data.get("status", "Nieuw")
         

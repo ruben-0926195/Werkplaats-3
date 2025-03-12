@@ -17,8 +17,8 @@
     }
   
     .tab.active {
-      background-color: var(--text-dark-blue);
-      color: var(--text-white);
+      background-color: var(--secondary);
+      color: var(--text-contrast);
     }
 
     .tab-content {

@@ -39,8 +39,8 @@
       },
       actions= {
         "Onderzoeken": [
-        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-light text-nowrap', 'role': 'link'},
-        {'key': 'onderzoek_id', 'label': 'Verwijderen', 'icon': 'fa-solid fa-trash', 'class': 'btn-light text-nowrap delete-btn', 'role': 'button'}
+        {'key': 'onderzoek_id', 'label': 'Informatie', 'icon': 'fa-solid fa-circle-info', 'class': 'btn-outline text-nowrap', 'role': 'link'},
+        {'key': 'onderzoek_id', 'label': 'Verwijderen', 'icon': 'fa-solid fa-trash', 'class': 'btn-outline text-nowrap delete-btn', 'role': 'button'}
         ]
       },
       links= {
@@ -48,8 +48,8 @@
       }
     ) }}
   </main>
-  <!-- {% include "components/footer.html" %} -->
+{#  <!-- {% include "components/footer.html" %} -->#}
 
   <script src="/static/js/components/table.js"></script>
-  <script src="/static/js/organization/dashboard.js"></script>
+  <script src="/static/js/organization/dashboard.js" type="module"></script>
 {% endblock %}

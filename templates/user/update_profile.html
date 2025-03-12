@@ -12,10 +12,10 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h2 class="fs-3 fw-bold mb-0">Profiel bewerken</h2>
           <div>
-            <a href="{{ url_for('user.profile') }}" class="btn btn-sm btn-light fw-bold" aria-label="Wijzig uw profiel gegevens">
+            <a href="{{ url_for('user.profile') }}" class="btn btn-sm btn-outline fw-bold" aria-label="Wijzig uw profiel gegevens">
               <i class="fa-solid fa-xmark"></i> Annuleren
             </a>
-            <button class="btn btn-sm btn-secondary fw-bold" aria-label="Wijzig uw profiel gegevens">
+            <button class="btn btn-sm btn-primary fw-bold" aria-label="Wijzig uw profiel gegevens">
               <i class="fa-solid fa-floppy-disk"></i> Opslaan
             </button>
           </div>
@@ -111,7 +111,7 @@
                     <label class="form-check-label" for="contact_preference_tel">Telefonisch</label>
                   </div>
                   <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_email" value="Email" required="">
+                    <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_email" value="E-mail" required="">
                     <label class="form-check-label" for="contact_preference_email">E-mail</label>
                   </div>
                 </fieldset>
@@ -142,9 +142,9 @@
             <fieldset id="guardian-info" class="tab-content" role="tabpanel" aria-labelledby="tab-4">
               <legend class="visually-hidden">Voogd gegevens</legend>
               <div class="d-flex flex-column gap-3 w-100">
-                <div>
-                  <input type="checkbox" name="heeft_voogd" id="has_guardian" class="form-check-input">
-                  <label for="has_guardian">Gebruiker heeft voogd</label>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="has_guardian" name="heeft_voogd">
+                  <label class="form-check-label" for="has_guardian">Gebruiker heeft voogd</label>
                 </div>
 
                 <fieldset id="guardian" class="guardian-section" style="display: block;">

@@ -23,12 +23,12 @@ class UserModel(Model):
         return None
 
     def get_all_user(self, search_term, sort_by, order):
-        args = None
+        args = []
 
         query = """
         SELECT *
         FROM gebruikers
-        WHERE status = Nieuw
+        WHERE status = 'Nieuw'
         """
         
         if search_term:
@@ -46,7 +46,7 @@ class UserModel(Model):
                 OR LOWER(status) LIKE LOWER(?)
             )
             """
-            args = [f"%{search_term}%"] * 11
+            args = [f"%{search_term}%"] * 10
             
         if sort_by:
             query += f" ORDER BY {sort_by} {order}"

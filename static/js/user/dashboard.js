@@ -1,8 +1,8 @@
-import { showToast } from '../util/utils.js';
+import { showToast, confirmModal } from '../util/utils.js';
 
 document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('tbody').forEach(tbody =>
-        tbody.addEventListener('click', function (event) {
+    const tbody = document.querySelector('.table-section');
+    tbody.addEventListener('click', function (event) {
         const target = event.target;
         const button = target.closest('.action-btn');
 
@@ -15,17 +15,24 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.href = `/api/researches/${id}`;
         }
 
-        if (action === 'Inschrijven') {
+        if (action === 'Aanmelden') {
             target.disabled = true;
             handleJoinResearch(target, id); 
         }
 
-        if (action === 'Uitschrijven') {
-            target.disabled = true;
-            handleWithdrawFromResearch(target, id); 
+        if (action === 'Afmelden') {
+            const title = target?.closest('tr')?.querySelector('td')?.textContent
+
+            confirmModal({
+                title: 'Afmelden onderzoek',
+                message: `Weet je zeker dat je je wilt afmelden voor <strong>${title||'dit onderzoek'}</strong>?`,
+                confirmText: 'Afmelden',
+                confirmClass: 'btn-danger',
+                onConfirm: () => handleWithdrawFromResearch(target, id)
+            });
         }
 
-    }));
+    });
 
     // handle user research join
     function handleJoinResearch(target, id) {
@@ -39,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 const row = target.closest('tr');
                 if (data.success && row) {
-                    row.remove();
+                    window.dispatchEvent(new Event('table-refresh'));
                     showToast('success', `${data.message}`);
                 }
             })
@@ -60,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 const row = target.closest('tr');
                 if (data.success && row) {
-                    row.remove();
+                    window.dispatchEvent(new Event('table-refresh'));
                     showToast('success', `${data.message}`);
                 }
             })

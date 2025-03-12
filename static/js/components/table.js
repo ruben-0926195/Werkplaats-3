@@ -32,7 +32,7 @@ class Table {
         this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
 
         this.page = 1;
-        this.records = 10;
+        this.records = 5;
         this.totalPages = 1;
 
         this.init();
@@ -44,13 +44,14 @@ class Table {
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
             column.addEventListener('keypress', (event) => {
-                if (event.key === 'Enter') {
+                if (event.key === 'Enter' || event.key === ' ') {
                     this.handleSortingChange(column);
                 }
             });
         });
 
         this.addPaginationControls();
+        this.addRecordsDropdownEvent();
 
         setInterval(() => {
             const tbody = document.querySelector('tbody');
@@ -59,11 +60,14 @@ class Table {
             }
         }, 250);
 
+        window.addEventListener('table-refresh', () => {
+            this.fetchData();
+        });
+
         setInterval(() => {
             this.fetchData();
         }, this.delay);
     }
-
 
     fetchData() {
         const searchTermEncoded = encodeURIComponent(this.searchValue);
@@ -74,10 +78,10 @@ class Table {
             .then(data => {
                 if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
+                    this.updatePagination();
                 } else {
                     this.renderTableRows(data.data);
                     this.updatePagination(data.total_pages, data.current_page);
-                    window.dispatchEvent(new Event('table-refresh'));
                 }
             })
             .catch(error => {
@@ -91,7 +95,7 @@ class Table {
             return `
             <tr>
                 ${this.columnKeys.map(column => `<td>${row[column]}</td>`).join('')}
-                ${this.actions.length ? `<td class="text-nowrap">${this.renderActionButtons(row)}</td>` : ''}
+                ${this.actions.length ? `<td class="text-nowrap text-end">${this.renderActionButtons(row)}</td>` : ''}
             </tr>
         `;
         }).join('');
@@ -122,7 +126,7 @@ class Table {
 
     renderEmptyTable() {
         this.tableBody.innerHTML = `
-        <tr aria-live="polite">
+        <tr>
             <td class="text-center py-5" colspan="${this.colSpan}">
                 <i class="fa-solid fa-folder-open pb-2" aria-hidden="true"></i>
                 <p class="no-results-message" role="alert" >Geen passende ${this.placeholder} gevonden</p>
@@ -132,7 +136,7 @@ class Table {
 
     renderErrorTable() {
         this.tableBody.innerHTML = `
-            <tr aria-live="polite">
+            <tr>
                 <td class="text-center py-5" colspan="${this.colSpan}">
                     <i class="fa-solid fa-exclamation-circle pb-2" aria-hidden="true"></i>
                     <p class="error-message" role="alert" >Er is iets fout gegaan bij het ophalen van de ${this.placeholder}</p>
@@ -185,9 +189,12 @@ class Table {
         });
     }
 
-    updatePagination(totalPages, currentPage) {
+    updatePagination(totalPages = 1, currentPage = 1) {
+        const paginationContainer = document.querySelector(".pagination");
         this.totalPages = totalPages;
         this.page = currentPage;
+
+        totalPages === 1 ? paginationContainer.classList.add("d-none") : paginationContainer.classList.remove("d-none");
 
         document.getElementById('current-page').textContent = this.page;
         document.getElementById('total-pages').textContent = this.totalPages;
@@ -197,9 +204,57 @@ class Table {
 
         prevButton.disabled = this.page <= 1;
         nextButton.disabled = this.page >= this.totalPages;
+
+        this.renderPaginationNumbers();
+
     }
 
-    updateTableHeaders(headers) {
+    renderPaginationNumbers() {
+        const container = document.querySelector(".pagination-numbers");
+        container.innerHTML = "";
+
+        let startPage = this.page - 2;
+        let endPage = this.page + 2;
+
+        if (startPage < 1) {
+            startPage = 1;
+            endPage = Math.min(5, this.totalPages);
+        }
+
+        if (endPage > this.totalPages) {
+            endPage = this.totalPages;
+            startPage = Math.max(1, this.totalPages - 4);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            let button = document.createElement("button");
+            button.textContent = i;
+
+            if (i === this.page) {
+                button.classList.add('active');
+            }
+
+            button.addEventListener('click', () => {
+                this.page = i;
+                this.fetchData();
+            });
+
+            container.appendChild(button);
+        }
+    }
+
+    addRecordsDropdownEvent() {
+        const dropdown = document.querySelector('.records-per-page');
+        if (dropdown) {
+            dropdown.addEventListener('change', (e) => {
+                this.records = e.target.value;
+                this.page = 1;
+                this.fetchData();
+            });
+        }
+    }
+
+    updateTableHeaders(headers, has_action) {
         let theadContent = `<tr class="text-uppercase" aria-live="polite">`;
 
         headers.forEach(header => {
@@ -223,6 +278,12 @@ class Table {
             }
         });
 
+        if (has_action) {
+            theadContent += `
+                <th scope="col" class="p-3 text-muted text-nowrap text-end">Acties</th>
+            `;
+        }
+
         theadContent += `</tr>`;
         return theadContent;
     }
@@ -243,11 +304,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.querySelector('.title.active')?.classList.remove('active');
                 title.classList.add('active');
                 title.setAttribute('aria-selected', 'true');
-                
+
                 // Update table headers
+                const ths = tableInstance.tableHeader.querySelectorAll('th');
+                const th = Array.from(ths).find(th => th.innerHTML.trim() === 'Acties');
                 tableInstance.tableHeader.innerHTML = '';
                 newHeaders = tableInstance.allHeaders[title.innerHTML]
-                tableInstance.tableHeader.innerHTML = tableInstance.updateTableHeaders(newHeaders);
+                tableInstance.tableHeader.innerHTML = tableInstance.updateTableHeaders(newHeaders, th);
 
                 // Update instance values
                 // Columnkeys
@@ -256,6 +319,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.actions = tableInstance.allActions[title.innerHTML]
                 // Columnspan
                 tableInstance.colSpan = tableInstance.columnKeys.length + (tableInstance.actions.length || 0);
+                // Sort
+                tableInstance.sortableColumns = tableSection.querySelectorAll('.sortable');
+                tableInstance.sortableColumns?.forEach(column => {
+                    column.addEventListener('click', () => tableInstance.handleSortingChange(column));
+                    column.addEventListener('keypress', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            tableInstance.handleSortingChange(column);
+                        }
+                    });
+                });
                 // Link
                 tableInstance.linkEndpoint = tableInstance.allLinks[title.innerHTML]
                 // Endpoint
@@ -264,18 +337,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableInstance.params = tableInstance.allParams[title.innerHTML]
                 // Placeholder
                 tableInstance.placeholder = tableInstance.allPlaceholders[title.innerHTML]
-                // Search
+                // Search;
+                tableInstance.searchValue = '';
                 const searchInput = document.querySelector('.search-input');
                 if (searchInput) {
                     searchInput.placeholder = `Zoek ${tableInstance.allPlaceholders[title.innerHTML]}...`;
                     searchInput.id = `search-input-${tableInstance.allIds[title.innerHTML]}`;
+                    searchInput.value = '';
                 }
-                
+                // Pagination
+                tableInstance.page = 1;
+                tableInstance.records = 5
+                document.querySelector('.records-per-page').value = '5';
+                // Sort
+                tableInstance.currentColumn = '';
+                tableInstance.currentOrder = '';
+
                 tableInstance.fetchData();
             });
 
             title.addEventListener('keydown', (event) => {
-                if (event.key === "Enter") {
+                if (event.key === "Enter" || event.key === " ") {
                     title.click();
                 }
             });

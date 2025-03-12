@@ -1,19 +1,19 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
-from models.user_research_model import UserResearchModel
+from models.subscription_model import SubscriptionModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
 api_subscription = Blueprint('api_subscription', __name__)
 
 @api_subscription.route("/", methods=["GET"])
-def get_all_user_research():
+def get_all_subscription():
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
     
     if role == "organisatie":
-        abort(401, description="U kunt geen aanmeldingen inzien")
+        abort(403, description="U kunt geen aanmeldingen inzien")
         
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
@@ -24,8 +24,8 @@ def get_all_user_research():
     offset = (page - 1) * records
 
     try:
-        urm = UserResearchModel()
-        result = urm.get_all_user_research(id=id,
+        sbm = SubscriptionModel()
+        result = sbm.get_all_subscription(id=id,
                                            role=role,
                                            search_term=search_term,
                                            sort_by=sort_by,
@@ -33,7 +33,7 @@ def get_all_user_research():
                                            offset=offset,
                                            limit=records)
 
-        total_records = urm.get_all_user_research_count(id=id,
+        total_records = sbm.get_all_subscription_count(id=id,
                                                         role=role,
                                                         search_term=search_term)
 
@@ -58,7 +58,7 @@ def get_all_user_research():
         abort(500)
         
 @api_subscription.route("/<research_id>", methods=["GET"])
-def get_user_research(research_id):
+def get_subscription(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")
@@ -67,8 +67,8 @@ def get_user_research(research_id):
         abort(401, description="U kunt geen aanmeldingen inzien")
         
     try:
-        urm = UserResearchModel()
-        result = urm.get_user_research(research_id, id)
+        sbm = SubscriptionModel()
+        result = sbm.get_subscription(research_id, id)
         if result:
             return {
                 "success": True,
@@ -92,8 +92,8 @@ def join_research(research_id):
         abort(401, description="U kunt niet deelnemen aan onderzoeken")
 
     try:
-        urm = UserResearchModel()
-        response = urm.create_user_research(research_id, id)
+        sbm = SubscriptionModel()
+        response = sbm.create_subscription(research_id, id)
         if response:
             if response == "already_joined":
                 return {
@@ -122,8 +122,8 @@ def withdraw_from_research(research_id):
         abort(405)
 
     try:
-        urm = UserResearchModel()
-        response = urm.delete_user_research(research_id, id)
+        sbm = SubscriptionModel()
+        response = sbm.delete_subscription(research_id, id)
         if response:
             return {
                 "success": True,

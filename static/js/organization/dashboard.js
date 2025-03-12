@@ -1,3 +1,4 @@
+import { showToast } from '../util/utils.js';
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelector('tbody').addEventListener('click', function (event) {
         const target = event.target;
@@ -28,9 +29,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(data => {
                     console.log("Success:", data);
                     button.closest('tr').remove();
+                    showToast('success', `${data.message}`, 5000);
                 })
                 .catch(error => {
                     console.error("Fetch error:", error);
+                    showToast('danger', 'Er is iets misgegaan bij het verwijderen van het onderzoek');
                 });
         }
     });

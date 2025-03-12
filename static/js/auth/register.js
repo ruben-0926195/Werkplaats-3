@@ -1,11 +1,9 @@
-// TODO:
-// - Redo submitForm
+import { confirmModal } from '../util/utils.js';
 
 (() => {
         'use strict';
 
         const form = document.getElementById('register-form');
-
         form.addEventListener('submit', event => {
             if (event.key === 'Enter' && event.target.type !== 'submit') {
                 event.preventDefault();
@@ -47,7 +45,7 @@
                 beperkingen: formData.getAll('beperkingen'),
                 hulpmiddelen: formData.get('hulpmiddelen'),
                 contact_voorkeur: formData.get('contact_voorkeur'),
-                onderzoektype_voorkeur: formData.getAll('onderzoektype_voorkeur'),
+                onderzoektype_voorkeur: formData.getAll('onderzoektype_voorkeur').join(', '),
                 heeft_voogd: formData.has('heeft_voogd'),
                 naam_voogd: formData.get('naam_voogd'),
                 email_voogd: formData.get('email_voogd'),
@@ -63,11 +61,17 @@
                 });
 
                 const result = await response.json();
-                console.log('result', result);
 
                 if (result.success) {
                     form.classList.remove('was-validated');
-                    // window.location.href = result.redirect;
+                    confirmModal({
+                        title: 'Registratie voltooid',
+                        message: 'Uw account moet eerst worden goedgekeurd voordat u kunt inloggen. U ontvangt een e-mail zodra de goedkeuring is voltooid.',
+                        link: result.redirect,
+                        confirmText: 'Ga naar login',
+                        backdrop: 'static',
+                        keyboard: false
+                    });
                 }
             } catch (error) {
                 console.error('Error:', error);
