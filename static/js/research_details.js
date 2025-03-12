@@ -1,3 +1,4 @@
+import {showToast} from './util/utils.js'
 class ResearchDetails {
     constructor() {
         this.researchData = null;
@@ -277,15 +278,18 @@ class ResearchDetails {
             .then(data => {
                 if (data.success) {
                     console.log('Updated research data:', this.researchData);
+                    showToast('success', `${data.message}`, 5000);
                     this.fetchResearchData();
                 } else {
                     console.error('Error saving data:', data.message);
+                    showToast('danger', 'Er is iets fout gegaan bij het aanpassen van een onderzoek');
                     this.renderErrorDataEdit();
                 }
             })
             .catch(error => {
                 console.error('Error saving data:', error);
                 this.renderErrorDataEdit();
+                showToast('danger', 'Er is iets fout gegaan bij het aanpassen van een onderzoek');
             });
     }
 }
