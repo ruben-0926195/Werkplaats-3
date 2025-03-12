@@ -8,19 +8,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     const user = await fetchUserDetails(userId);
     if (user) {
-        document.getElementById('user-name').textContent = `${user.voornaam} ${user.tussenvoegsel || ''} ${user.achternaam}`;
-        document.getElementById('user-email').textContent = user.email;
-        document.getElementById('user-status').textContent = user.status;
-        document.getElementById('user-postcode').textContent = user.postcode || 'N/A';
-        document.getElementById('user-contact').textContent = user.contact_voorkeur || 'N/A';
-
-        // Display beperkingen (disabilities)
-        document.getElementById('user-beperkingen').textContent = user.beperkingen && user.beperkingen.length > 0
-            ? user.beperkingen.join(', ')
-            : 'Geen beperkingen';
+        document.getElementById('user-info').innerHTML = createUserContent(user);
     } else {
-        alert("Gebruiker niet gevonden");
-        window.location.href = '/dashboard';
+        document.getElementById('user-info').innerHTML = '<p>Er is iets misgegaan bij het ophalen van de gegevens</p>';
     }
 
     document.getElementById('back-btn').addEventListener('click', () => {
@@ -38,4 +28,17 @@ async function fetchUserDetails(userId) {
         console.error("Error:", error);
         return null;
     }
+}
+
+function createUserContent(user) {
+    return `
+        <p><strong>Naam:</strong><br>${user.voornaam} ${user.tussenvoegsel || ''} ${user.achternaam}</p>
+        <p><strong>Email:</strong><br>${user.email}</p>
+        <p><strong>Status:</strong><br>${user.status}</p>
+        <p><strong>Postcode:</strong><br>${user.postcode || 'N/A'}</p>
+        <p><strong>Contact Voorkeur:</strong><br>${user.contact_voorkeur || 'N/A'}</p>
+        <p><strong>Beperkingen:</strong><br>${user.beperkingen && user.beperkingen.length > 0 
+            ? user.beperkingen.join(', ') 
+            : 'Geen beperkingen'}</p>
+    `;
 }
