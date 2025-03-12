@@ -278,10 +278,11 @@ class ResearchDetails {
             .then(data => {
                 if (data.success) {
                     console.log('Updated research data:', this.researchData);
+                    showToast('success', `${data.message}`, 5000);
                     this.fetchResearchData();
                 } else {
                     console.error('Error saving data:', data.message);
-                    showToast('success', `${data.message}`, 5000);
+                    showToast('danger', 'Er is iets fout gegaan bij het aanpassen van een onderzoek');
                     this.renderErrorDataEdit();
                 }
             })
