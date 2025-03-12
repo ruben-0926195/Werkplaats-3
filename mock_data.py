@@ -114,7 +114,7 @@ def get_numbers(amount:int) -> list[str]:
     return list(unique_numbers)
         
 def create_orgs():
-    AMOUNT = 30
+    AMOUNT = 15
     organisaties = []
     
     org_names = get_org_names(AMOUNT)
@@ -153,7 +153,7 @@ def create_orgs():
     return organisaties
 
 def create_new_research():
-    AMOUNT = 20
+    AMOUNT = 15
     nieuwe_onderzoeken = []
     
     research_titles = get_research_titles(AMOUNT)
@@ -180,7 +180,7 @@ def create_new_research():
     
 def create_approved_research():
     goedgekeurde_onderzoeken = []
-    for _ in range(50):
+    for _ in range(25):
         vb_onderzoek = (
             f"{fake.word()}-{random.randint(1, 1000)}-visuele beperking-{random.randint(1, 1000)}",             
             "Goedgekeurd",                    
@@ -192,14 +192,14 @@ def create_approved_research():
             fake.province(),
             1,
             fake.beloning(),
-            random.randint(18, 30),
+            random.randint(18, 25),
             random.randint(67, 80),
             "Blind",
             1
         )
         goedgekeurde_onderzoeken.append(vb_onderzoek)
         
-    for _ in range(50):
+    for _ in range(25):
         ab_onderzoek = (
             f"{fake.word()}-{random.randint(1, 1000)}-auditieve beperking-{random.randint(1, 1000)}",              
             "Goedgekeurd",                    
@@ -246,7 +246,7 @@ def create_rejected_research():
     return afgekeurde_onderzoeken
     
 def create_closed_research(): 
-    AMOUNT = 8
+    AMOUNT = 5
     gesloten_onderzoeken = []
     
     research_titles = get_research_titles(AMOUNT)
@@ -272,7 +272,7 @@ def create_closed_research():
     return gesloten_onderzoeken
 
 def create_users():
-    AMOUNT = 50
+    AMOUNT = 15
     ervaringsdeskundigen = []
     
     emails = get_emails(AMOUNT)
@@ -308,7 +308,7 @@ def create_users():
         fake.first_name(),
         fake.tussenvoegsel(),
         fake.last_name(),
-        str(fake.date_of_birth(minimum_age=18, maximum_age=30)),
+        str(fake.date_of_birth(minimum_age=26, maximum_age=32)),
         fake.geslacht(),
         fake.postcode(),
         fake.phone_number(),
@@ -360,7 +360,7 @@ def create_users():
 
 def create_research_registrations():
     aanmeldingen = []
-    onderzoek_ids = random.sample(range(51, 150), 20)
+    onderzoek_ids = random.sample(range(16, 41), 10)
     for onderzoek_id in onderzoek_ids:
         aanmelding = (
             (onderzoek_id, 2, fake.status_type_ex_o())

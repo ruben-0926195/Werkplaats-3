@@ -1,7 +1,7 @@
-from flask import Blueprint, abort, request, url_for
+from flask import Blueprint, abort, request, url_for, jsonify
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
-from flask_jwt_extended import get_jwt, get_jwt_identity
+from flask_jwt_extended import get_jwt, get_jwt_identity, unset_access_cookies
 from utils import send_email
 
 api_user = Blueprint("api_user", __name__)
@@ -128,9 +128,9 @@ def update_user(user_id):
     role = payload.get("role")
 
     if role == "ervaringsdeskundige" and id != int(user_id):
-        abort(401, description="U kunt de gegevens van andere gebruikers niet wijzigen :)")
+        abort(403, description="U kunt de gegevens van andere gebruikers niet wijzigen :)")
     elif role == "organisatie":
-        abort(401, description="U kunt de gegevens van een ervaringsdeskundige niet wijzigen")
+        abort(403, description="U kunt de gegevens van een ervaringsdeskundige niet wijzigen")
 
     data = request.get_json()
     beperkingen = data.get("beperkingen")
@@ -182,20 +182,23 @@ def delete_user(user_id):
     role = payload.get("role")
 
     if role != "ervaringsdeskundige":
-        abort(401, description="U kunt geen gebruikers verwijderen")
+        abort(403, description="U kunt geen gebruikers verwijderen")
 
     if id != int(user_id):
-        abort(401, description="U kunt geen andere gebruikers verwijderen :)")
+        abort(403, description="U kunt geen andere gebruikers verwijderen :)")
 
     try:
         rm = UserModel()
-        response = rm.delete_user(user_id)
-        if response:
-            return {
+        rowcount = rm.delete_user(user_id)
+        if rowcount:
+            response =  jsonify({
                 "success": True,
                 "message": "Uw gegevens zijn verwijderd",
                 "redirect": url_for("authorization.login")
-            }, 200
+            })
+            
+            unset_access_cookies(response)
+            return response, 200
         abort(500, description="Er ging iets mis tijdens het verwerken van uw verzoek.")
     except HTTPException as e:
         raise e

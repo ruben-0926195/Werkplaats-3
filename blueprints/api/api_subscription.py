@@ -13,7 +13,7 @@ def get_all_subscription():
     role = payload.get("role")
     
     if role == "organisatie":
-        abort(401, description="U kunt geen aanmeldingen inzien")
+        abort(403, description="U kunt geen aanmeldingen inzien")
         
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
@@ -58,7 +58,7 @@ def get_all_subscription():
         abort(500)
         
 @api_subscription.route("/<research_id>", methods=["GET"])
-def get_user_research(research_id):
+def get_subscription(research_id):
     id = get_jwt_identity()
     payload = get_jwt()
     role = payload.get("role")

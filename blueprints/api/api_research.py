@@ -103,7 +103,7 @@ def create_research():
     data = request.get_json()
 
     if role != "organisatie":
-        abort(401, description="U kunt geen onderzoeken aanmaken")
+        abort(403, description="U kunt geen onderzoeken aanmaken")
 
     try:
         rm = ResearchModel()
