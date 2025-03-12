@@ -13,7 +13,7 @@ def get_all_organization():
     role = payload.get("role")
 
     if role != "admin":
-        abort(401, description="U kunt geen overzicht krijgen van alle organisaties")
+        abort(403, description="U kunt geen overzicht krijgen van alle organisaties")
 
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
