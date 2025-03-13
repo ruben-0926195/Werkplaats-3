@@ -1,7 +1,3 @@
-// TODO:
-// - dynamic filters
-// - dynamic table pagination
-
 class Table {
     constructor(tableSection) {
         this.table = tableSection.querySelector('table');
@@ -9,6 +5,7 @@ class Table {
         this.tableBody = tableSection.querySelector('tbody');
         this.sortableColumns = tableSection.querySelectorAll('.sortable');
         this.searchInput = tableSection.querySelector('.search-input');
+        this.resetBtn = tableSection.querySelector('.reset-btn');
 
         this.apiEndpoint = tableSection.dataset.endpoint;
         this.linkEndpoint = tableSection.dataset.link;
@@ -42,6 +39,7 @@ class Table {
     init() {
         this.fetchData();
         this.searchInput?.addEventListener('input', () => this.handleSearchChange());
+        this.resetBtn?.addEventListener('click', () => this.handleResetFilters());
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
             column.addEventListener('keypress', (event) => {
@@ -71,6 +69,7 @@ class Table {
     }
 
     fetchData() {
+        this.renderResetButton();
         const searchTermEncoded = encodeURIComponent(this.searchValue);
         const url = `/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${searchTermEncoded}&pagina=${this.page}&aantal=${this.records}${this.params || ''}`;
 
@@ -78,6 +77,7 @@ class Table {
             .then(response => response.json())
             .then(data => {
                 if (!data.data || data.data.length === 0) {
+                    this.prevData = {};
                     this.renderEmptyTable();
                     this.updatePagination();
                     return;
@@ -150,6 +150,10 @@ class Table {
             </tr>`;
     }
 
+    renderResetButton() {
+        this?.resetBtn?.classList.toggle('d-none', !this.searchValue);
+    }
+
     handleSortingChange(column) {
         this.currentColumn = column.dataset.column;
         this.currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
@@ -169,6 +173,13 @@ class Table {
 
     handleSearchChange() {
         this.searchValue = this.searchInput.value;
+        this.fetchData();
+    }
+
+    handleResetFilters() {
+        this.searchInput.value = '';
+        this.searchValue = '';
+        this.resetBtn.classList.add('d-none');
         this.fetchData();
     }
 
