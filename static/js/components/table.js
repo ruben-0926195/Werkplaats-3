@@ -252,6 +252,8 @@ class Table {
         for (let i = startPage; i <= endPage; i++) {
             let button = document.createElement("button");
             button.textContent = i;
+            button.setAttribute('aria-label', `Ga naar pagina ${i}`);
+            button.title = `Ga naar pagina ${i}`;
 
             if (i === this.page) {
                 button.classList.add('active');
