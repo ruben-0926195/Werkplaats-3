@@ -151,7 +151,8 @@ class Table {
     }
 
     renderResetButton() {
-        this?.resetBtn?.classList.toggle('d-none', !this.searchValue);
+        const isVisible = this?.searchValue || this?.currentColumn || this?.currentOrder;
+        this?.resetBtn?.classList.toggle('d-none', !isVisible);
     }
 
     handleSortingChange(column) {
@@ -179,7 +180,12 @@ class Table {
     handleResetFilters() {
         this.searchInput.value = '';
         this.searchValue = '';
-        this.resetBtn.classList.add('d-none');
+        this.currentColumn = '';
+        this.currentOrder = '';
+        this.sortableColumns.forEach(column => {
+            column.setAttribute('data-order', 'none');
+            column.setAttribute('aria-sort', 'none');
+        });
         this.fetchData();
     }
 
