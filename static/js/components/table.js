@@ -80,21 +80,14 @@ class Table {
                 if (!data.data || data.data.length === 0) {
                     this.renderEmptyTable();
                     this.updatePagination();
-                } else {
-                    // console.log('this.prevData != data.data',  this.prevData !=  data.data);
-                    // console.log('this.prevData', this.prevData);
-                    console.log('data.data', data);
+                    return;
+                }
 
-                    if (this.prevData === data) {
-                        console.log('Data remains the same');
-                    }
-
-                    if (this.prevData !== data) {
-                        console.log('Data has changed refreshing table');
-                        this.prevData = data;
-                        this.renderTableRows(data.data);
-                        this.updatePagination(data.total_pages, data.current_page);
-                    }
+                const dataJson = JSON.stringify(data);
+                if (this.prevData !== dataJson) {
+                    this.prevData = dataJson;
+                    this.renderTableRows(data.data);
+                    this.updatePagination(data.total_pages, data.current_page);
                 }
             })
             .catch(error => {
