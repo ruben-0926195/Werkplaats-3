@@ -54,7 +54,7 @@ function showToast(type='info', message, delay=10000) {
         <div class="toast toast-${type} py-1 px-1 py-sm-3 px-sm-2 mt-2" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="${delay}">
             <div class="toast-body d-flex align-items-center gap-2 gap-sm-3">
                 <i class="toast-icon fa-solid ${icons[type]} fs-5" aria-hidden="true"></i>
-                <p class="toast-text m-0" tabindex="1">${message}</p>
+                <p class="toast-text m-0" tabindex="-1">${message}</p>
             </div>
             <div class="progress-bar" style="animation-duration: ${delay}ms;"></div>
         </div>

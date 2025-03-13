@@ -7,7 +7,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block body %}
   <main>
-     {% include "components/navbar.html" %}
+    {% include "components/navbar.html" %}
 
     {{ table(
       titles=[
@@ -31,7 +31,7 @@
         "Onderzoeken":"&verberg_aangemeld=true",
         "Aanmeldingen":""
       },
-      delay=3000,
+      delay=30000,
       has_search=True,
       has_filters=True,
       has_pagination=True,
@@ -68,6 +68,8 @@
     ) }}
   </main>
 
+  {% include "components/footer.html" %}
+  
   <script src="/static/js/components/table.js"></script>
   <script src="/static/js/user/dashboard.js" type="module"></script>
 {% endblock %}
