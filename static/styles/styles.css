@@ -15,6 +15,16 @@ body {
   padding-left: 0 !important;
 }
 
+button:focus,
+.btn:focus,
+a:focus-visible,
+h1:focus-visible,
+h2:focus-visible {
+  box-shadow: var(--focus-box-shadow) !important;
+  border-color: var(--focus-border-color) !important;
+  outline: none;
+}
+
 .btn {
   border: 2px solid;
 }
@@ -45,7 +55,7 @@ body {
   &.show {
     color: var(--text-contrast) !important;
     background: var(--secondary) !important;
-    border-color: var(--secondary) !important;
+    border-color: var(--secondary);
   }
 
   &:disabled {
@@ -53,10 +63,9 @@ body {
     border-color: var(--primary);
   }
 
+  &:focus,
   &:focus-visible {
-    color: var(--text-primary) !important;
     background: var(--primary) !important;
-    border-color: var(--primary) !important;
   }
 }
 
@@ -71,12 +80,6 @@ body {
     color: var(--text-contrast);
     background: var(--secondary);
     border-color: var(--secondary);
-  }
-
-  &:focus,
-  &:focus-visible {
-    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
-    border-color: initial !important;
   }
 }
 
@@ -129,9 +132,15 @@ textarea {
 }
 
 .form-control:focus,
+.form-select:focus,
 .form-check-input:focus {
-  border-color: color-mix(in srgb, var(--primary) 50%, white);
-  box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--primary) 25%, transparent);
+  border-color: var(--focus-border-color);
+  box-shadow: var(--focus-box-shadow);
+}
+
+select option:checked {
+  background: var(--primary) !important;
+  color: var(--text-contrast) !important;
 }
 
 .form-check-input:checked {
@@ -139,7 +148,6 @@ textarea {
   border-color: var(--primary);
 }
 
-/* form label */
 label .label-star-required {
   margin-left: .3rem;
 }

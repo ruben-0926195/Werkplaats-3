@@ -66,7 +66,7 @@ function showToast(type='info', message, delay=10000) {
     bsToast.show();
 }
 
-function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='btn-primary', content=null, link=null, onConfirm=()=>{}, backdrop='true', keyboard=true, focus=true }) {
+function confirmModal({ title, message, confirmText='Bevestigen', confirmClass='btn-primary', link=null, onConfirm=()=>{}, backdrop='true', keyboard=true, focus=true }) {
     const confirmContainer = document?.querySelector('.confirm-container');
     if (!confirmContainer) return;
 
@@ -83,7 +83,6 @@ function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='
                     </div>
                     <div class="modal-body py-2">
                         <p>${message}</p>
-                        ${content ? content : ''}
                         <div class="d-flex gap-2 pt-2">
                             ${link 
                                 ? `<a href="${link}" class="btn btn-sm ${confirmClass} fw-bold">${confirmText}</a>`
