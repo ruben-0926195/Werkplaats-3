@@ -30,6 +30,7 @@ class Table {
         this.currentColumn = '';
         this.currentOrder = '';
         this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
+        this.prevData = {};
 
         this.page = 1;
         this.records = 5;
@@ -80,8 +81,20 @@ class Table {
                     this.renderEmptyTable();
                     this.updatePagination();
                 } else {
-                    this.renderTableRows(data.data);
-                    this.updatePagination(data.total_pages, data.current_page);
+                    // console.log('this.prevData != data.data',  this.prevData !=  data.data);
+                    // console.log('this.prevData', this.prevData);
+                    console.log('data.data', data);
+
+                    if (this.prevData === data) {
+                        console.log('Data remains the same');
+                    }
+
+                    if (this.prevData !== data) {
+                        console.log('Data has changed refreshing table');
+                        this.prevData = data;
+                        this.renderTableRows(data.data);
+                        this.updatePagination(data.total_pages, data.current_page);
+                    }
                 }
             })
             .catch(error => {
