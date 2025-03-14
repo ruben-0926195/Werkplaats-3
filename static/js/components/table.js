@@ -6,6 +6,7 @@ class Table {
         this.sortableColumns = tableSection.querySelectorAll('.sortable');
         this.searchInput = tableSection.querySelector('.search-input');
         this.resetBtn = tableSection.querySelector('.reset-btn');
+        this.totalRecords = tableSection?.querySelector('.total-records');
 
         this.apiEndpoint = tableSection.dataset.endpoint;
         this.linkEndpoint = tableSection.dataset.link;
@@ -78,6 +79,7 @@ class Table {
             .then(data => {
                 if (!data.data || data.data.length === 0) {
                     this.prevData = {};
+                    this.totalRecords.textContent = '0';
                     this.renderEmptyTable();
                     this.updatePagination();
                     return;
@@ -86,6 +88,7 @@ class Table {
                 const dataJson = JSON.stringify(data);
                 if (this.prevData !== dataJson) {
                     this.prevData = dataJson;
+                    this.totalRecords.textContent = data.total_records;
                     this.renderTableRows(data.data);
                     this.updatePagination(data.total_pages, data.current_page);
                 }

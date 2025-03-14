@@ -46,6 +46,7 @@ def get_all_user():
                 "success": True,
                 "data": paginated_results,
                 "message": "Gebruikers gevonden",
+                "total_records": total_records,
                 "current_page": page,
                 "total_pages": total_pages
             }, 200
