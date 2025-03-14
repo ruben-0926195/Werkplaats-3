@@ -45,6 +45,7 @@ def get_all_organization():
                 "success": True,
                 "data": paginated_results,
                 "message": "Organisaties gevonden",
+                "total_records": total_records,
                 "current_page": page,
                 "total_pages": total_pages
             }, 200

@@ -50,40 +50,51 @@
                     <div class="search-wrapper flex-grow-1">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" id="search-input-{{ id[active_title] }}" class="search-input form-control"
-                               placeholder="Zoek {{ placeholder[active_title] }}..."
-                               aria-label="Zoekbalk {{ placeholder }}">
+                            placeholder="Zoek {{ placeholder[active_title] }}..."
+                            aria-label="Zoekbalk {{ placeholder[active_title] }}">
                     </div>
                 {% endif %}
 
-                {% if has_filters %}
-                    <div class="filters-wrapper">
-                        {% if has_create %}
-                            <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-primary fw-bold">
-                                <i class="fas fa-plus"></i>
-                                Nieuw
-                            </a>
-                        {% endif %}
-                        <button class="btn btn-sm btn-primary fw-bold" data-bs-toggle="dropdown" aria-expanded="false"
-                                aria-haspopup="true" aria-controls="filter-form-{{ id[active_title] }}">
-                            <i class="fas fa-filter"></i>
-                            Filters
+                <div class="d-flex flex-wrap gap-2">
+                    {% if has_search or has_filters %}
+                        <button class="btn btn-sm btn-outline fw-bold d-none reset-btn" aria-label="Wis filters en zoekopdracht" title="Wis filters en zoekopdracht">
+                            <i class="fas fa-undo"></i>
+                            Wis Filters
                         </button>
-                        <div class="dropdown-menu shadow-lg">
-                            <form id="filter-form-{{ id[active_title] }}" class="filter-form py-3 px-4"
-                                  aria-label="Filterformulier">
-                                <fieldset class="form-group mb-4">
-                                    <legend class="fw-bold mb-4">Filteren</legend>
-                                    <div class="spinner-border text-primary" role="status">
-                                        <span class="visually-hidden">Bezig met inladen van filters</span>
-                                    </div>
-                                </fieldset>
-                                <button class="btn btn-sm btn-primary filter-btn fw-bold w-100"
-                                        aria-label="Pas filters toe" aria-role="button">Filtreer
-                                </button>
-                            </form>
+                    {% endif %}
+                    {% if has_filters %}
+                        <div class="filters-wrapper">
+                            {% if has_create %}
+                                <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-primary fw-bold">
+                                    <i class="fas fa-plus"></i>
+                                    Nieuw
+                                </a>
+                            {% endif %}
+                            <button class="btn btn-sm btn-primary fw-bold"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                    aria-haspopup="true"
+                                    aria-controls="filter-form-{{ id[active_title] }}">
+                                <i class="fas fa-filter"></i>
+                                Filters
+                            </button>
+                            <div class="dropdown-menu shadow-lg">
+                                <form id="filter-form-{{ id[active_title] }}" class="filter-form py-3 px-4"
+                                      aria-label="Filterformulier">
+                                    <fieldset class="form-group mb-4">
+                                        <legend class="fw-bold mb-4">Filteren</legend>
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Bezig met inladen van filters</span>
+                                        </div>
+                                    </fieldset>
+                                    <button class="btn btn-sm btn-primary filter-btn fw-bold w-100"
+                                            aria-label="Pas filters toe" aria-role="button">Filtreer
+                                    </button>
+                                </form>
+                            </div>
                         </div>
-                    </div>
-                {% endif %}
+                    {% endif %}
+                </div>
             </div>
 
             <div class="table-wrapper">
@@ -124,10 +135,10 @@
             </div>
 
             {% if has_pagination %}
-                <div class="pagination d-flex justify-content-between align-items-center gap-3">
+                <div class="pagination d-flex justify-content-between align-items-center gap-3 flex-wrap">
 
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <p class="m-0 d-flex align-items-center gap-1" aria-live="polite">
+                    <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+                        <p class="m-0 d-flex align-items-center gap-1" aria-live="polite" aria-atomic="true">
                             <span>Pagina</span>
                             <span class="text-muted" id="current-page">{{ current_page }}</span>
                             <span>van</span>
@@ -147,8 +158,7 @@
                         </div>
                     </div>
 
-
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center flex-nowrap gap-2">
                         <button class="btn btn-primary btn-icon rounded-circle prev-page"
                                 aria-label="Vorige tabelpagina"
                                 aria-disabled="true"
@@ -157,7 +167,7 @@
                             <i class="fa-solid fa-angle-left"></i>
                         </button>
 
-                        <div class="pagination-numbers"></div>
+                        <div class="pagination-numbers d-none d-sm-block"></div>
 
                         <button class="btn btn-primary btn-icon rounded-circle next-page"
                                 aria-label="Volgende tabelpagina"
@@ -168,7 +178,10 @@
                 </div>
             {% endif %}
 
-
+            <div aria-live="polite" aria-atomic="true">
+                <span class="total-records text-muted"></span>
+                <span>Resultaten</span>
+            </div>
         </div>
     </section>
 {% endmacro %}

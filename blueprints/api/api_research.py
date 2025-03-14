@@ -57,6 +57,7 @@ def get_all_research():
                 "success": True,
                 "data": result,
                 "message": "Onderzoeken gevonden",
+                "total_records": total_records,
                 "current_page": page,
                 "total_pages": total_pages
             }, 200

@@ -44,6 +44,7 @@ def get_all_subscription():
                 "success": True,
                 "data": result,
                 "message": "Aanmeldingen gevonden",
+                "total_records": total_records,
                 "current_page": page,
                 "total_pages": total_pages
             }, 200

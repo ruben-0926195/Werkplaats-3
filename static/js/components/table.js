@@ -1,7 +1,3 @@
-// TODO:
-// - dynamic filters
-// - dynamic table pagination
-
 class Table {
     constructor(tableSection) {
         this.table = tableSection.querySelector('table');
@@ -9,6 +5,8 @@ class Table {
         this.tableBody = tableSection.querySelector('tbody');
         this.sortableColumns = tableSection.querySelectorAll('.sortable');
         this.searchInput = tableSection.querySelector('.search-input');
+        this.resetBtn = tableSection.querySelector('.reset-btn');
+        this.totalRecords = tableSection?.querySelector('.total-records');
 
         this.apiEndpoint = tableSection.dataset.endpoint;
         this.linkEndpoint = tableSection.dataset.link;
@@ -30,6 +28,7 @@ class Table {
         this.currentColumn = '';
         this.currentOrder = '';
         this.delay = Math.max(1000, parseInt(tableSection.dataset.delay));
+        this.prevData = {};
 
         this.page = 1;
         this.records = 5;
@@ -41,6 +40,7 @@ class Table {
     init() {
         this.fetchData();
         this.searchInput?.addEventListener('input', () => this.handleSearchChange());
+        this.resetBtn?.addEventListener('click', () => this.handleResetFilters());
         this.sortableColumns?.forEach(column => {
             column.addEventListener('click', () => this.handleSortingChange(column));
             column.addEventListener('keypress', (event) => {
@@ -70,6 +70,7 @@ class Table {
     }
 
     fetchData() {
+        this.renderResetButton();
         const searchTermEncoded = encodeURIComponent(this.searchValue);
         const url = `/api/${this.apiEndpoint}/?sorteer_op=${this.currentColumn}&volgorde=${this.currentOrder}&zoekterm=${searchTermEncoded}&pagina=${this.page}&aantal=${this.records}${this.params || ''}`;
 
@@ -77,9 +78,17 @@ class Table {
             .then(response => response.json())
             .then(data => {
                 if (!data.data || data.data.length === 0) {
+                    this.prevData = {};
+                    this.totalRecords.textContent = '0';
                     this.renderEmptyTable();
                     this.updatePagination();
-                } else {
+                    return;
+                }
+
+                const dataJson = JSON.stringify(data);
+                if (this.prevData !== dataJson) {
+                    this.prevData = dataJson;
+                    this.totalRecords.textContent = data.total_records;
                     this.renderTableRows(data.data);
                     this.updatePagination(data.total_pages, data.current_page);
                 }
@@ -144,6 +153,11 @@ class Table {
             </tr>`;
     }
 
+    renderResetButton() {
+        const isVisible = this?.searchValue || this?.currentColumn || this?.currentOrder;
+        this?.resetBtn?.classList.toggle('d-none', !isVisible);
+    }
+
     handleSortingChange(column) {
         this.currentColumn = column.dataset.column;
         this.currentOrder = column.dataset.order = column.dataset.order === 'asc' ? 'desc' : 'asc';
@@ -163,6 +177,18 @@ class Table {
 
     handleSearchChange() {
         this.searchValue = this.searchInput.value;
+        this.fetchData();
+    }
+
+    handleResetFilters() {
+        this.searchInput.value = '';
+        this.searchValue = '';
+        this.currentColumn = '';
+        this.currentOrder = '';
+        this.sortableColumns.forEach(column => {
+            column.setAttribute('data-order', 'none');
+            column.setAttribute('aria-sort', 'none');
+        });
         this.fetchData();
     }
 
@@ -229,6 +255,8 @@ class Table {
         for (let i = startPage; i <= endPage; i++) {
             let button = document.createElement("button");
             button.textContent = i;
+            button.setAttribute('aria-label', `Ga naar pagina ${i}`);
+            button.title = `Ga naar pagina ${i}`;
 
             if (i === this.page) {
                 button.classList.add('active');

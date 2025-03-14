@@ -7,7 +7,7 @@
 {% block title %}Dashboard{% endblock %}
 {% block body %}
   <main>
-     {% include "components/navbar.html" %}
+    {% include "components/navbar.html" %}
 
     {{ table(
       titles=[
@@ -68,6 +68,8 @@
     ) }}
   </main>
 
+  {% include "components/footer.html" %}
+  
   <script src="/static/js/components/table.js"></script>
   <script src="/static/js/user/dashboard.js" type="module"></script>
 {% endblock %}
