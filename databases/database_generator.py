@@ -126,10 +126,10 @@ class WP2DatabaseGenerator:
     def create_table_gebruiker_onderzoek(self):
         create_statement = """
         CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
-            aanmelding_id INTEGER PRIMARY KEY AUTOINCREMENT,
             onderzoek_id INTEGER,
             gebruiker_id INTEGER,
             status TEXT,
+            PRIMARY KEY (onderzoek_id, gebruiker_id),
             FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id) ON DELETE CASCADE,         
             FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE
             );
@@ -142,6 +142,7 @@ class WP2DatabaseGenerator:
         CREATE TABLE IF NOT EXISTS gebruiker_beperking (
             gebruiker_id INTEGER,
             beperking_id INTEGER,
+            PRIMARY KEY (gebruiker_id, beperking_id),
             FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE,
             FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id) ON DELETE CASCADE  
             );

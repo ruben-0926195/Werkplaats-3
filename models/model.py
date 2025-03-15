@@ -30,6 +30,7 @@ class Model:
             return cursor
         except sqlite3.Error as e:
             print(f"Database error: {e}")
+            conn.rollback()
             return None
             
     def __query_many(self, query: str, *args):
@@ -44,6 +45,7 @@ class Model:
             return cursor
         except sqlite3.Error as e:
             print(f"Database error: {e}")
+            conn.rollback()
             return None
             
     def __close_db_connection(self):

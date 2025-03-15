@@ -374,7 +374,7 @@ def create_user_disabilities():
         (2, 4)
     )
     gebruiker_beperkingen.append(demo_ervaringsdeskundige_beperking)
-    for i in range(3, 103):
+    for i in range(3, 18):
         gebruiker_beperking = (
             (i, random.choice([1, 4]))
         )

@@ -19,7 +19,7 @@ tests {
     const body = res.getBody();
     
     expect(body).to.be.an('object');
-    expect(body).to.have.all.keys('current_page', 'data', 'message', 'success', 'total_pages');
+    expect(body).to.have.all.keys('current_page', 'data', 'message', 'success', 'total_pages', 'total_records');
   });
   
   test("should have success set to true", function() {

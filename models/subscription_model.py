@@ -83,8 +83,7 @@ class SubscriptionModel(Model):
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id
-            WHERE go.onderzoek_id IS NOT NULL
-            AND g.gebruiker_id = ?
+            WHERE go.gebruiker_id = ?
             """
             args = [id]
 
@@ -143,12 +142,8 @@ class SubscriptionModel(Model):
             query = """
             SELECT COUNT(*) as total
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
-            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
-            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id
-            WHERE go.onderzoek_id IS NOT NULL
-            AND g.gebruiker_id = ?
+            WHERE go.gebruiker_id = ?
             """
             args = [id]
 
