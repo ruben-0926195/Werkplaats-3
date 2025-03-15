@@ -77,7 +77,7 @@ class SubscriptionModel(Model):
         
         if role == "ervaringsdeskundige":
             query = """
-            SELECT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status AS status, oz.onderzoek_id   
+            SELECT DISTINCT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status AS status, oz.onderzoek_id   
             FROM onderzoeken AS oz
             INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
@@ -140,7 +140,7 @@ class SubscriptionModel(Model):
 
         if role == "ervaringsdeskundige":
             query = """
-            SELECT COUNT(*) as total
+            SELECT DISTINCT COUNT(*) as total
             FROM onderzoeken AS oz
             INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id
             WHERE go.gebruiker_id = ?
