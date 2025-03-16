@@ -45,7 +45,8 @@ class SubscriptionModel(Model):
             g.voornaam || ' ' || COALESCE(g.tussenvoegsel || ' ', '') || g.achternaam AS ervaringsdeskundige,
             b.beperking_naam AS e_beperking,
             go.status AS status,
-            go.aanmelding_id AS id
+            oz.onderzoek_id AS onderzoek_id,
+            g.gebruiker_id AS gebruiker_id
             FROM gebruiker_onderzoek AS go
             INNER JOIN onderzoeken AS oz ON oz.onderzoek_id = go.onderzoek_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = go.gebruiker_id

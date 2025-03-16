@@ -1,10 +1,12 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
 
 
 subscription = Blueprint("subscription",
                         __name__,
                         template_folder="../templates")
 
-@subscription.route("/<subscription_id>")     
-def subscription_details(subscription_id): 
-    return render_template("subscription_details.html", subscription_id=subscription_id)
+@subscription.route("/")     
+def subscription_details():
+    onderzoek_id = request.args.get("onderzoek_id")
+    gebruiker_id = request.args.get("gebruiker_id")
+    return render_template("subscription_details.html", onderzoek_id=onderzoek_id, gebruiker_id=gebruiker_id)

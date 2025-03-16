@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.subscription_model import SubscriptionModel
+from models.admin_model import AdminModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 
 
