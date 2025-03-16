@@ -147,7 +147,7 @@ def update_user(user_id):
                 status = data.get("status", "Nieuw")
                 am = AdminModel()
                 user_full_name = " ".join(word for word in [result.get("voornaam", ""), result.get("tussenvoegsel", ""), result.get("achternaam", "")] if word)
-                action = f"Status van gebruiker: {user_full_name} veranderd naar {status}"
+                action = f"Gebruiker: {user_full_name} is {status}"
                 am.log_action(id, action)
                 
                 status_messages = {

@@ -173,3 +173,17 @@ class SubscriptionModel(Model):
         WHERE go.onderzoek_id = ? AND go.gebruiker_id = ?
         """
         return self.fetch_one(query, research_id, user_id)
+    
+    def update_subscription_status(self, data):
+        status = data.get("status", "Nieuw")
+        research_id = data.get("onderzoek_id")
+        user_id = data.get("gebruiker_id")
+        
+        query = """
+        UPDATE gebruiker_onderzoek
+        SET
+        status = ?
+        WHERE onderzoek_id = ?
+        AND gebruiker_id = ?
+        """
+        return self.update(query, status, research_id, user_id)

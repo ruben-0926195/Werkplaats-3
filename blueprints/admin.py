@@ -30,9 +30,8 @@ def organization_detail():
         return "Geen organisatie ID opgegeven", 400
     return render_template("admin/organisatie_details.html", organization_id=organization_id)
 
-@admin.route("/subscription_details")
+@admin.route("/subscription-detail")
 def subscription_detail():
-    subscription_id = request.args.get("id")
-    if not subscription_id:
-        return "Geen registratie ID opgegeven", 400
-    return render_template("admin/subscription_details.html", subscription_id=subscription_id)
+    onderzoek_id = request.args.get("onderzoek_id")
+    gebruiker_id = request.args.get("gebruiker_id")
+    return render_template("admin/subscription_details.html", onderzoek_id=onderzoek_id, gebruiker_id=gebruiker_id)

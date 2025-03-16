@@ -150,7 +150,7 @@ def update_research(research_id):
 
                 status = data.get("status", "Nieuw")
                 am = AdminModel()
-                action = f"Status van onderzoek: {titel} veranderd naar {status}"
+                action = f"Onderzoek: {titel} is {status}"
                 am.log_action(id, action)
                 
                 status_messages = {

@@ -139,7 +139,7 @@ def update_organization(organization_id):
                 
                 status = data.get("status", "Nieuw")
                 am = AdminModel()
-                action = f"Status van organisatie: {org_naam} veranderd naar {status}"
+                action = f"Organisatie: {org_naam} is {status}"
                 am.log_action(id, action)
                 
                 status_messages = {
