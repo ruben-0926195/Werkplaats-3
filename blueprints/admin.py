@@ -32,6 +32,6 @@ def organization_detail():
 
 @admin.route("/subscription-detail")
 def subscription_detail():
-    onderzoek_id = request.args.get("onderzoek_id")
-    gebruiker_id = request.args.get("gebruiker_id")
-    return render_template("admin/subscription_details.html", onderzoek_id=onderzoek_id, gebruiker_id=gebruiker_id)
+    research_id = request.args.get("onderzoek_id")
+    user_id = request.args.get("gebruiker_id")
+    return render_template("admin/subscription_details.html", research_id=research_id, user_id=user_id)
