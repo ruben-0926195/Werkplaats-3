@@ -307,6 +307,7 @@ class ResearchModel(Model):
         title = data.get('title')
         current_status = self.get_current_research_status(research_id)["status"]
         status = "Gesloten" if data.get("status") == "Gesloten" else current_status
+        available = data.get('available', 0)
         description = data.get('description')
         start_date = data.get('start_date')
         end_date = data.get('end_date')
@@ -318,6 +319,7 @@ class ResearchModel(Model):
         SET
         titel = ?, 
         status = ?,
+        beschikbaar = ?,
         beschrijving = ?, 
         begindatum = ?, 
         einddatum = ?,
@@ -327,7 +329,7 @@ class ResearchModel(Model):
         AND organisatie_id = ?;
         """
         return self.update(query,
-                           title, status, description, start_date, end_date,
+                           title, status, available, description, start_date, end_date,
                            with_reward, reward, research_id, id)
     
     def get_current_research_status(self, research_id):

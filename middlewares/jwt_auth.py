@@ -16,29 +16,28 @@ def check_jwt_authentication():
                 abort(403)
                 
             if request.endpoint not in PROTECTED_API_ROUTES:
-                if role == "admin":
-                    if request.endpoint in COMPONENTS_ROUTES:
-                        return
-                    if request.endpoint in RESEARCH_ROUTES:
-                        return
-                    if request.endpoint not in ADMIN_ROUTES:
-                        return redirect(url_for("admin.dashboard"))
-                    return
-                
-                if request.endpoint in ADMIN_ROUTES:
-                    abort(403)
-                    
                 if request.endpoint in COMPONENTS_ROUTES:
                     return
 
                 if request.endpoint in RESEARCH_ROUTES:
                     return
                 
+                if role == "admin":
+                    if request.endpoint not in ADMIN_ROUTES:
+                        return redirect(url_for("admin.dashboard"))
+                    return
+                
+                if request.endpoint in ADMIN_ROUTES:
+                    if role == "ervaringsdeskundige":
+                        return redirect(url_for("user.dashboard"))
+                    else:
+                        return redirect(url_for("organization.dashboard")) 
+                    
                 if role == "ervaringsdeskundige" and request.endpoint not in USER_ROUTES :
-                    abort(403)
+                    return redirect(url_for("user.dashboard"))
                     
                 if role == "organisatie" and request.endpoint not in ORGANIZATION_ROUTES:
-                    abort(403)  
+                    return redirect(url_for("organization.dashboard")) 
         except Exception as e:
             print(e)
             abort(401)

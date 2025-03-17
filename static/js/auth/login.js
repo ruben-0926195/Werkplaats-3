@@ -1,3 +1,5 @@
+import {showToast} from '../util/utils.js'
+
 (() => {
     const form = document.querySelector('.needs-validation');
     const message_401 = "The server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required.";
@@ -35,7 +37,11 @@
             if (data.success) {
                 clearErrorMessages();
                 form.classList.remove('was-validated');
-                window.location.href = data.redirect;
+                showToast('success', `${data.message}`, 1000);
+
+                setTimeout(() => {
+                    window.location.href = data.redirect;
+                }, 1000);
             } else if (data.message !== message_401 && data.message !== custom_message_401){
                 displayAuthMessage(data.message || 'Er ging iets mis tijdens het valideren van uw inlogpoging, probeer opnieuw.');
                 form.classList.remove('was-validated');
