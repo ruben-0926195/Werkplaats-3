@@ -41,15 +41,15 @@ import { confirmModal } from '../util/utils.js';
                 geslacht: formData.get('geslacht'),
                 postcode: formData.get('postcode'),
                 telefoonnummer: formData.get('telefoonnummer'),
-                introductie: formData.get('introductie'),
+                introductie: formData.get('introductie') || null,
                 beperkingen: formData.getAll('beperkingen'),
-                hulpmiddelen: formData.get('hulpmiddelen'),
+                hulpmiddelen: formData.get('hulpmiddelen') || null,
                 contact_voorkeur: formData.get('contact_voorkeur'),
                 onderzoektype_voorkeur: formData.getAll('onderzoektype_voorkeur').join(', '),
-                heeft_voogd: formData.has('heeft_voogd'),
-                naam_voogd: formData.get('naam_voogd'),
-                email_voogd: formData.get('email_voogd'),
-                telefoonnummer_voogd: formData.get('telefoonnummer_voogd'),
+                heeft_voogd: formData.has('heeft_voogd') === 'on',
+                naam_voogd: formData.get('naam_voogd') || null,
+                email_voogd: formData.get('email_voogd') || null,
+                telefoonnummer_voogd: formData.get('telefoonnummer_voogd') || null,
                 voorwaarden_akkoord: formData.get('voorwaarden_akkoord') === 'on'
             };
 
@@ -82,6 +82,7 @@ import { confirmModal } from '../util/utils.js';
         const birthdateInput = document.getElementById('birthdate');
         const guardianField = document.getElementById('guardian');
         const guardianCheckbox = document.getElementById('has_guardian');
+        const hiddenGuardianInput = document.getElementById('heeft_voogd_hidden');
 
         function toggleGuardianField(show) {
             guardianField.style.display = show ? 'block' : 'none';
@@ -92,6 +93,8 @@ import { confirmModal } from '../util/utils.js';
                 input.required = show;
                 input.setAttribute('aria-required', show);
             });
+
+            hiddenGuardianInput.value = guardianCheckbox.checked ? 'on' : '';
         }
 
         toggleGuardianField(guardianCheckbox.checked);

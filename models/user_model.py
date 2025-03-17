@@ -63,11 +63,11 @@ class UserModel(Model):
         geslacht = data.get("geslacht")
         postcode = data.get("postcode")
         telefoonnummer = data.get("telefoonnummer")
-        introductie = data.get("introductie")
-        hulpmiddelen = data.get("hulpmiddelen")
-        contact_voorkeur = data.get("contact_voorkeur")
-        onderzoektype_voorkeur = data.get("onderzoektype_voorkeur", None)
-        heeft_voogd = data.get("heeft_voogd")
+        introductie = data.get("introductie") or None
+        hulpmiddelen = data.get("hulpmiddelen") or None
+        contact_voorkeur = data.get("contact_voorkeur") or None
+        onderzoektype_voorkeur = data.get("onderzoektype_voorkeur")
+        heeft_voogd = data.get("heeft_voogd") or None
         naam_voogd = data.get("naam_voogd") if heeft_voogd else None
         email_voogd = data.get("email_voogd")  if heeft_voogd else None
         telefoonnummer_voogd = data.get("telefoonnummer_voogd")  if heeft_voogd else None
