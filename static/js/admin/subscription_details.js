@@ -60,6 +60,12 @@ class SubscriptionProfile {
     }
 
     renderResearchData(research) {
+        let beperkingenText = 'Geen opgegeven';
+
+        if (research.beperkingen && research.beperkingen.length > 0) {
+            beperkingenText = research.beperkingen.map(item => item.beperking_naam || 'Onbekend').join(', ');
+        }
+
         this.sections.research.innerHTML = this.createTabContent({
             "Titel": research.titel,
             "Status": research.status,
@@ -72,7 +78,7 @@ class SubscriptionProfile {
             "Met Beloning": research.met_beloning ? 'Ja' : 'Nee',
             "Beloning": research.beloning || 'Geen opgegeven',
             "Leeftijd Doelgroep": `${research.leeftijd_doelgroep_van} - ${research.leeftijd_doelgroep_tot} jaar`,
-            "Beperking": research.beperking || 'Geen opgegeven'
+            "Beperkingen": beperkingenText
         });
     }
 

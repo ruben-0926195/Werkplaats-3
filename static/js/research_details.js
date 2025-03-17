@@ -2,11 +2,13 @@ import {showToast, confirmModal} from './util/utils.js'
 class ResearchDetails {
     constructor() {
         this.researchData = null;
+        this.disabilityData = null;
+
         this.researchId = window.location.pathname.split('/').pop();
         this.sections = {
             research: document.querySelector('#research-info'),
+            participants: document.querySelector('#participants-info')
         };
-        this.disabilityData = null
         this.init();
     }
 
@@ -20,24 +22,6 @@ class ResearchDetails {
         editButton.addEventListener('click', (e) => {
             e.preventDefault();
             this.toggleEdit();
-        });
-    }
-
-
-    renderResearchData(research) {
-        this.sections.research.innerHTML = this.createTabContent({
-            "Titel": research.titel,
-            "Status": research.status,
-            "Beschikbaar": research.beschikbaar ? 'Ja' : 'Nee',
-            "Beschrijving": research.beschrijving,
-            "Begindatum": research.begindatum,
-            "Einddatum": research.einddatum,
-            "Onderzoekstype": research.onderzoek_type,
-            "Locatie": research.locatie || 'Geen opgegeven',
-            "Met Beloning": research.met_beloning ? 'Ja' : 'Nee',
-            "Beloning": research.beloning || 'Geen opgegeven',
-            "Leeftijd Doelgroep": `${research.leeftijd_doelgroep_van} - ${research.leeftijd_doelgroep_tot} jaar`,
-            "Beperking": research.beperking || 'Geen opgegeven'
         });
     }
 
@@ -77,6 +61,43 @@ class ResearchDetails {
             });
     }
 
+    renderResearchData(research) {
+        let beperkingenText = 'Geen opgegeven';
+
+        if (research.beperkingen && research.beperkingen.length > 0) {
+            beperkingenText = research.beperkingen.map(item => item.beperking_naam || 'Onbekend').join(', ');
+        }
+
+        this.sections.research.innerHTML = this.createTabContent({
+            "Titel": research.titel,
+            "Status": research.status,
+            "Beschikbaar": research.beschikbaar ? 'Ja' : 'Nee',
+            "Beschrijving": research.beschrijving,
+            "Begindatum": research.begindatum,
+            "Einddatum": research.einddatum,
+            "Onderzoekstype": research.onderzoek_type,
+            "Locatie": research.locatie || 'Geen opgegeven',
+            "Met Beloning": research.met_beloning ? 'Ja' : 'Nee',
+            "Beloning": research.beloning || 'Geen opgegeven',
+            "Leeftijd Doelgroep": `${research.leeftijd_doelgroep_van} - ${research.leeftijd_doelgroep_tot} jaar`,
+            "Beperkingen": beperkingenText
+        });
+
+        if (this.sections.participants) {
+            if (Array.isArray(research.participants) && research.participants.length > 0) {
+                const participantsHtml = this.createTabContent({
+                    'Deelnemers': research.participants
+                        .map(participant => participant.ervaringsdeskundige)
+                        .join(', ')
+                });
+            
+                this.sections.participants.innerHTML = participantsHtml;
+            } else {
+                this.sections.participants.innerHTML = '<p>Geen deelnemers gevonden.</p>';
+            }
+        }
+    }
+
     renderErrorData() {
         this.sections.research.innerHTML = '<p>Er is iets misgegaan bij het ophalen van de gegevens</p>';
     }
@@ -88,7 +109,7 @@ class ResearchDetails {
         <i class="fa-solid fa-arrow-left"></i>
         Terug naar gegevens
         </button>
-    `;
+        `;
         document.getElementById('edit-button').disabled = true;
 
         document.getElementById('go-back-button').addEventListener('click', () => {

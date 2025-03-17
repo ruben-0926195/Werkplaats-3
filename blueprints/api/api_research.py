@@ -17,8 +17,6 @@ def get_all_research():
     search_term = request.args.get("zoekterm")
     sort_by = request.args.get("sorteer_op")
     order = request.args.get("volgorde", "ASC")
-    hide_joined = request.args.get("verberg_aangemeld", "false").lower() == "true"
-    hide_available = request.args.get("verberg_beschikbaar", "false").lower() == "true"
 
     page = request.args.get("pagina", "1")
     try:
@@ -41,15 +39,12 @@ def get_all_research():
                                      search_term=search_term,
                                      sort_by=sort_by,
                                      order=order,
-                                     hide_joined=hide_joined,
-                                     hide_available=hide_available,
                                      offset=offset,
                                      limit=records)
 
         total_records = rm.get_all_research_count(id=id,
                                                   role=role,
-                                                  search_term=search_term,
-                                                  hide_joined=hide_joined)
+                                                  search_term=search_term)
 
         total_pages = (total_records // records) + (1 if total_records % records > 0 else 0)
 
@@ -83,6 +78,9 @@ def get_research(research_id):
         rm = ResearchModel()
         result = rm.get_research(research_id, id, role)
         if result:
+            result["beperkingen"] = rm.get_research_disabilities(research_id)
+            if role == "organisatie":
+                result["participants"] = rm.get_research_participants(research_id)
             return {
                 "success": True,
                 "data": result,

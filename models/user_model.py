@@ -29,19 +29,13 @@ class UserModel(Model):
         if search_term:
             query += """
              AND (
-                LOWER(gebruiker_id) LIKE LOWER(?)
-                OR LOWER(voornaam) LIKE LOWER(?)
+                LOWER(voornaam) LIKE LOWER(?)
                 OR LOWER(achternaam) LIKE LOWER(?)
-                OR LOWER(geboortedatum) LIKE LOWER(?)
-                OR LOWER(geslacht) LIKE LOWER(?)
-                OR LOWER(postcode) LIKE LOWER(?)
-                OR LOWER(hulpmiddelen) LIKE LOWER(?)
-                OR LOWER(contact_voorkeur) LIKE LOWER(?)
-                OR LOWER(onderzoektype_voorkeur) LIKE LOWER(?)
+                OR LOWER(email) LIKE LOWER(?)
                 OR LOWER(status) LIKE LOWER(?)
             )
             """
-            args = [f"%{search_term}%"] * 10
+            args.extend([f"%{search_term}%"] * 4)
             
         if sort_by:
             query += f" ORDER BY {sort_by} {order}"

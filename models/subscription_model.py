@@ -41,7 +41,7 @@ class SubscriptionModel(Model):
         if role == "admin":
             query = """
             SELECT oz.titel AS onderzoek,
-            oz.beperking AS onderzoeksbeperking,
+            oz.beperking_categorie AS onderzoeksbeperkingcategorie,
             g.voornaam || ' ' || COALESCE(g.tussenvoegsel || ' ', '') || g.achternaam AS ervaringsdeskundige,
             b.beperking_naam AS e_beperking,
             go.status AS status,
@@ -80,7 +80,7 @@ class SubscriptionModel(Model):
             query = """
             SELECT DISTINCT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status AS status, oz.onderzoek_id   
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id

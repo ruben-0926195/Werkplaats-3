@@ -39,7 +39,7 @@ document.getElementById("research-form").addEventListener("submit", function (ev
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    fetch(`/api/disabilities/`)
+    fetch(`/api/disabilities/categories`)
         .then(response => response.json())
         .then(data => {
             if (data.redirect) {
@@ -51,8 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 data.data.forEach(disability => {
                     const option = document.createElement('option');
-                    option.value = disability.beperking_naam;
-                    option.textContent = disability.beperking_naam;
+                    option.value = disability.beperking_categorie;
+                    option.textContent = disability.beperking_categorie;
                     disabilitySelect.appendChild(option);
                 });
             }

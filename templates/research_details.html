@@ -25,6 +25,11 @@
                     <div id="tab-1" class="tab active" role="tab" aria-selected="true" aria-controls="research-info"
                          tabindex="0">Onderzoeksgegevens
                     </div>
+                    {% if role == "organisatie"%}
+                        <div id="tab-2" class="tab" role="tab" aria-selected="false" aria-controls="participant-info"
+                            tabindex="0">Deelnemers
+                        </div>
+                    {% endif %}
                 </aside>
                 <main class="details d-flex flex-grow-1 p-4" aria-live="assertive">
                     <div id="research-info" class="tab-content active" role="tabpanel" aria-labelledby="tab-1"
@@ -35,11 +40,18 @@
                             </div>
                         </div>
                     </div>
+                    {% if role == "organisatie"%}
+                        <div id="participants-info" class="tab-content" role="tabpanel" aria-labelledby="tab-2">
+
+                        </div>
+                    {% endif %}
                 </main>
             </div>
+            <a href="{{ url_for('user.dashboard') if role == 'ervaringsdeskundige' else url_for('organization.dashboard') }}" class="btn btn-sm btn-primary fw-bold">
+                <i class="fa-solid fa-arrow-left"></i> Terug naar Dashboard
+            </a>
         </div>
     </section>
-{#    <!-- {% include "components/footer.html" %} -->#}
     <script src="/static/js/components/vertical_tabs.js"></script>
     <script src="/static/js/research_details.js" type="module"></script>
 {% endblock %}

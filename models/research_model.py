@@ -9,7 +9,6 @@ class ResearchModel(Model):
         search_term = kwargs.get("search_term")
         sort_by = kwargs.get("sort_by")
         order = kwargs.get("order")
-        hide_joined = kwargs.get("hide_joined")
         offset = kwargs.get("offset", 0)
         limit = kwargs.get("limit", 10)
         args = []
@@ -24,20 +23,12 @@ class ResearchModel(Model):
             if search_term:
                 query += """
                  AND (
-                    LOWER(onderzoek_id) LIKE LOWER(?)
-                    OR LOWER(titel) LIKE LOWER(?)
+                    LOWER(titel) LIKE LOWER(?)
                     OR LOWER(status) LIKE LOWER(?)
-                    OR LOWER(begindatum) LIKE LOWER(?)
-                    OR LOWER(einddatum) LIKE LOWER(?)
                     OR LOWER(onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(locatie) LIKE LOWER(?)
-                    OR LOWER(beloning) LIKE LOWER(?)
-                    OR LOWER(leeftijd_doelgroep_van) LIKE LOWER(?)
-                    OR LOWER(leeftijd_doelgroep_tot) LIKE LOWER(?)
-                    OR LOWER(beperking) LIKE LOWER(?)
                 )
                 """
-                args.extend([f"%{search_term}%"] * 11)
+                args.extend([f"%{search_term}%"] * 3)
                 
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
@@ -61,20 +52,14 @@ class ResearchModel(Model):
             if search_term:
                 query += """
                  AND (
-                    LOWER(oz.onderzoek_id) LIKE LOWER(?)
-                    OR LOWER(oz.titel) LIKE LOWER(?)
+                    LOWER(oz.titel) LIKE LOWER(?)
                     OR LOWER(oz.status) LIKE LOWER(?)
                     OR LOWER(oz.begindatum) LIKE LOWER(?)
                     OR LOWER(oz.einddatum) LIKE LOWER(?)
                     OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(oz.locatie) LIKE LOWER(?)
-                    OR LOWER(oz.beloning) LIKE LOWER(?)
-                    OR LOWER(oz.leeftijd_doelgroep_van) LIKE LOWER(?)
-                    OR LOWER(oz.leeftijd_doelgroep_tot) LIKE LOWER(?)
-                    OR LOWER(oz.beperking) LIKE LOWER(?)
                 )
                 """
-                args.extend([f"%{search_term}%"] * 11)
+                args.extend([f"%{search_term}%"] * 5)
 
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
@@ -87,22 +72,18 @@ class ResearchModel(Model):
             query = """
             SELECT oz.*
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             LEFT JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id AND go.gebruiker_id = ?
             WHERE g.gebruiker_id = ?
+            AND go.onderzoek_id IS NULL
             AND oz.status = 'Goedgekeurd'
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
-            AND bp.beperking_naam = oz.beperking
             AND einddatum > DATE('now')
             """
-
             args = [id, id]
-
-            if hide_joined:
-                query += " AND go.onderzoek_id IS NULL"
 
             if search_term:
                 query += """
@@ -111,12 +92,10 @@ class ResearchModel(Model):
                     OR LOWER(oz.begindatum) LIKE LOWER(?)
                     OR LOWER(oz.einddatum) LIKE LOWER(?)
                     OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(oz.locatie) LIKE LOWER(?)
                     OR LOWER(oz.beloning) LIKE LOWER(?)
-                    OR LOWER(oz.beperking) LIKE LOWER(?)
                 )
                 """
-                args.extend([f"%{search_term}%"] * 7)
+                args.extend([f"%{search_term}%"] * 5)
 
             if sort_by:
                 query += f" ORDER BY {sort_by} {order}"
@@ -129,7 +108,6 @@ class ResearchModel(Model):
         id = kwargs.get("id")
         role = kwargs.get("role")
         search_term = kwargs.get("search_term")
-        hide_joined = kwargs.get("hide_joined")
 
         query = None
         args = []
@@ -143,18 +121,10 @@ class ResearchModel(Model):
 
             if search_term:
                 query += """
-                AND (
-                    LOWER(onderzoek_id) LIKE LOWER(?)
-                    OR LOWER(titel) LIKE LOWER(?)
+                 AND (
+                    LOWER(titel) LIKE LOWER(?)
                     OR LOWER(status) LIKE LOWER(?)
-                    OR LOWER(begindatum) LIKE LOWER(?)
-                    OR LOWER(einddatum) LIKE LOWER(?)
                     OR LOWER(onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(locatie) LIKE LOWER(?)
-                    OR LOWER(beloning) LIKE LOWER(?)
-                    OR LOWER(leeftijd_doelgroep_van) LIKE LOWER(?)
-                    OR LOWER(leeftijd_doelgroep_tot) LIKE LOWER(?)
-                    OR LOWER(beperking) LIKE LOWER(?)
                 )
                 """
                 args = [f"%{search_term}%"] * 11
@@ -190,36 +160,30 @@ class ResearchModel(Model):
             query = """
             SELECT COUNT(*) as total
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             LEFT JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id AND go.gebruiker_id = ?
             WHERE g.gebruiker_id = ?
+            AND go.onderzoek_id IS NULL
             AND oz.status = 'Goedgekeurd'
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
-            AND bp.beperking_naam = oz.beperking
             AND einddatum > DATE('now')
             """
             args = [id, id]
-
-            if hide_joined:
-                query += " AND go.onderzoek_id IS NULL"
-
                 
             if search_term:
                 query += """
-                AND (
+                 AND (
                     LOWER(oz.titel) LIKE LOWER(?)
                     OR LOWER(oz.begindatum) LIKE LOWER(?)
                     OR LOWER(oz.einddatum) LIKE LOWER(?)
                     OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(oz.locatie) LIKE LOWER(?)
                     OR LOWER(oz.beloning) LIKE LOWER(?)
-                    OR LOWER(oz.beperking) LIKE LOWER(?)
                 )
                 """
-                args.extend([f"%{search_term}%"] * 7)
+                args.extend([f"%{search_term}%"] * 5)
 
         if query:
             result = self.fetch_one(query, *args)
@@ -250,19 +214,37 @@ class ResearchModel(Model):
             query = """
             SELECT oz.*
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             WHERE g.gebruiker_id = ?
             AND oz.status = 'Goedgekeurd'
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
-            AND bp.beperking_naam = oz.beperking
             AND einddatum > DATE('now')
             AND oz.onderzoek_id = ?
             """
             return self.fetch_one(query, id, research_id)
         
+    def get_research_participants(self, research_id):
+        query = """
+        SELECT DISTINCT g.voornaam || ' ' || COALESCE(g.tussenvoegsel || ' ', '') || g.achternaam AS ervaringsdeskundige
+        FROM onderzoeken AS oz
+        INNER JOIN gebruiker_onderzoek AS gb ON gb.onderzoek_id = oz.onderzoek_id
+        INNER JOIN gebruikers AS g ON g.gebruiker_id = gb.gebruiker_id
+        WHERE oz.onderzoek_id = ?;
+        """
+        return self.fetch_all(query, research_id)
+        
+    def get_research_disabilities(self, research_id):
+        query = """
+        SELECT bp.beperking_naam
+        FROM onderzoeken AS oz
+        INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
+        WHERE oz.onderzoek_id = ?;
+        """
+        return self.fetch_all(query, research_id)
+    
     def create_research(self, **kwargs):
         data = kwargs.get('data', {})
         id = kwargs.get('id')

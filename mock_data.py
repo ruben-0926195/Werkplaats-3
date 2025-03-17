@@ -38,14 +38,9 @@ beschikbaarheden = DynamicProvider(
      elements=["Ochtend", "Middag", "Avond", "Ochtend, Middag", "Ochtend, Avond", "Middag, Avond", "Ochtend, Middag, Avond"],
 )
 
-beperkingen = DynamicProvider(
-     provider_name="beperking",
-     elements=["Doof", "Blind"],
-)
-
-beperkingen = DynamicProvider(
-     provider_name="beperking",
-     elements=["Doof", "Blind"],
+beperkings_categorieën = DynamicProvider(
+     provider_name="beperking_categorie",
+     elements=["Visuele beperkingen", "Auditieve beperkingen"],
 )
 
 tussenvoegsels = DynamicProvider(
@@ -72,7 +67,7 @@ fake.add_provider(status_typen_inc_o)
 fake.add_provider(beloningen)
 fake.add_provider(voorkeuren_benadering)
 fake.add_provider(beschikbaarheden)
-fake.add_provider(beperkingen)
+fake.add_provider(beperkings_categorieën)
 fake.add_provider(tussenvoegsels)
 fake.add_provider(geslachten)
 fake.add_provider(hulpmiddelen)
@@ -172,7 +167,7 @@ def create_new_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            fake.beperking(),
+            fake.beperking_categorie(),
             1
         )
         nieuwe_onderzoeken.append(onderzoek)
@@ -194,7 +189,7 @@ def create_approved_research():
             fake.beloning(),
             random.randint(18, 25),
             random.randint(67, 80),
-            "Blind",
+            "Visuele beperkingen",
             1
         )
         goedgekeurde_onderzoeken.append(vb_onderzoek)
@@ -213,7 +208,7 @@ def create_approved_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            "Doof",
+            "Auditieve beperkingen",
             1
         )
         goedgekeurde_onderzoeken.append(ab_onderzoek)
@@ -239,7 +234,7 @@ def create_rejected_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            fake.beperking(),
+            fake.beperking_categorie(),
             1
         )
         afgekeurde_onderzoeken.append(onderzoek)
@@ -265,7 +260,7 @@ def create_closed_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            fake.beperking(),
+            fake.beperking_categorie(),
             1
         )
         gesloten_onderzoeken.append(onderzoek)
