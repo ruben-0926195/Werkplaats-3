@@ -31,7 +31,8 @@ Dit project is een webapplicatie die bestaat uit drie componenten:
 
 ## Functionaliteiten
 
-E-mails verzenden
+**E-mails verzenden**
+
 De applicatie bevat een `send_email` functie waarmee e-mails worden verzonden via MailerSend als:
 - `Status van account veranderd`
 - `Status van onderzoek veranderd`
