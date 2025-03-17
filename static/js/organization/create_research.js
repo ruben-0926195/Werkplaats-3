@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (data.success && data.data) {
-                const disabilitySelect = document.getElementById('disability');
+                const disabilitySelect = document.getElementById('disability-category');
 
                 data.data.forEach(disability => {
                     const option = document.createElement('option');

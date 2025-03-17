@@ -140,21 +140,15 @@ class ResearchModel(Model):
 
             if search_term:
                 query += """
-                AND (
-                    LOWER(oz.onderzoek_id) LIKE LOWER(?)
-                    OR LOWER(oz.titel) LIKE LOWER(?)
+                 AND (
+                    LOWER(oz.titel) LIKE LOWER(?)
                     OR LOWER(oz.status) LIKE LOWER(?)
                     OR LOWER(oz.begindatum) LIKE LOWER(?)
                     OR LOWER(oz.einddatum) LIKE LOWER(?)
                     OR LOWER(oz.onderzoek_type) LIKE LOWER(?)
-                    OR LOWER(oz.locatie) LIKE LOWER(?)
-                    OR LOWER(oz.beloning) LIKE LOWER(?)
-                    OR LOWER(oz.leeftijd_doelgroep_van) LIKE LOWER(?)
-                    OR LOWER(oz.leeftijd_doelgroep_tot) LIKE LOWER(?)
-                    OR LOWER(oz.beperking) LIKE LOWER(?)
                 )
                 """
-                args.extend([f"%{search_term}%"] * 11)
+                args.extend([f"%{search_term}%"] * 5)
 
         elif role == "ervaringsdeskundige":
             query = """
@@ -255,11 +249,11 @@ class ResearchModel(Model):
         end_date = data.get('end_date')
         research_type = data.get('research_type')
         location = data.get('location')
-        with_reward = data.get('with_reward')
-        reward = data.get('reward')
+        reward = data.get('reward', "")
+        with_reward = 1 if reward else 0
         age_group_from = data.get('age_min')
         age_group_to = data.get('age_max')
-        disability = data.get('disability')
+        disability_category = data.get('disability-category')
         status = "Nieuw"
 
         query = """
@@ -276,14 +270,14 @@ class ResearchModel(Model):
         beloning, 
         leeftijd_doelgroep_van, 
         leeftijd_doelgroep_tot, 
-        beperking, 
+        beperking_categorie, 
         organisatie_id)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         return self.insert_one(query,
                                 title, status, available, description, start_date,
                                 end_date, research_type, location, with_reward,
-                                reward, age_group_from, age_group_to, disability, id)
+                                reward, age_group_from, age_group_to, disability_category, id)
 
     def update_research(self, data, research_id, id):
         title = data.get('title')
