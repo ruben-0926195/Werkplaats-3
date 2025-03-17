@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from models.research_model import ResearchModel
+from models.admin_model import AdminModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 from utils import send_email
 
@@ -148,6 +149,10 @@ def update_research(research_id):
                 email = data_rs_org.get("email")
 
                 status = data.get("status", "Nieuw")
+                am = AdminModel()
+                action = f"Onderzoek: {titel} is {status}"
+                am.log_action(id, action)
+                
                 status_messages = {
                     "Goedgekeurd": f"Uw onderzoek \"{titel}\" is goedgekeurd en zichtbaar voor ervaringsdeskundigen.",
                     "Afgekeurd": f"Uw onderzoek \"{titel}\" is afgekeurd en niet zichtbaar voor ervaringsdeskundigen.",

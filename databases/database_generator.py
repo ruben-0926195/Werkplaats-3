@@ -30,6 +30,7 @@ class WP2DatabaseGenerator:
         self.create_table_gebruikers()
         self.create_table_gebruiker_onderzoek()
         self.create_table_gebruiker_beperking()
+        self.create_table_admin_logs()
         if self.create_initial_data:
             self.insert_beperkingen()
             self.insert_organisaties()
@@ -150,6 +151,19 @@ class WP2DatabaseGenerator:
         self.__execute_transaction_statement(create_statement)
         print("✅ Gebruiker/Beperkingtabel aangemaakt") 
          
+    def create_table_admin_logs(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS admin_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            admin_id INTEGER NOT NULL,
+            actie TEXT NOT NULL,
+            timestamp TEXT DEFAULT (DATETIME('now', 'localtime')),
+            FOREIGN KEY (admin_id) REFERENCES gebruikers(gebruiker_id)           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Admin_logstabel aangemaakt")
+        
     def insert_beperkingen(self):
         beperkingen = [
             ("Doof", "Auditieve beperkingen"),

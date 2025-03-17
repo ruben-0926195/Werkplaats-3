@@ -45,7 +45,8 @@ class SubscriptionModel(Model):
             g.voornaam || ' ' || COALESCE(g.tussenvoegsel || ' ', '') || g.achternaam AS ervaringsdeskundige,
             b.beperking_naam AS e_beperking,
             go.status AS status,
-            go.aanmelding_id AS id
+            oz.onderzoek_id AS onderzoek_id,
+            g.gebruiker_id AS gebruiker_id
             FROM gebruiker_onderzoek AS go
             INNER JOIN onderzoeken AS oz ON oz.onderzoek_id = go.onderzoek_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = go.gebruiker_id
@@ -172,3 +173,17 @@ class SubscriptionModel(Model):
         WHERE go.onderzoek_id = ? AND go.gebruiker_id = ?
         """
         return self.fetch_one(query, research_id, user_id)
+    
+    def update_subscription_status(self, data):
+        status = data.get("status", "Nieuw")
+        research_id = data.get("onderzoek_id")
+        user_id = data.get("gebruiker_id")
+        
+        query = """
+        UPDATE gebruiker_onderzoek
+        SET
+        status = ?
+        WHERE onderzoek_id = ?
+        AND gebruiker_id = ?
+        """
+        return self.update(query, status, research_id, user_id)

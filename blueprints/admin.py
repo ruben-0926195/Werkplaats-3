@@ -39,11 +39,11 @@ def organization_detail():
         return "Geen organisatie ID opgegeven", 400
     return render_template("admin/organisatie_details.html", role=role, organization_id=organization_id)
 
-@admin.route("/subscription_details")
+@admin.route("/subscription-detail")
 def subscription_detail():
     payload = get_jwt()
     role = payload.get("role")
-    subscription_id = request.args.get("id")
-    if not subscription_id:
-        return "Geen registratie ID opgegeven", 400
-    return render_template("admin/subscription_details.html", role=role, subscription_id=subscription_id)
+    
+    research_id = request.args.get("onderzoek_id")
+    user_id = request.args.get("gebruiker_id")
+    return render_template("admin/subscription_details.html", role=role, research_id=research_id, user_id=user_id)

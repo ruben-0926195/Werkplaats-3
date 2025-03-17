@@ -112,6 +112,20 @@ class Table {
 
     renderActionButtons(row) {
         return this.actions.map(action => {
+            if (action.key === 'aanmelding') {
+                if (action.role === 'button') {
+                    return `
+                        <button 
+                            class="btn ${action.class} action-btn" 
+                            data-action="${action.label}" 
+                            data-onderzoek_id="${row['onderzoek_id']}"
+                            data-gebruiker_id="${row['gebruiker_id']}">
+                            <i class="${action.icon}"></i> ${action.label}
+                        </button>
+                    `;
+                }
+            }
+
             if (action.role === 'button') {
                 return `
                     <button 
