@@ -1,5 +1,5 @@
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, create_access_token, get_jwt_identity, set_access_cookies
-from flask import abort, request
+from flask import abort, request, redirect, url_for
 from constants import USER_ROUTES, ORGANIZATION_ROUTES, ADMIN_ROUTES, RESEARCH_ROUTES, COMPONENTS_ROUTES, PROTECTED_API_ROUTES, PROTECTED_ROUTES
 from datetime import datetime, timedelta, timezone
 
@@ -17,6 +17,12 @@ def check_jwt_authentication():
                 
             if request.endpoint not in PROTECTED_API_ROUTES:
                 if role == "admin":
+                    if request.endpoint in COMPONENTS_ROUTES:
+                        return
+                    if request.endpoint in RESEARCH_ROUTES:
+                        return
+                    if request.endpoint not in ADMIN_ROUTES:
+                        return redirect(url_for("admin.dashboard"))
                     return
                 
                 if request.endpoint in ADMIN_ROUTES:
@@ -39,7 +45,7 @@ def check_jwt_authentication():
 
 def refresh_jwt(response):
     """
-    Get token expiration time -> Calculate current time -> If token expires within 15 minutes, add current tokenID to blacklist and give a new token in response -> Else just return the response from the function that preceded this after_request
+    Get token expiration time -> Calculate current time -> If token expires within 15 minutes, give a new token in response -> Else just return the response from the function that preceded this after_request
     """
     try:
         if request.endpoint == "authorization.logout": # Geen refresh na logout
