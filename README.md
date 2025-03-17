@@ -31,7 +31,12 @@ Dit project is een webapplicatie die bestaat uit drie componenten:
 
 ## Functionaliteiten
 
-WIP
+E-mails verzenden
+De applicatie bevat een `send_email` functie waarmee e-mails worden verzonden via MailerSend als:
+- `Status van account veranderd`
+- `Status van onderzoek veranderd`
+- `Status van aanmelding op onderzoek veranderd`
+***Let op: Zorg ervoor dat meegeleverde .env bestand in de `wp3-2025-rest-1e2` folder is geplaatst***
 
 ## Instructies
 
@@ -64,7 +69,11 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Start de applicatie
+### 4. Env bestand
+
+Plaats de meegeleverde .env bestand in de `wp3-2025-rest-1e2` folder
+
+### 5. Start de applicatie
 
 Na het installeren van de vereiste python packages kun je de applicatie starten met dit command:
 
