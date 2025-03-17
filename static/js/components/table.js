@@ -266,6 +266,27 @@ class Table {
             startPage = Math.max(1, this.totalPages - 4);
         }
 
+        if (startPage > 1) {
+            let firstPageButton = document.createElement("button");
+            firstPageButton.textContent = "1";
+            firstPageButton.setAttribute('aria-label', "Ga naar eerste pagina");
+            firstPageButton.title = "Ga naar eerste pagina";
+
+            firstPageButton.addEventListener('click', () => {
+                this.page = 1;
+                this.fetchData();
+            });
+
+            container.appendChild(firstPageButton);
+
+            if (startPage > 2) {
+                let dots = document.createElement("span");
+                dots.textContent = "...";
+                dots.classList.add("pagination-dots");
+                container.appendChild(dots);
+            }
+        }
+
         for (let i = startPage; i <= endPage; i++) {
             let button = document.createElement("button");
             button.textContent = i;
@@ -283,7 +304,29 @@ class Table {
 
             container.appendChild(button);
         }
+
+        if (endPage < this.totalPages) {
+            if (endPage < this.totalPages - 1) {
+                let dots = document.createElement("span");
+                dots.textContent = "...";
+                dots.classList.add("pagination-dots");
+                container.appendChild(dots);
+            }
+
+            let lastPageButton = document.createElement("button");
+            lastPageButton.textContent = this.totalPages;
+            lastPageButton.setAttribute('aria-label', "Ga naar laatste pagina");
+            lastPageButton.title = "Ga naar laatste pagina";
+
+            lastPageButton.addEventListener('click', () => {
+                this.page = this.totalPages;
+                this.fetchData();
+            });
+
+            container.appendChild(lastPageButton);
+        }
     }
+
 
     addRecordsDropdownEvent() {
         const dropdown = document.querySelector('.records-per-page');
