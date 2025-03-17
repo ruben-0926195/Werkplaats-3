@@ -1096,7 +1096,7 @@ definitions:
       research_type:
         type: string
         example: "string"
-      disability:
+      disability-category:
         type: string
         example: "string"
       reward:
@@ -1124,7 +1124,7 @@ definitions:
       beloning:
         type: "string"
         example: "string"
-      beperking:
+      beperking_categorie:
         type: "string"
         example: "string"
       beschikbaar:

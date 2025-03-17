@@ -29,19 +29,13 @@ class OrganizationModel(Model):
         if search_term:
             query += """
             AND (
-                LOWER(organisatie_id) LIKE LOWER(?)
-                OR LOWER(organisatie_naam) LIKE LOWER(?)
-                OR LOWER(organisatie_type) LIKE LOWER(?)
-                OR LOWER(website) LIKE LOWER(?)
-                OR LOWER(beschrijving) LIKE LOWER(?)
+                LOWER(organisatie_naam) LIKE LOWER(?)
                 OR LOWER(contactpersoon) LIKE LOWER(?)
                 OR LOWER(email) LIKE LOWER(?)
-                OR LOWER(telefoonnummer) LIKE LOWER(?)
-                OR LOWER(overige_details) LIKE LOWER(?)
                 OR LOWER(status) LIKE LOWER(?)
             )
             """
-            args = [f"%{search_term}%"] * 10
+            args.extend([f"%{search_term}%"] * 4)
 
         if sort_by:
             query += f"ORDER BY {sort_by} {order}"

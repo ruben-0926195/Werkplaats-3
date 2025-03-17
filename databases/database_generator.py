@@ -85,7 +85,7 @@ class WP2DatabaseGenerator:
             beloning TEXT,
             leeftijd_doelgroep_van INTEGER NOT NULL,
             leeftijd_doelgroep_tot INTEGER NOT NULL,
-            beperking TEXT NOT NULL,
+            beperking_categorie TEXT NOT NULL,
             organisatie_id INTEGER NOT NULL,
             FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id) ON DELETE CASCADE
             );
@@ -212,7 +212,7 @@ class WP2DatabaseGenerator:
         
         insert_statement = """
         INSERT INTO onderzoeken (
-            titel, status, beschikbaar, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking, organisatie_id
+            titel, status, beschikbaar, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking_categorie, organisatie_id
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, onderzoeken)
