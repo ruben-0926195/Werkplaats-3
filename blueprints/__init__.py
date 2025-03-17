@@ -8,7 +8,6 @@ from blueprints.admin import admin
 from blueprints.organization import organization
 from blueprints.user import user
 from blueprints.research import research
-from blueprints.subscription import subscription
 
 from blueprints.components import components
 from blueprints.auth import authorization
@@ -24,7 +23,6 @@ def register_blueprints(app):
     app.register_blueprint(organization, url_prefix="/organisatie")
     app.register_blueprint(user, url_prefix="/gebruiker")
     app.register_blueprint(research, url_prefix="/onderzoek")
-    app.register_blueprint(subscription, url_prefix="/aanmeldingen")
     
     app.register_blueprint(components, url_prefix="/components")
     app.register_blueprint(authorization)

@@ -41,11 +41,12 @@ class SubscriptionModel(Model):
         if role == "admin":
             query = """
             SELECT oz.titel AS onderzoek,
-            oz.beperking AS onderzoeksbeperking,
+            oz.beperking_categorie AS onderzoeksbeperkingcategorie,
             g.voornaam || ' ' || COALESCE(g.tussenvoegsel || ' ', '') || g.achternaam AS ervaringsdeskundige,
             b.beperking_naam AS e_beperking,
             go.status AS status,
-            go.aanmelding_id AS id
+            oz.onderzoek_id AS onderzoek_id,
+            g.gebruiker_id AS gebruiker_id
             FROM gebruiker_onderzoek AS go
             INNER JOIN onderzoeken AS oz ON oz.onderzoek_id = go.onderzoek_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = go.gebruiker_id
@@ -77,14 +78,13 @@ class SubscriptionModel(Model):
         
         if role == "ervaringsdeskundige":
             query = """
-            SELECT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status AS status, oz.onderzoek_id   
+            SELECT DISTINCT oz.titel, oz.onderzoek_type, oz.begindatum, oz.einddatum, go.status AS status, oz.onderzoek_id   
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
+            INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
             INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id
-            WHERE go.onderzoek_id IS NOT NULL
-            AND g.gebruiker_id = ?
+            WHERE go.gebruiker_id = ?
             """
             args = [id]
 
@@ -141,14 +141,10 @@ class SubscriptionModel(Model):
 
         if role == "ervaringsdeskundige":
             query = """
-            SELECT COUNT(*) as total
+            SELECT DISTINCT COUNT(*) as total
             FROM onderzoeken AS oz
-            INNER JOIN beperkingen AS bp ON bp.beperking_naam = oz.beperking
-            INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
-            INNER JOIN gebruikers AS g ON g.gebruiker_id = gbp.gebruiker_id
             INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id
-            WHERE go.onderzoek_id IS NOT NULL
-            AND g.gebruiker_id = ?
+            WHERE go.gebruiker_id = ?
             """
             args = [id]
 
@@ -177,3 +173,17 @@ class SubscriptionModel(Model):
         WHERE go.onderzoek_id = ? AND go.gebruiker_id = ?
         """
         return self.fetch_one(query, research_id, user_id)
+    
+    def update_subscription_status(self, data):
+        status = data.get("status", "Nieuw")
+        research_id = data.get("onderzoek_id")
+        user_id = data.get("gebruiker_id")
+        
+        query = """
+        UPDATE gebruiker_onderzoek
+        SET
+        status = ?
+        WHERE onderzoek_id = ?
+        AND gebruiker_id = ?
+        """
+        return self.update(query, status, research_id, user_id)

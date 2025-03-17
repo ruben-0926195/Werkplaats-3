@@ -30,6 +30,7 @@ class WP2DatabaseGenerator:
         self.create_table_gebruikers()
         self.create_table_gebruiker_onderzoek()
         self.create_table_gebruiker_beperking()
+        self.create_table_admin_logs()
         if self.create_initial_data:
             self.insert_beperkingen()
             self.insert_organisaties()
@@ -84,7 +85,7 @@ class WP2DatabaseGenerator:
             beloning TEXT,
             leeftijd_doelgroep_van INTEGER NOT NULL,
             leeftijd_doelgroep_tot INTEGER NOT NULL,
-            beperking TEXT NOT NULL,
+            beperking_categorie TEXT NOT NULL,
             organisatie_id INTEGER NOT NULL,
             FOREIGN KEY (organisatie_id) REFERENCES organisaties(organisatie_id) ON DELETE CASCADE
             );
@@ -126,10 +127,10 @@ class WP2DatabaseGenerator:
     def create_table_gebruiker_onderzoek(self):
         create_statement = """
         CREATE TABLE IF NOT EXISTS gebruiker_onderzoek (
-            aanmelding_id INTEGER PRIMARY KEY AUTOINCREMENT,
             onderzoek_id INTEGER,
             gebruiker_id INTEGER,
             status TEXT,
+            PRIMARY KEY (onderzoek_id, gebruiker_id),
             FOREIGN KEY (onderzoek_id) REFERENCES onderzoeken(onderzoek_id) ON DELETE CASCADE,         
             FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE
             );
@@ -142,6 +143,7 @@ class WP2DatabaseGenerator:
         CREATE TABLE IF NOT EXISTS gebruiker_beperking (
             gebruiker_id INTEGER,
             beperking_id INTEGER,
+            PRIMARY KEY (gebruiker_id, beperking_id),
             FOREIGN KEY (gebruiker_id) REFERENCES gebruikers(gebruiker_id) ON DELETE CASCADE,
             FOREIGN KEY (beperking_id) REFERENCES beperkingen(beperking_id) ON DELETE CASCADE  
             );
@@ -149,6 +151,19 @@ class WP2DatabaseGenerator:
         self.__execute_transaction_statement(create_statement)
         print("✅ Gebruiker/Beperkingtabel aangemaakt") 
          
+    def create_table_admin_logs(self):
+        create_statement = """
+        CREATE TABLE IF NOT EXISTS admin_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            admin_id INTEGER NOT NULL,
+            actie TEXT NOT NULL,
+            timestamp TEXT DEFAULT (DATETIME('now', 'localtime')),
+            FOREIGN KEY (admin_id) REFERENCES gebruikers(gebruiker_id)           
+            );
+        """
+        self.__execute_transaction_statement(create_statement)
+        print("✅ Admin_logstabel aangemaakt")
+        
     def insert_beperkingen(self):
         beperkingen = [
             ("Doof", "Auditieve beperkingen"),
@@ -197,7 +212,7 @@ class WP2DatabaseGenerator:
         
         insert_statement = """
         INSERT INTO onderzoeken (
-            titel, status, beschikbaar, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking, organisatie_id
+            titel, status, beschikbaar, beschrijving, begindatum, einddatum, onderzoek_type, locatie, met_beloning, beloning, leeftijd_doelgroep_van, leeftijd_doelgroep_tot, beperking_categorie, organisatie_id
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
         self.__execute_many_transaction_statement(insert_statement, onderzoeken)

@@ -9,8 +9,8 @@
     <section aria-label="Nieuw onderzoek" class="research-container container table-section my-4 col-md-8 col-lg-6"
              data-delay="60000">
         <form id="research-form" class="needs-validation">
-            <div class="block d-flex flex-column gap-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="block d-flex flex-column gap-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mx-4 mt-2">
                     <h2 class="fs-3 fw-bold mb-0">Nieuw onderzoek</h2>
                     <div>
                         <a href="{{ url_for('organization.dashboard') }}" class="btn btn-sm btn-outline fw-bold"
@@ -140,9 +140,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="disability" class="form-label">Beperking</label>
-                                <select id="disability" name="disability" class="form-control">
-                                    <option value="">Selecteer een beperking</option>
+                                <label for="disability-category" class="form-label">Beperkingscategorie</label>
+                                <select id="disability-category" name="disability-category" class="form-control">
+                                    <option value="" disabled selected>Selecteer een beperkingscategorie</option>
                                 </select>
                             </div>
 
@@ -154,9 +154,6 @@
             </div>
         </form>
     </section>
-
-
-{#    {% include "components/footer.html" %}#}
 
     <script src="/static/js/organization/create_research.js" type="module"></script>
 {% endblock %}

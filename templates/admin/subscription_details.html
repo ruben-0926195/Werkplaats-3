@@ -7,7 +7,7 @@
 
 {% block body %}
   {% include "components/navbar.html" %}
-  <section aria-label="Aanmelding overzicht" class="subscription-container container table-section my-4" data-subscription-id="{{ subscription_id }}" data-delay="60000">
+  <section aria-label="Aanmelding overzicht" class="subscription-container container table-section my-4" data-research-id="{{ research_id }}" data-user-id="{{ user_id }}" data-delay="60000">
       <div class="block d-flex flex-column gap-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h2 class="fs-3 fw-bold mb-0">Aanmelding</h2>
@@ -30,8 +30,11 @@
             </div>
           </main>
         </div>
+        <a href="/admin" class="btn btn-sm btn-primary fw-bold">
+          <i class="fa-solid fa-arrow-left"></i> Terug naar Dashboard
+        </a>
       </div>
   </section>
-{#  <!-- {% include "components/footer.html" %} -->#}
   <script src="/static/js/components/vertical_tabs.js"></script>
+  <script src="/static/js/admin/subscription_details.js"></script>
 {% endblock %}

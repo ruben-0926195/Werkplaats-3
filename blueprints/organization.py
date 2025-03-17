@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template
+from flask_jwt_extended import get_jwt
 
 
 organization = Blueprint("organization",
@@ -7,8 +8,12 @@ organization = Blueprint("organization",
 
 @organization.route('/')
 def dashboard():
-    return render_template("organization/dashboard.html")
+    payload = get_jwt()
+    role = payload.get("role")
+    return render_template("organization/dashboard.html", role=role)
 
 @organization.route("/nieuw-onderzoek-aanmaken")
 def new_research():
-    return render_template("organization/create_research.html")
+    payload = get_jwt()
+    role = payload.get("role")
+    return render_template("organization/create_research.html", role=role)

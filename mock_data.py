@@ -38,14 +38,9 @@ beschikbaarheden = DynamicProvider(
      elements=["Ochtend", "Middag", "Avond", "Ochtend, Middag", "Ochtend, Avond", "Middag, Avond", "Ochtend, Middag, Avond"],
 )
 
-beperkingen = DynamicProvider(
-     provider_name="beperking",
-     elements=["Doof", "Blind"],
-)
-
-beperkingen = DynamicProvider(
-     provider_name="beperking",
-     elements=["Doof", "Blind"],
+beperkings_categorieën = DynamicProvider(
+     provider_name="beperking_categorie",
+     elements=["Visuele beperkingen", "Auditieve beperkingen"],
 )
 
 tussenvoegsels = DynamicProvider(
@@ -72,7 +67,7 @@ fake.add_provider(status_typen_inc_o)
 fake.add_provider(beloningen)
 fake.add_provider(voorkeuren_benadering)
 fake.add_provider(beschikbaarheden)
-fake.add_provider(beperkingen)
+fake.add_provider(beperkings_categorieën)
 fake.add_provider(tussenvoegsels)
 fake.add_provider(geslachten)
 fake.add_provider(hulpmiddelen)
@@ -114,7 +109,7 @@ def get_numbers(amount:int) -> list[str]:
     return list(unique_numbers)
         
 def create_orgs():
-    AMOUNT = 15
+    AMOUNT = 4
     organisaties = []
     
     org_names = get_org_names(AMOUNT)
@@ -153,7 +148,7 @@ def create_orgs():
     return organisaties
 
 def create_new_research():
-    AMOUNT = 15
+    AMOUNT = 5
     nieuwe_onderzoeken = []
     
     research_titles = get_research_titles(AMOUNT)
@@ -172,7 +167,7 @@ def create_new_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            fake.beperking(),
+            fake.beperking_categorie(),
             1
         )
         nieuwe_onderzoeken.append(onderzoek)
@@ -180,7 +175,7 @@ def create_new_research():
     
 def create_approved_research():
     goedgekeurde_onderzoeken = []
-    for _ in range(25):
+    for _ in range(10):
         vb_onderzoek = (
             f"{fake.word()}-{random.randint(1, 1000)}-visuele beperking-{random.randint(1, 1000)}",             
             "Goedgekeurd",                    
@@ -194,12 +189,12 @@ def create_approved_research():
             fake.beloning(),
             random.randint(18, 25),
             random.randint(67, 80),
-            "Blind",
+            "Visuele beperkingen",
             1
         )
         goedgekeurde_onderzoeken.append(vb_onderzoek)
         
-    for _ in range(25):
+    for _ in range(10):
         ab_onderzoek = (
             f"{fake.word()}-{random.randint(1, 1000)}-auditieve beperking-{random.randint(1, 1000)}",              
             "Goedgekeurd",                    
@@ -213,14 +208,14 @@ def create_approved_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            "Doof",
+            "Auditieve beperkingen",
             1
         )
         goedgekeurde_onderzoeken.append(ab_onderzoek)
     return goedgekeurde_onderzoeken
     
 def create_rejected_research():
-    AMOUNT = 10
+    AMOUNT = 3
     afgekeurde_onderzoeken = []
     
     research_titles = get_research_titles(AMOUNT)
@@ -239,14 +234,14 @@ def create_rejected_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            fake.beperking(),
+            fake.beperking_categorie(),
             1
         )
         afgekeurde_onderzoeken.append(onderzoek)
     return afgekeurde_onderzoeken
     
 def create_closed_research(): 
-    AMOUNT = 5
+    AMOUNT = 2
     gesloten_onderzoeken = []
     
     research_titles = get_research_titles(AMOUNT)
@@ -265,14 +260,14 @@ def create_closed_research():
             fake.beloning(),
             random.randint(18, 30),
             random.randint(67, 80),
-            fake.beperking(),
+            fake.beperking_categorie(),
             1
         )
         gesloten_onderzoeken.append(onderzoek)
     return gesloten_onderzoeken
 
 def create_users():
-    AMOUNT = 15
+    AMOUNT = 8
     ervaringsdeskundigen = []
     
     emails = get_emails(AMOUNT)
@@ -330,7 +325,34 @@ def create_users():
     )
     ervaringsdeskundigen.append(demo_ervaringsdeskundige)
     
-    for i in range(AMOUNT):
+    for i in range(3):
+        ervaringsdeskundige = (
+            fake.first_name(),
+            fake.tussenvoegsel(),
+            fake.last_name(),
+            str(fake.date_of_birth(minimum_age=18, maximum_age=80)),
+            fake.geslacht(),
+            fake.postcode(),
+            numbers[i],
+            emails[i],
+            fake.password(length=10),
+            fake.hulpmiddel(),
+            fake.voorkeur_benadering(),
+            fake.paragraph(nb_sentences=3),
+            fake.onderzoek_type(),
+            "",
+            fake.beschikbaarheid(),
+            "Goedgekeurd",
+            0,
+            1,
+            0,
+            "",
+            "",
+            ""
+        )
+        ervaringsdeskundigen.append(ervaringsdeskundige)
+        
+    for i in range(3, AMOUNT):
         ervaringsdeskundige = (
             fake.first_name(),
             fake.tussenvoegsel(),
@@ -360,12 +382,13 @@ def create_users():
 
 def create_research_registrations():
     aanmeldingen = []
-    onderzoek_ids = random.sample(range(16, 41), 10)
+    onderzoek_ids = random.sample(range(6, 16), 10)
     for onderzoek_id in onderzoek_ids:
-        aanmelding = (
-            (onderzoek_id, 2, fake.status_type_ex_o())
-        )
-        aanmeldingen.append(aanmelding)
+        for i in range(2, 6):
+            aanmelding = (
+                (onderzoek_id, i, fake.status_type_ex_o())
+            )
+            aanmeldingen.append(aanmelding)
     return aanmeldingen
 
 def create_user_disabilities():
@@ -374,7 +397,13 @@ def create_user_disabilities():
         (2, 4)
     )
     gebruiker_beperkingen.append(demo_ervaringsdeskundige_beperking)
-    for i in range(3, 103):
+    for i in range(3, 6):
+        gebruiker_beperking = (
+            (i, 4)
+        )
+        gebruiker_beperkingen.append(gebruiker_beperking)
+    
+    for i in range(6, 11):
         gebruiker_beperking = (
             (i, random.choice([1, 4]))
         )

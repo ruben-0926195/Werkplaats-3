@@ -18,7 +18,10 @@ ORGANIZATION_ROUTES = {
 
 ADMIN_ROUTES = {
     "admin.dashboard",
-    "subscription.subscription_details"
+    "admin.user_detail",
+    "admin.research_detail",
+    "admin.organization_detail",
+    "admin.subscription_detail"
 }
 
 RESEARCH_ROUTES = {
@@ -47,7 +50,8 @@ PROTECTED_API_ROUTES = {
     "api_subscription.get_all_subscription",
     "api_subscription.get_subscription",
     "api_subscription.join_research",
-    "api_subscription.withdraw_from_research"
+    "api_subscription.withdraw_from_research",
+    "api_subscription.update_subscription"
 }
 
 PROTECTED_ROUTES = USER_ROUTES | ORGANIZATION_ROUTES | ADMIN_ROUTES | RESEARCH_ROUTES | COMPONENTS_ROUTES | PROTECTED_API_ROUTES

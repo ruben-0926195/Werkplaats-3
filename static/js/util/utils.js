@@ -54,7 +54,7 @@ function showToast(type='info', message, delay=10000) {
         <div class="toast toast-${type} py-1 px-1 py-sm-3 px-sm-2 mt-2" role="alert" aria-live="assertive" data-bs-autohide="true" data-bs-delay="${delay}">
             <div class="toast-body d-flex align-items-center gap-2 gap-sm-3">
                 <i class="toast-icon fa-solid ${icons[type]} fs-5" aria-hidden="true"></i>
-                <p class="toast-text m-0" tabindex="1">${message}</p>
+                <p class="toast-text m-0" tabindex="-1">${message}</p>
             </div>
             <div class="progress-bar" style="animation-duration: ${delay}ms;"></div>
         </div>
@@ -66,7 +66,7 @@ function showToast(type='info', message, delay=10000) {
     bsToast.show();
 }
 
-function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='btn-primary', content=null, link=null, onConfirm=()=>{}, backdrop='true', keyboard=true, focus=true }) {
+function confirmModal({ title, message, confirmText='Bevestigen', confirmClass='btn-primary', link=null, onConfirm=()=>{}, backdrop='true', keyboard=true, focus=true }) {
     const confirmContainer = document?.querySelector('.confirm-container');
     if (!confirmContainer) return;
 
@@ -83,7 +83,6 @@ function confirmModal({ title, message, confirmText="Bevestigen", confirmClass='
                     </div>
                     <div class="modal-body py-2">
                         <p>${message}</p>
-                        ${content ? content : ''}
                         <div class="d-flex gap-2 pt-2">
                             ${link 
                                 ? `<a href="${link}" class="btn btn-sm ${confirmClass} fw-bold">${confirmText}</a>`

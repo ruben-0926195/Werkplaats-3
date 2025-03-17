@@ -141,6 +141,9 @@ paths:
               total_pages:
                 type: integer
                 example: 1
+              total_records:
+                type: integer
+                example: 1
         401:
           description: "Geen JWT gevonden in cookies of headers, zonder authorisatie geen toegang"
         403:
@@ -345,6 +348,9 @@ paths:
               total_pages:
                 type: integer
                 example: 1
+              total_records:
+                type: integer
+                example: 1
         401:
           description: "Geen JWT gevonden in cookies of headers, zonder authorisatie geen toegang"
         403:
@@ -544,6 +550,9 @@ paths:
               total_pages:
                 type: integer
                 example: 1
+              total_records:
+                type: integer
+                example: 1
         401:
           description: "Geen JWT gevonden in cookies of headers, zonder authorisatie geen toegang"
         403:
@@ -739,6 +748,9 @@ paths:
                 type: "boolean"
                 example: true
               total_pages:
+                type: integer
+                example: 1
+              total_records:
                 type: integer
                 example: 1
         401:
@@ -1084,7 +1096,7 @@ definitions:
       research_type:
         type: string
         example: "string"
-      disability:
+      disability-category:
         type: string
         example: "string"
       reward:
@@ -1112,7 +1124,7 @@ definitions:
       beloning:
         type: "string"
         example: "string"
-      beperking:
+      beperking_categorie:
         type: "string"
         example: "string"
       beschikbaar:

@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, request, url_for, jsonify
 from werkzeug.exceptions import HTTPException
 from models.user_model import UserModel
+from models.admin_model import AdminModel
 from flask_jwt_extended import get_jwt, get_jwt_identity, unset_access_cookies
 from utils import send_email
 
@@ -46,6 +47,7 @@ def get_all_user():
                 "success": True,
                 "data": paginated_results,
                 "message": "Gebruikers gevonden",
+                "total_records": total_records,
                 "current_page": page,
                 "total_pages": total_pages
             }, 200
@@ -140,14 +142,19 @@ def update_user(user_id):
         if role == "admin":
             rowcount = um.update_user_status(user_id, data)
             if rowcount:
+                result = um.get_user(user_id)
+                
                 status = data.get("status", "Nieuw")
+                am = AdminModel()
+                user_full_name = " ".join(word for word in [result.get("voornaam", ""), result.get("tussenvoegsel", ""), result.get("achternaam", "")] if word)
+                action = f"Gebruiker: {user_full_name} is {status}"
+                am.log_action(id, action)
+                
                 status_messages = {
                     "Goedgekeurd": "Uw account is goedgekeurd, u kunt nu inloggen. <a href='http://127.0.0.1:5000/login'>Klik hier om in te loggen</a>",
                     "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie.",
                     "Nieuw": "Uw account is nog in behandeling, u krijgt binnenkort een e-mail van ons."
                 }
-                um = UserModel()
-                result = um.get_user(user_id)
                 if result:
                     send_email(
                         result["email"],

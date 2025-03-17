@@ -6,6 +6,13 @@ document.addEventListener('DOMContentLoaded', function () {
         ['Afkeuren', 'Afgekeurd']
     ]);
 
+    const names = new Map([
+        ["users", "Gebruiker"],
+        ["organizations", "Organisatie"],
+        ["researches", "Onderzoek"],
+        ["subscriptions", "Aanmelding"]
+    ]);
+
     function setActiveTab(tabId) {
         localStorage.setItem("activeTab", tabId);
     }
@@ -34,6 +41,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const action = button.getAttribute('data-action');
         const id = button.getAttribute('data-id');
 
+        const onderzoek_id = button.getAttribute('data-onderzoek_id');
+        const gebruiker_id = button.getAttribute('data-gebruiker_id');
+
 
         const activeTable = document.querySelector('.title.active')?.textContent.trim();
 
@@ -46,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (activeTable === 'Onderzoeken') {
             handleResearchActions(action, id);
         } else if (activeTable === 'Aanmeldingen') {
-            handleSubscriptionActions(action, id);
+            handleSubscriptionActions(action, onderzoek_id, gebruiker_id);
         }
     });
 
@@ -60,12 +70,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (response.ok) {
                 window.dispatchEvent(new Event('table-refresh'));
-                showToast('success', `${endpoint} is ${actions.get(status) || status}`);
+                showToast('success', `${names.get(endpoint)} is ${actions.get(status) || status}`);
             } else {
-                showToast('error', `Fout bij het bijwerken van ${endpoint}`);
+                showToast('error', `Fout bij het bijwerken van ${names.get(endpoint)}`);
             }
         } catch (error) {
-            console.error(`Fout bij bijwerken van ${endpoint}:`, error);
+            console.error(`Fout bij bijwerken van ${names.get(endpoint)}:`, error);
+            showToast('error', `Er is een fout opgetreden bij het verwerken van de actie.`);
+        }
+    }
+
+    async function updateSubscription(endpoint, onderzoek_id, gebruiker_id, status, ) {
+        try {
+            const response = await fetch(`/api/${endpoint}`, {
+                method: "PATCH",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    status: actions.get(status) || status,
+                    onderzoek_id: onderzoek_id,
+                    gebruiker_id: gebruiker_id
+                 }),
+            });
+
+            if (response.ok) {
+                window.dispatchEvent(new Event('table-refresh'));
+                showToast('success', `${names.get(endpoint)} is ${actions.get(status) || status}`);
+            } else {
+                showToast('error', `Fout bij het bijwerken van ${names.get(endpoint)}`);
+            }
+        } catch (error) {
+            console.error(`Fout bij bijwerken van ${names.get(endpoint)}:`, error);
             showToast('error', `Er is een fout opgetreden bij het verwerken van de actie.`);
         }
     }
@@ -94,11 +128,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function handleSubscriptionActions(action, id) {
+    function handleSubscriptionActions(action, onderzoek_id, gebruiker_id) {
         if (action === 'Details') {
-            window.location.href = `/admin/subscription_details?id=${id}`;
+            window.location.href = `/admin/subscription-detail?onderzoek_id=${onderzoek_id}&gebruiker_id=${gebruiker_id}`;
         } else if (actions.has(action)) {
-            updateStatus('subscriptions', id, action);
+            updateSubscription('subscriptions', onderzoek_id, gebruiker_id, action);
         }
     }
 });

@@ -4,18 +4,13 @@ from utils import verify_plain_text, hash_plain_text
 
 class UserModel(Model):
 
-    def check_user_login(self, email, password, role):
+    def check_user_login(self, email, password):
         query = """
         SELECT *
         FROM gebruikers
         WHERE email = ?
         """
-
-        if role == "admin":
-            query += " AND beheerder = 1;"
-        else:
-            query += ";"
-
+        
         result = self.fetch_one(query, email)
         if result:
             if verify_plain_text(password, result["wachtwoord"]):
@@ -34,19 +29,13 @@ class UserModel(Model):
         if search_term:
             query += """
              AND (
-                LOWER(gebruiker_id) LIKE LOWER(?)
-                OR LOWER(voornaam) LIKE LOWER(?)
+                LOWER(voornaam) LIKE LOWER(?)
                 OR LOWER(achternaam) LIKE LOWER(?)
-                OR LOWER(geboortedatum) LIKE LOWER(?)
-                OR LOWER(geslacht) LIKE LOWER(?)
-                OR LOWER(postcode) LIKE LOWER(?)
-                OR LOWER(hulpmiddelen) LIKE LOWER(?)
-                OR LOWER(contact_voorkeur) LIKE LOWER(?)
-                OR LOWER(onderzoektype_voorkeur) LIKE LOWER(?)
+                OR LOWER(email) LIKE LOWER(?)
                 OR LOWER(status) LIKE LOWER(?)
             )
             """
-            args = [f"%{search_term}%"] * 10
+            args.extend([f"%{search_term}%"] * 4)
             
         if sort_by:
             query += f" ORDER BY {sort_by} {order}"
