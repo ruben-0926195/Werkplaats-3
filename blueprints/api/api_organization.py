@@ -1,5 +1,6 @@
 from flask import Blueprint, request, abort
 from models.organization_model import OrganizationModel
+from models.admin_model import AdminModel
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity
 from utils import send_email
@@ -132,9 +133,15 @@ def update_organization(organization_id):
             rowcount = om.update_organization(organization_id, data)
         if rowcount:
             if role == "admin":
-                data = om.get_organization(organization_id)
-                email = data.get("email")
+                result = om.get_organization(organization_id)
+                email = result.get("email")
+                org_naam = result.get("organisatie_naam")
+                
                 status = data.get("status", "Nieuw")
+                am = AdminModel()
+                action = f"Organisatie: {org_naam} is {status}"
+                am.log_action(id, action)
+                
                 status_messages = {
                     "Goedgekeurd": "Uw account is goedgekeurd, u kunt nu inloggen. <a href='http://127.0.0.1:5000/login'>Klik hier om in te loggen</a>",
                     "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie.",
