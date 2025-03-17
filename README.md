@@ -36,7 +36,6 @@ De applicatie bevat een `send_email` functie waarmee e-mails worden verzonden vi
 - `Status van account veranderd`
 - `Status van onderzoek veranderd`
 - `Status van aanmelding op onderzoek veranderd`
-***Let op: Zorg ervoor dat meegeleverde .env bestand in de `wp3-2025-rest-1e2` folder is geplaatst***
 
 ## Instructies
 
