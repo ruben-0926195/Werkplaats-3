@@ -50,14 +50,15 @@
                     <div class="search-wrapper flex-grow-1">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" id="search-input-{{ id[active_title] }}" class="search-input form-control"
-                            placeholder="Zoek {{ placeholder[active_title] }}..."
-                            aria-label="Zoekbalk {{ placeholder[active_title] }}">
+                               placeholder="Zoek {{ placeholder[active_title] }}..."
+                               aria-label="Zoekbalk {{ placeholder[active_title] }}">
                     </div>
                 {% endif %}
 
                 <div class="d-flex flex-wrap gap-2">
                     {% if has_search or has_filters %}
-                        <button class="btn btn-sm btn-outline fw-bold d-none reset-btn" aria-label="Wis filters en zoekopdracht" title="Wis filters en zoekopdracht">
+                        <button class="btn btn-sm btn-outline fw-bold d-none reset-btn"
+                                aria-label="Wis filters en zoekopdracht" title="Wis filters en zoekopdracht">
                             <i class="fas fa-undo"></i>
                             Wis Filters
                         </button>
@@ -65,7 +66,8 @@
                     {% if has_filters %}
                         <div class="filters-wrapper">
                             {% if has_create %}
-                                <a href="{{ url_for('organization.new_research') }}" class="btn btn-sm btn-primary fw-bold">
+                                <a href="{{ url_for('organization.new_research') }}"
+                                   class="btn btn-sm btn-primary fw-bold">
                                     <i class="fas fa-plus"></i>
                                     Nieuw
                                 </a>
@@ -134,31 +136,36 @@
                 </table>
             </div>
 
-            {% if has_pagination %}
-                <div class="pagination d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+                    <p class="m-0 d-flex align-items-center gap-1" aria-live="polite" aria-atomic="true">
+                        <span>Pagina</span>
+                        <span class="text-muted" id="current-page">{{ current_page }}</span>
+                        <span>van</span>
+                        <span class="text-muted" id="total-pages">{{ total_pages }}</span>
+                    </p>
 
-                    <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
-                        <p class="m-0 d-flex align-items-center gap-1" aria-live="polite" aria-atomic="true">
-                            <span>Pagina</span>
-                            <span class="text-muted" id="current-page">{{ current_page }}</span>
-                            <span>van</span>
-                            <span class="text-muted" id="total-pages">{{ total_pages }}</span>
-                        </p>
-
-                        <div class="d-flex align-items-center gap-1">
-                            <label for="recordsPerPage" class="visually-hidden">Aantal resultaten per pagina</label>
-                            <select id="recordsPerPage" class="records-per-page form-select form-select-sm w-auto"
-                                    title="Aantal rijen per pagina"
-                                    aria-label="Aantal rijen per pagina">
-                                <option value="5" selected>5</option>
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                            </select>
-                        </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <label for="recordsPerPage" class="visually-hidden">Aantal resultaten per pagina</label>
+                        <select id="recordsPerPage" class="records-per-page form-select form-select-sm w-auto"
+                                title="Aantal rijen per pagina"
+                                aria-label="Aantal rijen per pagina">
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
                     </div>
 
-                    <div class="d-flex align-items-center flex-nowrap gap-2">
+                    <div aria-live="polite" aria-atomic="true">
+                        <span class="total-records text-muted"></span>
+                        <span>Resultaten</span>
+                    </div>
+
+                </div>
+
+                {% if has_pagination %}
+                    <div class="pagination d-flex align-items-center flex-nowrap gap-2">
                         <button class="btn btn-primary btn-icon rounded-circle prev-page"
                                 aria-label="Vorige tabelpagina"
                                 aria-disabled="true"
@@ -175,12 +182,7 @@
                             <i class="fa-solid fa-angle-right"></i>
                         </button>
                     </div>
-                </div>
-            {% endif %}
-
-            <div aria-live="polite" aria-atomic="true">
-                <span class="total-records text-muted"></span>
-                <span>Resultaten</span>
+                {% endif %}
             </div>
         </div>
     </section>
