@@ -18,7 +18,10 @@ ORGANIZATION_ROUTES = {
 
 ADMIN_ROUTES = {
     "admin.dashboard",
-    "subscription.subscription_details"
+    "admin.user_detail",
+    "admin.research_detail",
+    "admin.organization_detail",
+    "admin.subscription_detail"
 }
 
 RESEARCH_ROUTES = {
