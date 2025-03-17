@@ -216,7 +216,7 @@ class ResearchModel(Model):
             AND oz.beschikbaar = 1
             AND (JULIANDAY('now') - JULIANDAY(g.geboortedatum)) / 365.25 BETWEEN oz.leeftijd_doelgroep_van AND oz.leeftijd_doelgroep_tot
             AND einddatum > DATE('now')
-            AND oz.onderzoek_id = ?
+            AND oz.onderzoek_id = ?;
             """
             return self.fetch_one(query, id, research_id)
         
@@ -224,9 +224,10 @@ class ResearchModel(Model):
         query = """
         SELECT DISTINCT g.voornaam || ' ' || COALESCE(g.tussenvoegsel || ' ', '') || g.achternaam AS ervaringsdeskundige
         FROM onderzoeken AS oz
-        INNER JOIN gebruiker_onderzoek AS gb ON gb.onderzoek_id = oz.onderzoek_id
-        INNER JOIN gebruikers AS g ON g.gebruiker_id = gb.gebruiker_id
-        WHERE oz.onderzoek_id = ?;
+        INNER JOIN gebruiker_onderzoek AS go ON go.onderzoek_id = oz.onderzoek_id
+        INNER JOIN gebruikers AS g ON g.gebruiker_id = go.gebruiker_id
+        WHERE oz.onderzoek_id = ?
+        AND go.status = "Goedgekeurd";
         """
         return self.fetch_all(query, research_id)
         
@@ -312,7 +313,7 @@ class ResearchModel(Model):
         query = """
         SELECT status
         FROM onderzoeken
-        WHERE onderzoek_id = ?
+        WHERE onderzoek_id = ?;
         """
         return self.fetch_one(query, research_id)
 
@@ -321,7 +322,7 @@ class ResearchModel(Model):
         SELECT org.email, oz.titel
         FROM onderzoeken AS oz
         INNER JOIN organisaties AS org ON org.organisatie_id = oz.organisatie_id
-        WHERE oz.onderzoek_id = ?
+        WHERE oz.onderzoek_id = ?;
         """
         return self.fetch_one(query, research_id)
 
@@ -340,6 +341,6 @@ class ResearchModel(Model):
         query = """
         DELETE FROM onderzoeken 
         WHERE onderzoek_id = ?
-        AND organisatie_id = ?
+        AND organisatie_id = ?;
         """
         return self.delete(query, research_id, id)
