@@ -12,40 +12,6 @@
           <form id="loginform" class="d-flex flex-column form-signin needs-validation w-100" novalidate>
             <div class="text-center">
               <h1 class="h1 align-self-center">Login</h1>
-              <div class="d-flex align-items-center mb-3">
-                <hr class="flex-grow-1" />
-                <span class="px-3">Inloggen als
-                  <span class="text-capitalize" id="login-role-text">Ervaringsdeskundige</span></span>
-                <hr class="flex-grow-1" />
-              </div>
-            </div>
-
-            <div class="row g-2 mb-3" role="radiogroup" aria-labelledby="rol-selectie">
-              <span id="rol-selectie" class="visually-hidden">Rolselectie</span>
-              <div class="col">
-                <input type="radio" class="btn-check" name="role" value="ervaringsdeskundige" id="btn-check-user"
-                  autocomplete="off" aria-labelledby="radio-ervaringsdeskundige" checked />
-                <label class="btn btn-outline-primary d-block text-center" for="btn-check-user">
-                  <i class="fa-solid fa-circle-user fa-lg"></i>
-                  <span id="radio-ervaringsdeskundige" class="visually-hidden">Ervaringsdeskundige</span>
-                </label>
-              </div>
-              <div class="col">
-                <input type="radio" class="btn-check" name="role" value="organisatie" id="btn-check-org"
-                  autocomplete="off" aria-labelledby="radio-organisatie" />
-                <label class="btn btn-outline-primary d-block text-center" for="btn-check-org">
-                  <i class="fa-solid fa-building fa-lg"></i>
-                  <span id="radio-organisatie" class="visually-hidden">Organisatie</span>
-                </label>
-              </div>
-              <div class="col">
-                <input type="radio" class="btn-check" name="role" value="admin" id="btn-check-admin"
-                  autocomplete="off" aria-labelledby="radio-admin" />
-                <label class="btn btn-outline-primary d-block text-center" for="btn-check-admin">
-                  <i class="fa-solid fa-user-tie fa-lg"></i>
-                  <span id="radio-admin" class="visually-hidden">Admin</span>
-                </label>
-              </div>
             </div>
             <div class="d-flex align-items-center mb-3">
               <hr class="flex-grow-1">
@@ -78,5 +44,7 @@
     </div>
   </main>
 </div>
+<div id="errorInfo" class="sr-only" aria-live="assertive" role="status"></div>
+
 <script src="static/js/auth/login.js"></script>
 {% endblock %}

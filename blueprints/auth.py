@@ -23,45 +23,11 @@ def login():
     data = request.get_json()
     email = data.get("email")
     password = data.get("password")
-    role = data.get("role")
 
     try:
-        if role not in ROLES:
-            abort(404, description="Invalide rol geselecteerd")
-            
-        if role == "organisatie":
-            om = OrganizationModel()
-            org = om.check_organization_login(email, password)
-            if org is None:
-                abort(401)
-                
-            if org["status"].lower() == "nieuw":
-                abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder.")
-            elif org["status"].lower() == "afgekeurd":
-                abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder.")
-            else:
-                org_id = org["organisatie_id"]
-                access_token = create_access_token(
-                    identity=org_id,
-                    additional_claims={"role":role}
-                    )
-                
-                response = make_response({
-                    "success": True,
-                    "message": "Login succesvol",
-                    "redirect": "/organisatie/",
-                    "access_token": access_token
-                })
-                
-                set_access_cookies(response, access_token)
-                return response, 200
-                
-        else:
-            um = UserModel()
-            user = um.check_user_login(email, password, role)
-            if user is None:
-                abort(401)
-            
+        um = UserModel()
+        user = um.check_user_login(email, password)
+        if not user is None:
             if user["status"].lower() == "nieuw":
                 abort(403, description="Uw registratie is nog niet goedgekeurd door een beheerder.")
             elif user["status"].lower() == "afgekeurd":
@@ -75,22 +41,47 @@ def login():
                     identity=user_id,
                     additional_claims={"role": user_role}
                     )
- 
+
                 response = make_response({
                     "success": True,
                     "message": "Login succesvol",
                     "redirect": redirect,
                     "access_token": access_token
-                })
-                
+                    })
                 set_access_cookies(response, access_token)
                 return response, 200
+            
+        om = OrganizationModel()
+        org = om.check_organization_login(email, password)
+        if org is None:
+            abort(401)
+            
+        if org["status"].lower() == "nieuw":
+            abort(403, description="De registratie van uw organisatie is nog niet goedgekeurd door een beheerder.")
+        elif org["status"].lower() == "afgekeurd":
+            abort(403, description="De registratie van uw organisatie is afgekeurd door een beheerder.")
+        else:
+            org_id = org["organisatie_id"]
+            access_token = create_access_token(
+                identity=org_id,
+                additional_claims={"role": "organisatie"}
+                )
+            
+            response = make_response({
+                "success": True,
+                "message": "Login succesvol",
+                "redirect": "/organisatie/",
+                "access_token": access_token
+            })
+            
+            set_access_cookies(response, access_token)
+            return response, 200
     except HTTPException as e:
         raise e
     except Exception as e:
         print(e)
         abort(500) 
-
+        
 @authorization.route("/logout")
 @jwt_required()
 def logout():
