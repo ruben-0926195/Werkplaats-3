@@ -5,33 +5,6 @@ span {
   color: var(--text-primary) !important;
 }
 
-.btn-primary {
-  color: var(--text-contrast);
-  background: var(--secondary);
-  border: 0;
-  transition: all .2s ease-in-out;
-}
-
-.btn-primary:hover {
-  background: #47579b;
-}
-
-.btn-outline-primary {
-  color: var(--secondary);
-  border-color: var(--secondary);
-}
-
-.btn-check:checked+.btn,
-.btn.active,
-.btn.show,
-.btn:first-child:active,
-:not(.btn-check)+.btn:active, 
-.btn-check+.btn:hover {
-  background-color: var(--secondary);
-  border-color: var(--secondary);
-  color: #fff;
-}
-
 .form-signin {
   padding: 1rem;
 }
@@ -56,11 +29,22 @@ span {
   max-width: 28rem;
 }
 
-.error-message {
-  width: 100%;
-  text-align: center;
-  padding: 0.625rem;
-  border-radius: 0.3125rem;
+.error-message,
+.error-message p,
+.error-message ul li a {
+  color: var(--text-primary) !important;
+}
+
+.error-message li {
+  display: inline;
+}
+
+.error-message li::after {
+  content: ", ";
+}
+
+.error-message li:last-child::after {
+  content: "";
 }
 
 @media (min-width: 768px) {
