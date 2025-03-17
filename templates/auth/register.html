@@ -10,7 +10,7 @@ Error messages underneath inputs
 {% block title %}Registreren{% endblock %}
 
 {% block form %}
-<form id="register-form" class="register-form d-flex flex-column w-100 gap-3 needs-validation">
+<form id="register-form" class="register-form d-flex flex-column w-100 gap-3 needs-validation" novalidate>
   <div class="text-center">
     <h1 class="fs-4 fw-bold" id="register-title">Registreren</h1>
   </div>
@@ -21,17 +21,26 @@ Error messages underneath inputs
     <div>
       <label for="email" class="form-label">E-mail <span class="label-star-required">*</span></label>
       <input id="email" type="email" name="email" class="form-control" autocomplete="email" required aria-required="true">
+      <div class="invalid-feedback">
+        Vul een geldig e-mailadres in
+      </div>
     </div>
 
     <div>
       <label for="password" class="form-label">Wachtwoord <span class="label-star-required">*</span></label>
       <input id="password" type="password" name="wachtwoord" class="form-control" required aria-required="true">
+      <div class="invalid-feedback">
+        Vul een wachtwoord in
+      </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2">
       <div class="flex-grow-1 col-sm-2">
         <label for="first-name" class="form-label">Voornaam <span class="label-star-required">*</span></label>
         <input id="first-name" type="text" name="voornaam" class="form-control" autocomplete="given-name" required aria-required="true">
+        <div class="invalid-feedback">
+          Vul je voornaam in
+        </div>
       </div>
       <div class="flex-grow-1 col-sm-1">
         <label for="middle-name" class="form-label">Tussenvoegsel</label>
@@ -40,18 +49,24 @@ Error messages underneath inputs
       <div class="flex-grow-1 col-sm-2">
         <label for="last-name" class="form-label">Achternaam <span class="label-star-required">*</span></label>
         <input id="last-name" type="text" name="achternaam" class="form-control" autocomplete="family-name" required aria-required="true">
+        <div class="invalid-feedback">
+          Vul je achternaam in
+        </div>
       </div>
     </div>
 
     <div>
       <label for="birthdate" class="form-label">Geboortedatum <span class="label-star-required">*</span></label>
       <input id="birthdate" type="date" name="geboortedatum" class="form-control" autocomplete="bday" required aria-required="true">
+      <div class="invalid-feedback">
+        Vul een geboortedatum in
+      </div>
     </div>
 
     <fieldset aria-required="true">
       <legend class="form-label">Geslacht <span class="label-star-required">*</span></legend>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="geslacht" id="male" value="Man" required>
+        <input class="form-check-input" type="radio" name="geslacht" id="male" value="Man" required checked>
         <label class="form-check-label" for="male">Man</label>
       </div>
       <div class="form-check form-check-inline">
@@ -67,11 +82,17 @@ Error messages underneath inputs
     <div>
       <label for="postalcode" class="form-label">Postcode <span class="label-star-required">*</span></label>
       <input id="postalcode" type="text" class="form-control" name="postcode" autocomplete="postal-code" required aria-required="true">
+      <div class="invalid-feedback">
+        Vul uw postcode in
+      </div>
     </div>
 
     <div>
       <label for="tel" class="form-label">Telefoonnummer <span class="label-star-required">*</span></label>
       <input id="tel" type="tel" name="telefoonnummer" class="form-control" autocomplete="tel" required aria-required="true">
+      <div class="invalid-feedback">
+        Vul uw telefoonnummer in
+      </div>
     </div>
 
     <div>
@@ -85,8 +106,8 @@ Error messages underneath inputs
     </div>
 
     <div>
-      <label for="disabilities" class="form-label">Beperkingen <span class="label-star-required" aria-hidden="true">*</span></label>
-      <select id="disabilities" name="beperkingen" class="form-control" multiple size="5" aria-required="true" required>
+      <label for="disabilities" class="form-label">Beperkingen</label>
+      <select id="disabilities" name="beperkingen" class="form-control" multiple size="5">
         {% for beperking in beperkingen %}
           <option value="{{ beperking.beperking_id }}">{{ beperking.beperking_naam }}</option>
         {% endfor %}
@@ -100,12 +121,12 @@ Error messages underneath inputs
     <fieldset aria-required="true">
       <legend class="form-label">Voorkeur benadering <span class="label-star-required">*</span></legend>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_tel" value="Telefonisch" required>
-        <label class="form-check-label" for="contact_preference_tel">Telefonisch</label>
+        <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_email" value="E-mail" required checked>
+        <label class="form-check-label" for="contact_preference_email">E-mail</label>
       </div>
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_email" value="E-mail" required>
-        <label class="form-check-label" for="contact_preference_email">E-mail</label>
+        <input class="form-check-input" type="radio" name="contact_voorkeur" id="contact_preference_tel" value="Telefonisch" required>
+        <label class="form-check-label" for="contact_preference_tel">Telefonisch</label>
       </div>
     </fieldset>
 
@@ -116,19 +137,19 @@ Error messages underneath inputs
 
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="onderzoektype_voorkeur" id="research_preference_telefonisch"
-               value="Telefonisch">
+               value="Telefonisch" checked>
         <label class="form-check-label" for="research_preference_telefonisch">Telefonisch</label>
       </div>
 
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="onderzoektype_voorkeur" id="research_preference_online"
-               value="Online">
+               value="Online" checked>
         <label class="form-check-label" for="research_preference_online">Online</label>
       </div>
 
       <div class="form-check">
         <input class="form-check-input" type="checkbox" name="onderzoektype_voorkeur" id="research_preference_fysiek"
-               value="Fysiek">
+               value="Fysiek" checked>
         <label class="form-check-label" for="research_preference_fysiek">Fysiek</label>
       </div>
     </fieldset>
@@ -148,6 +169,9 @@ Error messages underneath inputs
           Naam <span class="label-star-required" aria-hidden="true">*</span>
         </label>
         <input id="guardian_name" type="text" name="naam_voogd" class="form-control">
+        <div class="invalid-feedback">
+          Vul de naam van uw voogd in
+        </div>
       </div>
     
       <div>
@@ -155,6 +179,9 @@ Error messages underneath inputs
           E-mail <span class="label-star-required" aria-hidden="true">*</span>
         </label>
         <input id="guardian_email" type="email" name="email_voogd" class="form-control">
+        <div class="invalid-feedback">
+          Vul de e-mail van uw voogd in
+        </div>
       </div>
     
       <div>
@@ -162,6 +189,9 @@ Error messages underneath inputs
           Telefoonnummer <span class="label-star-required" aria-hidden="true">*</span>
         </label>
         <input id="guardian_tel" type="tel" name="telefoonnummer_voogd" class="form-control">
+        <div class="invalid-feedback">
+          Vul het telefoonnummer van uw voogd in
+        </div>
       </div>
     </fieldset>
 
@@ -173,6 +203,9 @@ Error messages underneath inputs
           accountvoorwaarden
         </a>
       </label>
+      <div class="invalid-feedback">
+        U moet akkoord gaan met de voorwaarden om te registreren
+      </div>
     </div>
   </fieldset>
 

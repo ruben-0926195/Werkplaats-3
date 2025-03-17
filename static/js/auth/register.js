@@ -101,14 +101,19 @@ import { confirmModal } from '../util/utils.js';
             const age = new Date().getFullYear() - birthdateValue.getFullYear();
             if (age < 18) {
                 guardianCheckbox.checked = true;
+                guardianCheckbox.disabled = true;
                 toggleGuardianField(true);
             } else {
                 guardianCheckbox.checked = false;
+                guardianCheckbox.disabled = false;
                 toggleGuardianField(false);
             }
         });
 
         guardianCheckbox.addEventListener('change', function () {
+            if (guardianCheckbox.disabled) {
+                guardianCheckbox.checked = true;
+            }
             toggleGuardianField(guardianCheckbox.checked);
         });
     }
