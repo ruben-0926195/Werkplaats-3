@@ -45,7 +45,7 @@ beperkings_categorieën = DynamicProvider(
 
 tussenvoegsels = DynamicProvider(
      provider_name="tussenvoegsel",
-     elements=["", "de"],
+     elements=[None, "de"],
 )
 
 geslachten = DynamicProvider(
@@ -55,7 +55,7 @@ geslachten = DynamicProvider(
 
 hulpmiddelen = DynamicProvider(
      provider_name="hulpmiddel",
-     elements=["", "Gehoorapparaat", "Schermlezer"],
+     elements=[None, "Gehoorapparaat", "Schermlezer"],
 )
 
 fake = Faker("nl_NL")
@@ -283,19 +283,19 @@ def create_users():
         fake.phone_number(),
         "demo@admin.nl",
         hash_plain_text("demo123"),
-        "",
-        "",
+        None,
+        "E-mail",
         fake.paragraph(nb_sentences=3),
-        "",
-        "",
-        "",
+        None,
+        None,
+        None,
         "Goedgekeurd",
         1,
         1,
         0,
-        "",
-        "",
-        ""
+        None,
+        None,
+        None
     )
     ervaringsdeskundigen.append(demo_beheerder)
     
@@ -313,15 +313,15 @@ def create_users():
         fake.voorkeur_benadering(),
         fake.paragraph(nb_sentences=3),
         fake.onderzoek_type(),
-        "",
+        None,
         fake.beschikbaarheid(),
         "Goedgekeurd",
         0,
         1,
         0,
-        "",
-        "",
-        ""
+        None,
+        None,
+        None
     )
     ervaringsdeskundigen.append(demo_ervaringsdeskundige)
     
@@ -340,15 +340,15 @@ def create_users():
             fake.voorkeur_benadering(),
             fake.paragraph(nb_sentences=3),
             fake.onderzoek_type(),
-            "",
+            None,
             fake.beschikbaarheid(),
             "Goedgekeurd",
             0,
             1,
             0,
-            "",
-            "",
-            ""
+            None,
+            None,
+            None
         )
         ervaringsdeskundigen.append(ervaringsdeskundige)
         
@@ -367,15 +367,15 @@ def create_users():
             fake.voorkeur_benadering(),
             fake.paragraph(nb_sentences=3),
             fake.onderzoek_type(),
-            "",
+            None,
             fake.beschikbaarheid(),
             "Nieuw",
             0,
             1,
             0,
-            "",
-            "",
-            ""
+            None,
+            None,
+            None
         )
         ervaringsdeskundigen.append(ervaringsdeskundige)
     return ervaringsdeskundigen
@@ -384,7 +384,7 @@ def create_research_registrations():
     aanmeldingen = []
     onderzoek_ids = random.sample(range(6, 16), 10)
     for onderzoek_id in onderzoek_ids:
-        for i in range(2, 6):
+        for i in range(3, 6):
             aanmelding = (
                 (onderzoek_id, i, fake.status_type_ex_o())
             )

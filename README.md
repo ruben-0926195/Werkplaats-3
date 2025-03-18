@@ -21,19 +21,67 @@ Dit project is een webapplicatie die bestaat uit drie componenten:
 - Beheerders kunnen de details van alle nieuwe ervaringsdeskundigen inzien.
 - Beheerders kunnen de details van alle nieuwe organisaties inzien.
 - Beheerders kunnen de details van alle nieuwe aanmeldingen inzien.
+- Beheerders kunnen nieuwe onderzoeken, ervaringsdeskundigen, organisaties en aanmeldingen goed- of afkeuren.
 
 #### Component voor organisaties
 - Organisaties krijgen een overzicht van al hun onderzoeken.  
-- Organisaties kunnen de details van hun eigen onderzoeken inzien en deze beperkt aanpassen.
+- Organisaties kunnen de details van hun eigen onderzoeken inzien (en deelnemers, mits het onderzoek is goedgekeurd én het onderzoek deelnemers heeft) en deze beperkt aanpassen.
+- Organisaties kunnen hun eigen onderzoeken verwijderen.
 
 #### REST API
 - Ons project functioneert ook als een REST API, waarmee verschillende CRUD-functionaliteiten beschikbaar zijn, mits de gebruiker beschikt over de juiste rechten.
 
-## Functionaliteiten
+## Bijzondere Functionaliteiten
 
-WIP
+**JWT Authenticatie**
+
+Wanneer een gebruiker succesvol is ingelogd, ontvangt hij een `access_token` in de vorm van een cookie. Deze cookie wordt automatisch meegestuurd bij elk volgend HTTP-verzoek.
+
+Het `access_token` bevat de volgende gegevens:
+- **identity**: het unieke ID van de gebruiker.
+- **additional_claims**: de rol van de gebruiker.
+
+Afhankelijk van het gebruikers-ID en de rol, kunnen responses verschillen per verzoek. Daarnaast zijn bepaalde routes uitsluitend toegankelijk voor gebruikers met de juiste rol.
+
+In de applicatie wordt gebruikgemaakt van twee belangrijke Flask hooks om authenticatie en tokenrefresh te regelen:
+
+`app.py`
+```python
+app.before_request(check_jwt_authentication)
+app.after_request(refresh_jwt)
+```
+
+Zie:
+- `constants.py` voor de routes.
+- `middlewares/jwt_auth.py` voor authenticatie en tokenrefresh
+- [Swagger Documentatie](#api-documentatie)
+
+**E-mails verzenden**
+
+De applicatie bevat een `send_email` functie waarmee e-mails worden verzonden via MailerSend als:
+- `Status van account is veranderd`
+- `Status van onderzoek is veranderd`
+- `Status van aanmelding op onderzoek is veranderd`
+
+**Adminlog**
+
+In de database wordt bijgehouden wanneer een admin iets goed- of afkeurt.
+
+**Accessibility widget**
+
+In een cookie worden de voorkeuren van de gebruiker met betrekking tot het thema van de website bewaard. Daarnaast krijgt de gebruiker de optie om het thema naar eigen wens in te stellen.
+
+**Mockdata**
+
+In `mockdata.py` staan functies voor het genereren van testdata. Nadat de functies naar wens zijn aangepast, kan een nieuwe database gegenereerd worden door `databases/database_generator.py` te runnen.
+
+**Security**
+
+Wachtwoorden worden gesalt en gehasht voordat deze worden opgeslagen in de database.
 
 ## Instructies
+
+***Let op: Zorg ervoor dat je de naam van het meegeleverde env bestand verandert naar .env en dat je deze in de projectfolder plaatst (zie locatie .env.example).***
 
 Volg de onderstaande stappen om deze applicatie correct in te stellen:
 
@@ -69,7 +117,7 @@ pip install -r requirements.txt
 Na het installeren van de vereiste python packages kun je de applicatie starten met dit command:
 
 ```bash
-python src/app.py
+python app.py
 ```
 
 ## API Documentatie
@@ -82,7 +130,7 @@ python src/app.py
 
 ***Let op: Zorg ervoor dat applicatie is gestart.***
 
-De folder 'api_requests_org' is een Bruno-collectie die meerdere requests bevat met betrekking tot de functionaliteiten van organisaties, inclusief tests.
+De folder `api_requests_org` is een Bruno-collectie die meerdere requests bevat met betrekking tot de functionaliteiten van organisaties, inclusief tests.
 
 ## Inloggegevens
 
