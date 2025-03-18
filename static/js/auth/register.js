@@ -13,6 +13,26 @@ import { confirmModal } from '../util/utils.js';
             if (!form.checkValidity()) {
                 event.preventDefault();
                 event.stopPropagation();
+
+                let valid = true;
+                const currentInputs = form.querySelectorAll('input');
+
+                currentInputs.forEach(input => {
+                    if (!input.checkValidity()) {
+                        valid = false;
+                        input.classList.add('is-invalid');
+                        input.classList.remove('is-valid');
+                    } else {
+                        input.classList.remove('is-invalid');
+                        input.classList.add('is-valid');
+                    }
+                });
+        
+                if (!valid) {
+                    const firstInvalid = form.querySelector('.is-invalid');
+                    if (firstInvalid) firstInvalid.focus();
+                }
+                
             } else {
                 submitForm(event);
             }
