@@ -1,4 +1,7 @@
 from flask import Flask
+from dotenv import load_dotenv
+load_dotenv()
+
 from blueprints import register_blueprints
 from middlewares.error_handlers import register_error_handlers
 from middlewares.jwt_auth import jwt, check_jwt_authentication, refresh_jwt
