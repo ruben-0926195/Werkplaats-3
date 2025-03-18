@@ -99,23 +99,23 @@ def create_user():
     if not data.get("voorwaarden_akkoord"):
         abort(500, description="Registratie mislukt")
 
-    beperkingen = data.get("beperkingen")
+    beperkingen = data.get("beperkingen", [])
     try:
         um = UserModel()
         user_id = um.create_user(data)
         if user_id:
-            resp = um.add_user_disabilities(user_id, beperkingen)
-            if resp:
-                send_email(
-                    data.get("email"),
-                    "Registratie succesvol",
-                    "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd om in te kunnen loggen."
-                )
-                return {
-                    "success": True,
-                    "message": "Registratie succesvol",
-                    "redirect": url_for("authorization.login")
-                }, 201
+            if beperkingen:
+                um.add_user_disabilities(user_id, beperkingen)
+            send_email(
+                data.get("email"),
+                "Registratie succesvol",
+                "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd om in te kunnen loggen."
+            )
+            return {
+                "success": True,
+                "message": "Registratie succesvol",
+                "redirect": url_for("authorization.login")
+            }, 201
         abort(500, description="Registratie mislukt")
     except HTTPException as e:
         raise e
