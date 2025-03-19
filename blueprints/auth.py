@@ -1,10 +1,10 @@
 from flask import Blueprint, render_template, request, url_for, abort, make_response, jsonify, redirect
+from werkzeug.exceptions import HTTPException
+from flask_jwt_extended import create_access_token, set_access_cookies, unset_access_cookies, jwt_required
+from constants import ROLES
 from models.user_model import UserModel
 from models.disability_model import DisabilityModel
 from models.organization_model import OrganizationModel
-from constants import ROLES
-from flask_jwt_extended import create_access_token, set_access_cookies, unset_access_cookies, jwt_required
-from werkzeug.exceptions import HTTPException
 
 
 authorization = Blueprint("authorization",

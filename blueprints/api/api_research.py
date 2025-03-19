@@ -1,9 +1,9 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
-from models.research_model import ResearchModel
-from models.admin_model import AdminModel
 from flask_jwt_extended import get_jwt, get_jwt_identity
 from utils import send_email
+from models.research_model import ResearchModel
+from models.admin_model import AdminModel
 
 api_research = Blueprint('api_research', __name__)
 

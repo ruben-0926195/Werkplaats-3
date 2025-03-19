@@ -70,7 +70,7 @@ class ResearchModel(Model):
 
         if role == "ervaringsdeskundige":
             query = """
-            SELECT oz.*
+            SELECT DISTINCT oz.*
             FROM onderzoeken AS oz
             INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id
@@ -152,7 +152,7 @@ class ResearchModel(Model):
 
         elif role == "ervaringsdeskundige":
             query = """
-            SELECT COUNT(*) as total
+            SELECT COUNT(DISTINCT oz.onderzoek_id) as total
             FROM onderzoeken AS oz
             INNER JOIN beperkingen AS bp ON bp.beperking_categorie = oz.beperking_categorie
             INNER JOIN gebruiker_beperking AS gbp ON gbp.beperking_id = bp.beperking_id

@@ -1,9 +1,9 @@
 from flask import Blueprint, abort, request, url_for, jsonify
 from werkzeug.exceptions import HTTPException
-from models.user_model import UserModel
-from models.admin_model import AdminModel
 from flask_jwt_extended import get_jwt, get_jwt_identity, unset_access_cookies
 from utils import send_email
+from models.user_model import UserModel
+from models.admin_model import AdminModel
 
 api_user = Blueprint("api_user", __name__)
 

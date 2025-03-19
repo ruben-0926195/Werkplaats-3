@@ -1,11 +1,11 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
+from flask_jwt_extended import get_jwt, get_jwt_identity
+from utils import send_email
 from models.subscription_model import SubscriptionModel
 from models.admin_model import AdminModel
 from models.user_model import UserModel
 from models.research_model import ResearchModel
-from flask_jwt_extended import get_jwt, get_jwt_identity
-from utils import send_email
 
 
 api_subscription = Blueprint('api_subscription', __name__)

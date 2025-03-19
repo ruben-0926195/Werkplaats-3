@@ -1,9 +1,9 @@
 from flask import Blueprint, request, abort
-from models.organization_model import OrganizationModel
-from models.admin_model import AdminModel
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity
 from utils import send_email
+from models.organization_model import OrganizationModel
+from models.admin_model import AdminModel
 
 api_organization = Blueprint("api_organization", __name__)
 

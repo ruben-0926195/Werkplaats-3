@@ -1,6 +1,5 @@
 from flask import Blueprint, abort
 from werkzeug.exceptions import HTTPException
-
 from models.disability_model import DisabilityModel
 
 api_disability = Blueprint("api_disability", __name__)
