@@ -86,7 +86,7 @@ class Table {
                     this.updatePagination(data.total_pages, data.current_page);
                 }
 
-                if (data.data.length === 1) this.page--;
+                if (!searchTermEncoded && data.data.length === 1) this.page--;
 
             })
             .catch(error => {
