@@ -100,7 +100,10 @@ class UserProfile {
             .then(data => {
                 if (data.success) {
                     showToast('success', 'Je account is succesvol verwijderd');
-                    window.location.href = data.redirect;
+                    
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
                 } else {
                     console.error('Error:', data.error);
                     showToast('danger', 'Er is iets misgegaan bij het verwijderen van je account');
