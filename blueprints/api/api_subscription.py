@@ -1,7 +1,7 @@
 from flask import Blueprint, abort, request
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity
-from utils import send_email
+# from utils import send_email
 from models.subscription_model import SubscriptionModel
 from models.admin_model import AdminModel
 from models.user_model import UserModel
@@ -179,11 +179,11 @@ def update_subscription():
                     "Nieuw": f"Uw aanmelding op onderzoek \"{research_title}\" is nog in behandeling, u krijgt binnenkort een e-mail van ons."
                 }
             
-            send_email(
-                f"{user_email}",
-                f"Aanmelding status: {status}",
-                f"{status_messages[status]}"
-            )
+            # send_email(
+            #     f"{user_email}",
+            #     f"Aanmelding status: {status}",
+            #     f"{status_messages[status]}"
+            # )
             return {
                 "success": True,
                 "message": "Wijzigingen voor de status van deze aanmelding zijn opgeslagen"

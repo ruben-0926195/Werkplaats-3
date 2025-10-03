@@ -1,7 +1,7 @@
 from flask import Blueprint, request, abort
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity
-from utils import send_email
+# from utils import send_email
 from models.organization_model import OrganizationModel
 from models.admin_model import AdminModel
 
@@ -147,11 +147,11 @@ def update_organization(organization_id):
                     "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie.",
                     "Nieuw": "Uw account is nog in behandeling, u krijgt binnenkort een e-mail van ons."
                 }
-                send_email(
-                    f"{email}",
-                    f"Account status: {status}",
-                    f"{status_messages[status]}"
-                )
+                # send_email(
+                #     f"{email}",
+                #     f"Account status: {status}",
+                #     f"{status_messages[status]}"
+                # )
             return {
                 "success": True,
                 "message": "Wijzigingen voor uw organisatie zijn opgeslagen"

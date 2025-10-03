@@ -1,7 +1,7 @@
 from flask import Blueprint, abort, request, url_for, jsonify
 from werkzeug.exceptions import HTTPException
 from flask_jwt_extended import get_jwt, get_jwt_identity, unset_access_cookies
-from utils import send_email
+# from utils import send_email
 from models.user_model import UserModel
 from models.admin_model import AdminModel
 
@@ -106,11 +106,11 @@ def create_user():
         if user_id:
             if beperkingen:
                 um.add_user_disabilities(user_id, beperkingen)
-            send_email(
-                data.get("email"),
-                "Registratie succesvol",
-                "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd om in te kunnen loggen."
-            )
+            # send_email(
+            #     data.get("email"),
+            #     "Registratie succesvol",
+            #     "Uw registratie is succesvol verwerkt, u krijgt binnenkort te horen of u bent goedgekeurd om in te kunnen loggen."
+            # )
             return {
                 "success": True,
                 "message": "Registratie succesvol",
@@ -155,12 +155,12 @@ def update_user(user_id):
                     "Afgekeurd": "Uw account is helaas afgekeurd, neem contact met ons op voor meer informatie.",
                     "Nieuw": "Uw account is nog in behandeling, u krijgt binnenkort een e-mail van ons."
                 }
-                if result:
-                    send_email(
-                        result["email"],
-                        f"Account status: {status}",
-                        f"{status_messages[status]}"
-                    )
+                # if result:
+                #     send_email(
+                #         result["email"],
+                #         f"Account status: {status}",
+                #         f"{status_messages[status]}"
+                #     )
                 return {
                     "success": True,
                     "message": "Wijzigingen zijn succesvol opgeslagen"
